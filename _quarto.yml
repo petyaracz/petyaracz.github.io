@@ -4,10 +4,11 @@ project:
   resources:
     - files/                  # preprint PDFs, copied as-is
     - img/
+    - CNAME                   # custom domain for GitHub Pages; copied into docs/ on every render
 
 website:
   title: "Péter Rácz"
-  site-url: https://petyaracz.github.io
+  site-url: https://peterracz.science
   description: "Linguist with a quantitative focus. Papers, software, and a blog about statistics."
   favicon: img/favicon.png      # 64px face crop of img/en2.png
   open-graph: true

@@ -6,15 +6,15 @@
       version="2.0">
 <channel>
 <title>Péter Rácz</title>
-<link>https://petyaracz.github.io/blog.html</link>
-<atom:link href="https://petyaracz.github.io/blog.xml" rel="self" type="application/rss+xml"/>
+<link>https://peterracz.science/blog.html</link>
+<atom:link href="https://peterracz.science/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Linguist with a quantitative focus. Papers, software, and a blog about statistics.</description>
 <generator>quarto-1.11.9</generator>
 <lastBuildDate>Sun, 29 Nov 2026 23:00:00 GMT</lastBuildDate>
 <item>
   <title>Népszámlálás térképen I. Buddhisták.</title>
   <dc:creator>Péter Rácz</dc:creator>
-  <link>https://petyaracz.github.io/posts/2026-11-30-buddhistak/</link>
+  <link>https://peterracz.science/posts/2026-11-30-buddhistak/</link>
   <description><![CDATA[ 
 
 
@@ -1017,7 +1017,7 @@ font-style: inherit;"># megjelenítés</span></span></code></pre></div></div>
 <div id="fig-kartogram" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full">
 <div aria-describedby="fig-kartogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="https://petyaracz.github.io/posts/2026-11-30-buddhistak/index_files/figure-html/fig-kartogram-1.png" class="img-fluid figure-img column-page" width="3300">
+<img src="https://peterracz.science/posts/2026-11-30-buddhistak/index_files/figure-html/fig-kartogram-1.png" class="img-fluid figure-img column-page" width="3300">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kartogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Buddhisták aránya megyénként, 2001, 2011, 2022. Első oszlop: megyetérkép. A többiben a terület a népességgel arányos. Szürke vonal: az ország eredeti körvonala.
@@ -1042,9 +1042,9 @@ Figure&nbsp;1: Buddhisták aránya megyénként, 2001, 2011, 2022. Első oszlop:
   <category>térkép</category>
   <category>népszámlálás</category>
   <category>R</category>
-  <guid>https://petyaracz.github.io/posts/2026-11-30-buddhistak/</guid>
+  <guid>https://peterracz.science/posts/2026-11-30-buddhistak/</guid>
   <pubDate>Sun, 29 Nov 2026 23:00:00 GMT</pubDate>
-  <media:content url="https://petyaracz.github.io/posts/2026-11-30-buddhistak/thumbnail.png" medium="image" type="image/png" height="72" width="144"/>
+  <media:content url="https://peterracz.science/posts/2026-11-30-buddhistak/thumbnail.png" medium="image" type="image/png" height="72" width="144"/>
 </item>
 </channel>
 </rss>
