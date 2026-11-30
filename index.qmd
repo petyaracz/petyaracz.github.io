@@ -16,6 +16,9 @@ about:
     - icon: mortarboard-fill
       text: Scholar
       href: https://scholar.google.com/citations?user=EzdJE8oAAAAJ
+    - icon: crown
+      text: MTMT
+      href: https://m2.mtmt.hu/api/author/10070947
     - icon: file-earmark-person
       text: CV
       href: https://www.overleaf.com/read/bcnwcgftzzqg
