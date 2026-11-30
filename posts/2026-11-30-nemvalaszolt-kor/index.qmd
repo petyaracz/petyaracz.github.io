@@ -1,0 +1,179 @@
+---
+title: "Népszámlálás III. Nincs térkép. Életkori arányok és nem válaszolás."
+description: "A vallási kérdésre nem válaszolók aránya életkor szerint 2001, 2011 és 2022. A fiatalok kevésbé válaszolnak. A korkülönbség csak továbblép az idővel, vagy mindenki egyre kevésbé válaszol?"
+date: 2026-11-30
+categories: [népszámlálás, R]
+image: thumbnail.png
+lang: hu
+---
+
+## A kérdés
+
+A népszámlálásban a vallásra vonatkozó kérdés önkéntes. Az [előző posztban](../2026-11-30-nemvallasos/index.qmd) láttuk, hogy 2011 és 2022 között a nem válaszolók aránya minden járásban nőtt. Most azt nézem meg, hogy ez az életkorral hogyan függ össze.
+
+Itt két lehetőség van. Ha a fiatalok kevésbé válaszolnak, mint az idősek, akkor az országos arány akkor is nőhet, ha senki nem változtat a szokásán. Aki 1986-ban születik, és 2011-ben nem válaszol erre a kérdésre, aztán 2022-ben sem válaszol a kérdésre, az ugyanaz az ember, de 22-ben már egy későbbi kohorszban van, huszonéves helyett harmincas. A nem válaszolás egyre feljebb lép a korfán. Ez az első lehetőség: **a korkülönbség továbblép**. A második: ugyanazok az emberek, akik tíz éve még válaszoltak a felekezeti hovatartozást firtató kérdésre, már nem válaszolnak. Mondjuk mert elbizonytalanodtak, vagy inkább magánügynek érzik ezt a választ, stb. Ez a **kohorszon belüli eltolódás**. A kettő lehet együtt, a kérdés az, melyik mennyit tesz hozzá a változáshoz.
+
+## Az adatok
+
+A KSH [népszámlálási oldaláról](https://nepszamlalas2022.ksh.hu/) a felekezeti tábla országos szinten, tízéves korsávonként is letölthető. Itt csak a teljes népesség (`TOTAL`) és a nem válaszolók száma (`RE_NA`) kell korsávonként, a három népszámlálásra.
+
+```{r}
+#| message: false
+library(tidyverse) # adatkezelés, ggplot2
+library(patchwork) # ábrák egymás mellett
+
+d = read_tsv('dat/nem_valaszolt_age.tsv', show_col_types = FALSE) |> # korsávonkénti népesség és nem válaszolók
+  mutate(
+    ev = TIME_PERIOD, # népszámlálás éve
+    also = case_when(
+      TARSJELL1 == 'Y_LT10' ~ 0, # 0-9 évesek
+      TARSJELL1 == 'Y_GE90' ~ 90, # 90+
+      .default = str_extract(TARSJELL1, '\\d+') |> as.numeric() # Y10-19 -> 10
+    ),
+    N = TOTAL, # népesség a sávban
+    na = NEM_VALASZOLT, # nem válaszolók a sávban
+    p = na / N # nem-válaszolási arány
+  ) |>
+  select(ev, also, N, na, p) # ami kell
+
+orszagos = d |>
+  summarise(N = sum(N), na = sum(na), .by = ev) |> # országos összeg
+  mutate(p = na / N * 100) # országos arány, százalékban
+
+orszagos
+```
+
+Országosan `r round(orszagos$p[1], 1)`, `r round(orszagos$p[2], 1)`, majd `r round(orszagos$p[3], 1)` százalék nem válaszolt.
+
+## A korkülönbség
+
+```{r}
+#| label: fig-profil
+#| fig-cap: "A vallási kérdésre nem válaszolók aránya korsávonként."
+p_profil = d |>
+  ggplot(aes(also, p * 100, colour = factor(ev))) + # kor az x tengelyen
+  geom_line() + # profil
+  geom_point() + # korsávok
+  scale_x_continuous(breaks = seq(0, 90, 10)) + # sávok alsó határa
+  scale_colour_viridis_d(option = 'H', end = .8) + # cenzusonként egy szín
+  labs(x = 'korsáv alsó határa', y = 'nem válaszolt (%)', colour = 'népszámlálás') + # feliratok
+  theme_bw() # házi stílus
+
+p_profil # megjelenítés
+```
+
+Mindhárom évben a fiatalabbak válaszolnak kevésbé, és a görbe 40 év fölött esik. A 0–9 évesek nevében a szülő válaszol, így az ő arányuk a szüleik korosztályáét követi. Ez a korkülönbség. A görbe közben minden népszámláláskor egészében feljebb is ugrott, és ez a lényeg: ha csak a korkülönbség lépne tovább, ekkora ugrást nem látnánk.
+
+## Ugyanazok az emberek, később
+
+Ezt úgy lehet megnézni, hogy nem korsávokat, hanem születési évjáratokat (kohorszokat) nézünk meg. Aki 2001-ben 20–29 éves volt, 2011-ben 30–39, 2022-ben nagyjából 31–40. Ha mindenki tartja a szokásait, és csak a korkülönbség lép tovább, akkor egy évjárat nem-válaszolási aránya népszámlálásról népszámlálásra ugyanannyi marad.
+
+A legegyszerűbb, ha az előző ábrát átrajzolom: a vízszintes tengelyre a korsáv helyett a születési év kerül, a sáv közepével számolva (a 90+ sávnál 95 évvel). Ha csak a korkülönbség lép tovább, a három görbe egymásra esik.
+
+```{r}
+#| label: fig-evjarat
+#| fig-cap: "Ugyanaz, mint az előző ábra, születési év szerint. Ha minden évjárat tartaná az arányát, a három görbe egymásra esne."
+p_evjarat = d |>
+  mutate(szuletes = ev - also - if_else(also == 90, 5, 4.5)) |> # születési év, a sáv közepével közelítve
+  ggplot(aes(szuletes, p * 100, colour = factor(ev))) + # születési év az x tengelyen
+  geom_line() + # évjáratok
+  geom_point() + # korsávok
+  scale_x_continuous(breaks = seq(1910, 2020, 10)) + # évtizedek
+  scale_colour_viridis_d(option = 'H', end = .8) + # cenzusonként egy szín
+  labs(x = 'születési év (közelítő)', y = 'nem válaszolt (%)', colour = 'népszámlálás') + # feliratok
+  theme_bw() # házi stílus
+
+ggsave('thumbnail.png', p_evjarat, width = 7, height = 4.5, dpi = 150) # előnézeti kép a bloglistához
+p_evjarat # megjelenítés
+```
+
+Hát nem esik egymásra. Ugyanaz az évjárat 2011-ben sokkal kevésbé válaszolt, mint 2001-ben, és 2022-ben még kevésbé. A korkülönbség továbblépése önmagában nem magyarázza a változást.
+
+## Mennyi melyik?
+
+Pontosabb számításhoz minden korsávra kiszámolom, mekkora lenne a nem-válaszolási arány, ha az évjárat tartaná az előző népszámláláskori arányát. 2001 és 2011 között tíz év telt el, így a 2001-es 20–29 évesek a 2011-es 30–39 évesek. 2011 és 2022 között tizenegy, így a 2022-es 30–39 évesek kilenctizede a 2011-es 20–29 évesekből jön, egytizede a 2011-es 10–19 évesekből (egyenletes korelosztást feltételezve a sávon belül).
+
+```{r}
+# egyéves korok -> forrássáv és célsáv, 10 és 11 éves különbségre
+kulcs = crossing(eltolas = c(10, 11), x = 0:99) |> # x: egyéves kor a korábbi népszámláláskor (90+ egyenletesnek véve)
+  mutate(
+    forras = pmin(floor(x / 10) * 10, 90), # sáv alsó határa a korábbi népszámláláskor
+    cel = pmin(floor((x + eltolas) / 10) * 10, 90) # sáv alsó határa a következő népszámláláskor
+  ) |>
+  count(eltolas, forras, cel, name = 'db') |> # hány egyéves kor esik az adott forrás-cél párba
+  mutate(w = db / 10) # súly: a forrássáv hányada kerül a célsávba
+
+# várt arány, ha az évjárat tartja az előző népszámláláskori arányát
+varhato = d |>
+  filter(ev < 2022) |> # forrás csak 2001 és 2011 lehet
+  mutate(eltolas = if_else(ev == 2001, 10, 11)) |> # 2001->2011: 10 év, 2011->2022: 11 év
+  inner_join(kulcs, by = c('eltolas', 'also' = 'forras'), relationship = 'many-to-many') |> # forrássávok szétosztása célsávokra
+  summarise(na_f = sum(w * na), N_f = sum(w * N), .by = c(ev, cel)) |> # súlyozott létszámok célsávonként
+  transmute(
+    ev = if_else(ev == 2001, 2011, 2022), # a következő népszámláláshoz rendeljük
+    also = cel, # célsáv
+    p_vart = na_f / N_f # várt arány
+  )
+
+kohorsz = d |>
+  inner_join(varhato, by = c('ev', 'also')) |> # csak a 10+ sávoknak van előzménye
+  mutate(
+    idoszak = if_else(ev == 2011, '2001–2011', '2011–2022'), # időszak címke
+    elt = (p - p_vart) * 100 # eltolódás az évjáraton belül, százalékpontban
+  )
+```
+
+```{r}
+#| label: fig-kohorsz
+#| fig-cap: "Eltolódás az évjáratokon belül: a megfigyelt nem-válaszolási arány mínusz az, amit az évjárat előző népszámláláskori aránya alapján várnánk. 0: az évjárat tartotta az arányát."
+p_kohorsz = kohorsz |>
+  ggplot(aes(also, elt, colour = idoszak)) + # kor az x tengelyen
+  geom_hline(yintercept = 0, colour = 'grey50') + # nincs eltolódás
+  geom_line() + # eltolódás korsávonként
+  geom_point() + # korsávok
+  scale_x_continuous(breaks = seq(10, 90, 10)) + # sávok alsó határa
+  scale_colour_viridis_d(option = 'H', begin = .4, end = .8) + # a két későbbi népszámlálás színe az első ábráról
+  labs(x = 'korsáv alsó határa a későbbi népszámláláskor', y = 'megfigyelt − várt (százalékpont)', colour = 'időszak') + # feliratok
+  theme_bw() # házi stílus
+
+p_kohorsz # megjelenítés
+```
+
+Minden korsávban és mindkét időszakban pozitív az eltolódás: 2001 és 2011 között `r round(min(kohorsz$elt[kohorsz$ev == 2011]))` és `r round(max(kohorsz$elt[kohorsz$ev == 2011]))` százalékpont között, 2011 és 2022 között `r round(min(kohorsz$elt[kohorsz$ev == 2022]))` és `r round(max(kohorsz$elt[kohorsz$ev == 2022]))` között. Mindenki kevésbé válaszolt a felekezeti hovatartozásáról, de nem egyformán: a legnagyobb az eltolódás azoknál, akik a későbbi népszámláláskor 20–39 évesek, a legkisebb a 70 körülieknél. Az eltolódás korfüggése tehát hasonlít magára a korkülönbségre: aki fiatalabb, az eleve kevésbé válaszol, és az is változtat ebben többet. 
+
+Végül az országos változást három részre bontom. (1) A korösszetétel változása: mennyit nőtt volna az arány, ha minden évjárat tartja az arányát, és a 0–9 évesek az előző népszámlálás 0–9 éveseinek arányával lépnek be. Ez a korkülönbség továbblépése. (2) Az eltolódás a 10 év fölötti évjáratokon belül. (3) A 0–9 évesek arányának változása, ahol a szülő válaszol.
+
+```{r}
+gyerek = d |>
+  filter(also == 0) |> # 0-9 évesek
+  arrange(ev) |> # időrend
+  mutate(p_elozo = lag(p)) |> # az előző népszámlálás 0-9 éveseinek aránya
+  filter(ev > 2001) |> # 2001-nek nincs előzménye
+  select(ev, N0 = N, p0 = p, p0_elozo = p_elozo) # ami kell
+
+felbontas = kohorsz |>
+  summarise(na_vart = sum(N * p_vart), na_obs = sum(na), .by = ev) |> # 10+: várt és megfigyelt nem válaszolók
+  left_join(gyerek, by = 'ev') |> # plusz a 0-9 évesek
+  left_join(orszagos |> transmute(ev, N_orsz = N, p_most = p / 100), by = 'ev') |> # országos népesség és arány
+  left_join(orszagos |> filter(ev < 2022) |> transmute(ev = if_else(ev == 2001, 2011, 2022), p_elozo = p / 100), by = 'ev') |> # előző országos arány
+  transmute(
+    idoszak = if_else(ev == 2011, '2001–2011', '2011–2022'), # időszak címke
+    `előző arány` = p_elozo * 100, # százalékban
+    `korösszetétel` = ((na_vart + N0 * p0_elozo) / N_orsz - p_elozo) * 100, # a korkülönbség továbblépése, százalékpontban
+    `évjáraton belül (10+)` = (na_obs - na_vart) / N_orsz * 100, # eltolódás az évjáratokon belül
+    `0–9 évesek` = N0 * (p0 - p0_elozo) / N_orsz * 100, # a gyerekek arányának változása
+    `új arány` = p_most * 100 # százalékban
+  )
+
+knitr::kable(felbontas, digits = 1) # táblázat
+```
+
+A korösszetétel változása 2001 és 2011 között `r round(felbontas[[3]][1], 1)`, 2011 és 2022 között `r round(felbontas[[3]][2], 1)` százalékpontot tesz hozzá az országos arányhoz. A növekedés túlnyomó része az évjáratokon belül történt.
+
+## Mit jelent ez?
+
+A korkülönbség valódi és stabil: mindhárom népszámláláskor a fiatalabbak válaszoltak kevésbé. Ha csak ez lépne tovább az idővel, a nem válaszolók aránya lassan, évtizedenként egy-két százalékponttal nőne. Ehelyett tíz év alatt 16, aztán 13 százalékpontot nőtt, mert ugyanazok az emberek, akik egyszer válaszoltak, a következő alkalommal nem válaszoltak. Ez minden korosztályban így volt, a fiatal felnőtteknél a leginkább.
+
+Két dolgot nem lehet szétválasztani ezekből az adatokból. Az egyik: az évjáraton belüli eltolódás az öregedés és a korszak hatásának összege. Ha a korkülönbség maga is életkori hatás (az ember idősebb korára hajlamosabb válaszolni), akkor egy évjáratnak az öregedéssel inkább válaszolnia kellene, így a korszak hatása még nagyobb, mint amit mérünk. Ha a korkülönbség generációs, a mérés pontos. Három népszámlálásból ezt nem lehet eldönteni. A másik: a 10–19 évesekből 20–29 évesek lesznek, és ekkor vált a szülő válaszáról a saját válaszra. A 2011–2022-es időszakban ennél a korsávnál a legnagyobb az eltolódás, ennek egy része a váltás lehet.
+
+Ez a gondolatmenet nem bontja ki azt a kérdést, hogy miért nem válaszolnak az emberek, ha megkérdezik, melyik felekezethez tartozónak érzik magukat.
