@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./img/favicon.svg" rel="icon" type="image/svg+xml">
+<link href="./img/favicon.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -80,6 +80,128 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<!-- EN/HU language toggle for every page; included in the page head via _quarto.yml -->
+<style>
+  /* Hungarian blocks hidden by default */
+  .lang-hu { display: none; }
+  /* when the page is switched to Hungarian, hide English blocks */
+  html[lang="hu"] .lang-en { display: none; }
+  /* and show Hungarian blocks */
+  html[lang="hu"] .lang-hu { display: block; }
+  /* flag button: no chrome, sits next to the dark mode toggle */
+  .lang-toggle { background: none; border: 0; padding: 0 0.35rem; line-height: 1; cursor: pointer; }
+  /* flag size, 2:1 ratio for both flags */
+  .lang-toggle svg { height: 0.85em; width: 1.7em; vertical-align: -0.05em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35); }
+  /* crown icon for the MTMT navbar link; Bootstrap Icons has no crown, so draw one as a mask filled with the link colour */
+  .bi-crown::before {
+    /* empty glyph box the size of the other navbar icons */
+    content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+    /* paint it in the current text colour, so hover and dark mode work */
+    background-color: currentColor;
+    /* crown silhouette: three points over a band */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* same for browsers without the prefix */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+</style>
+<script>
+  // runs in the head, before the body renders, so a stored Hungarian choice causes no flash of English
+  (function () {
+    // read the stored language; storage can throw in private windows
+    var stored = null;
+    try { stored = localStorage.getItem("site-lang"); } catch (e) {}
+    // apply Hungarian straight away if it was chosen before
+    if (stored === "hu") { document.documentElement.lang = "hu"; }
+
+    // subtitle text per language (it lives in the title block, outside the page body)
+    var subtitles = {
+      en: "Linguist · Cognitive scientist · Budapest",
+      hu: "Nyelvész · Kognitív tudós · Budapest"
+    };
+    // name per language: Hungarian puts the family name first
+    var names = {
+      en: "Péter Rácz",
+      hu: "Rácz Péter"
+    };
+    // flag of the language you switch TO: Hungarian tricolour
+    var flagHu = '<svg viewBox="0 0 6 3" aria-hidden="true"><rect width="6" height="1" fill="#CE2939"/><rect y="1" width="6" height="1" fill="#fff"/><rect y="2" width="6" height="1" fill="#477050"/></svg>';
+    // and the New Zealand flag: blue ensign, Union Jack canton, four Southern Cross stars
+    var flagEn = '<svg viewBox="0 0 120 60" aria-hidden="true">'
+      // unit five-pointed star (outer radius 1), reused for every star
+      + '<defs><path id="nz-s" d="M0,-1 L0.2245,-0.309 L0.9511,-0.309 L0.3633,0.118 L0.5878,0.809 L0,0.382 L-0.5878,0.809 L-0.3633,0.118 L-0.9511,-0.309 L-0.2245,-0.309 Z"/>'
+      // clip for the red saltire of the Union Jack
+      + '<clipPath id="uj-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath></defs>'
+      // royal blue field
+      + '<rect width="120" height="60" fill="#012169"/>'
+      // Union Jack in the top-left quarter; the nested svg clips it to the canton
+      + '<svg width="60" height="30" viewBox="0 0 60 30"><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uj-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>'
+      // Southern Cross: white star with a smaller red star on top, at top, left, right, bottom
+      + [[90, 12, 4.2], [75.8, 27.1, 4.2], [101.4, 24.2, 3.6], [90, 48, 4.6]].map(function (s) {
+          // position and size of this star
+          var t = "translate(" + s[0] + "," + s[1] + ") scale(" + s[2] + ")";
+          // white border star, then red star scaled down inside it
+          return '<use href="#nz-s" fill="#fff" transform="' + t + '"/><use href="#nz-s" fill="#C8102E" transform="' + t + ' scale(0.7)"/>';
+        }).join("")
+      // close the flag
+      + '</svg>';
+
+    // set the button and subtitle to match the current language
+    function render(btn) {
+      // current language from the html element
+      var hu = document.documentElement.lang === "hu";
+      // show the flag of the other language
+      btn.innerHTML = hu ? flagEn : flagHu;
+      // label describes the action
+      btn.title = hu ? "Switch to English" : "Váltás magyarra";
+      // same for screen readers
+      btn.setAttribute("aria-label", btn.title);
+      // swap the subtitle text
+      var sub = document.querySelector(".quarto-title .subtitle");
+      // only if the subtitle exists on this page
+      if (sub && (sub.textContent === subtitles.en || sub.textContent === subtitles.hu)) { sub.textContent = hu ? subtitles.hu : subtitles.en; }
+      // name for the current language, and the one to replace
+      var name = hu ? names.hu : names.en;
+      // the other language's name
+      var other = hu ? names.en : names.hu;
+      // navbar brand, page heading and footer: swap the name only where it appears, so other page titles are untouched
+      document.querySelectorAll(".navbar-title, .quarto-title h1.title, .nav-footer p").forEach(function (el) {
+        // replace the name inside the text, keeping anything around it (e.g. the © sign)
+        if (el.textContent.indexOf(other) !== -1) { el.textContent = el.textContent.replace(other, name); }
+      });
+      // browser tab title, e.g. "Publications – Péter Rácz"
+      document.title = document.title.replace(other, name);
+    }
+
+    // wire up once the navbar exists
+    document.addEventListener("DOMContentLoaded", function () {
+      // navbar tools container holds the dark mode toggle
+      var tools = document.querySelector(".quarto-navbar-tools");
+      // bail out if the layout changes
+      if (!tools) { return; }
+      // build the flag button
+      var btn = document.createElement("button");
+      // plain button, not a form submit
+      btn.type = "button";
+      // reuse Quarto's tool class for spacing, plus ours
+      btn.className = "lang-toggle quarto-navigation-tool";
+      // flip language on click
+      btn.addEventListener("click", function () {
+        // pick the other language
+        var next = document.documentElement.lang === "hu" ? "en" : "hu";
+        // apply it to the page (CSS does the hiding)
+        document.documentElement.lang = next;
+        // remember it; ignore storage failures
+        try { localStorage.setItem("site-lang", next); } catch (e) {}
+        // refresh flag and subtitle
+        render(btn);
+      });
+      // place the flag before the dark mode toggle
+      tools.insertBefore(btn, tools.firstChild);
+      // initial state
+      render(btn);
+    });
+  })();
+</script>
 
 
 <meta property="og:title" content="Software – Péter Rácz">
@@ -289,6 +411,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./other.html"> 
+<span class="menu-text">Other</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="https://www.overleaf.com/read/bcnwcgftzzqg"> 
 <span class="menu-text">CV</span></a>
   </li>  
@@ -301,6 +427,11 @@ ul.task-list li input[type="checkbox"] {
   </li>  
   <li class="nav-item compact">
     <a class="nav-link" href="https://scholar.google.com/citations?user=EzdJE8oAAAAJ"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://m2.mtmt.hu/api/author/10070947"> <i class="bi bi-crown" role="img" aria-label="MTMT">
 </i> 
 <span class="menu-text"></span></a>
   </li>  

@@ -2,5 +2,6 @@
 .DS_Store
 .Rhistory
 .Rproj.user/
+.claude
 
 **/*.quarto_ipynb

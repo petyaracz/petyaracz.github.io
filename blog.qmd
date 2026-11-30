@@ -1,6 +1,6 @@
 ---
 title: "Blog"
-subtitle: "Notes on statistics, modelling, and data."
+subtitle: "Adatok, ábrák, magyarul."
 listing:
   contents: posts
   sort: "date desc"

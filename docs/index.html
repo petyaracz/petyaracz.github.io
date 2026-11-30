@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./img/favicon.svg" rel="icon" type="image/svg+xml">
+<link href="./img/favicon.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -79,7 +79,7 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<!-- EN/HU language toggle for the About page; included in the page head via index.qmd -->
+<!-- EN/HU language toggle for every page; included in the page head via _quarto.yml -->
 <style>
   /* Hungarian blocks hidden by default */
   .lang-hu { display: none; }
@@ -91,6 +91,17 @@ ul.task-list li input[type="checkbox"] {
   .lang-toggle { background: none; border: 0; padding: 0 0.35rem; line-height: 1; cursor: pointer; }
   /* flag size, 2:1 ratio for both flags */
   .lang-toggle svg { height: 0.85em; width: 1.7em; vertical-align: -0.05em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35); }
+  /* crown icon for the MTMT navbar link; Bootstrap Icons has no crown, so draw one as a mask filled with the link colour */
+  .bi-crown::before {
+    /* empty glyph box the size of the other navbar icons */
+    content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+    /* paint it in the current text colour, so hover and dark mode work */
+    background-color: currentColor;
+    /* crown silhouette: three points over a band */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* same for browsers without the prefix */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
 </style>
 <script>
   // runs in the head, before the body renders, so a stored Hungarian choice causes no flash of English
@@ -105,6 +116,11 @@ ul.task-list li input[type="checkbox"] {
     var subtitles = {
       en: "Linguist · Cognitive scientist · Budapest",
       hu: "Nyelvész · Kognitív tudós · Budapest"
+    };
+    // name per language: Hungarian puts the family name first
+    var names = {
+      en: "Péter Rácz",
+      hu: "Rácz Péter"
     };
     // flag of the language you switch TO: Hungarian tricolour
     var flagHu = '<svg viewBox="0 0 6 3" aria-hidden="true"><rect width="6" height="1" fill="#CE2939"/><rect y="1" width="6" height="1" fill="#fff"/><rect y="2" width="6" height="1" fill="#477050"/></svg>';
@@ -141,7 +157,18 @@ ul.task-list li input[type="checkbox"] {
       // swap the subtitle text
       var sub = document.querySelector(".quarto-title .subtitle");
       // only if the subtitle exists on this page
-      if (sub) { sub.textContent = hu ? subtitles.hu : subtitles.en; }
+      if (sub && (sub.textContent === subtitles.en || sub.textContent === subtitles.hu)) { sub.textContent = hu ? subtitles.hu : subtitles.en; }
+      // name for the current language, and the one to replace
+      var name = hu ? names.hu : names.en;
+      // the other language's name
+      var other = hu ? names.en : names.hu;
+      // navbar brand, page heading and footer: swap the name only where it appears, so other page titles are untouched
+      document.querySelectorAll(".navbar-title, .quarto-title h1.title, .nav-footer p").forEach(function (el) {
+        // replace the name inside the text, keeping anything around it (e.g. the © sign)
+        if (el.textContent.indexOf(other) !== -1) { el.textContent = el.textContent.replace(other, name); }
+      });
+      // browser tab title, e.g. "Publications – Péter Rácz"
+      document.title = document.title.replace(other, name);
     }
 
     // wire up once the navbar exists
@@ -387,6 +414,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./other.html"> 
+<span class="menu-text">Other</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="https://www.overleaf.com/read/bcnwcgftzzqg"> 
 <span class="menu-text">CV</span></a>
   </li>  
@@ -399,6 +430,11 @@ ul.task-list li input[type="checkbox"] {
   </li>  
   <li class="nav-item compact">
     <a class="nav-link" href="https://scholar.google.com/citations?user=EzdJE8oAAAAJ"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://m2.mtmt.hu/api/author/10070947"> <i class="bi bi-crown" role="img" aria-label="MTMT">
 </i> 
 <span class="menu-text"></span></a>
   </li>  

@@ -2,7 +2,6 @@
 title: "Péter Rácz"
 subtitle: "Linguist · Cognitive scientist · Budapest"
 image: img/en2.png
-include-in-header: lang-toggle.html
 about:
   template: trestles
   image-width: 14em

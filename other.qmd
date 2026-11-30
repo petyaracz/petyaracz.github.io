@@ -1,0 +1,6 @@
+---
+title: "Other interests"
+---
+
+<!-- Google My Maps embed; full width, fixed height, no border -->
+<iframe src="https://www.google.com/maps/d/u/0/embed?mid=1kzkoNBs3voDnzWaKlBewyOL0m6Q" width="100%" height="480" style="border: 0;" loading="lazy" title="Map"></iframe>

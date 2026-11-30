@@ -2,22 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://petyaracz.github.io/blog.html</loc>
-    <lastmod>2026-11-30T10:36:28.234Z</lastmod>
+    <lastmod>2026-11-30T13:23:15.670Z</lastmod>
   </url>
   <url>
-    <loc>https://petyaracz.github.io/publications.html</loc>
-    <lastmod>2026-11-30T10:36:59.132Z</lastmod>
+    <loc>https://petyaracz.github.io/software.html</loc>
+    <lastmod>2026-11-30T10:37:03.484Z</lastmod>
+  </url>
+  <url>
+    <loc>https://petyaracz.github.io/index.html</loc>
+    <lastmod>2026-11-30T13:17:28.986Z</lastmod>
   </url>
   <url>
     <loc>https://petyaracz.github.io/posts/2026-11-30-buddhistak/index.html</loc>
     <lastmod>2026-11-30T13:06:19.752Z</lastmod>
   </url>
   <url>
-    <loc>https://petyaracz.github.io/index.html</loc>
-    <lastmod>2026-11-30T10:58:52.758Z</lastmod>
+    <loc>https://petyaracz.github.io/publications.html</loc>
+    <lastmod>2026-11-30T10:36:59.132Z</lastmod>
   </url>
   <url>
-    <loc>https://petyaracz.github.io/software.html</loc>
-    <lastmod>2026-11-30T10:37:03.484Z</lastmod>
+    <loc>https://petyaracz.github.io/other.html</loc>
+    <lastmod>2026-11-30T13:26:51.640Z</lastmod>
   </url>
 </urlset>

@@ -9,7 +9,7 @@ website:
   title: "Péter Rácz"
   site-url: https://petyaracz.github.io
   description: "Linguist with a quantitative focus. Papers, software, and a blog about statistics."
-  favicon: img/favicon.svg
+  favicon: img/favicon.png      # 64px face crop of img/en2.png
   open-graph: true
   navbar:
     left:
@@ -21,6 +21,8 @@ website:
         text: Software
       - href: blog.qmd
         text: Blog
+      - href: other.qmd
+        text: Other
       - href: https://www.overleaf.com/read/bcnwcgftzzqg
         text: CV
     right:
@@ -30,6 +32,9 @@ website:
       - icon: mortarboard-fill
         href: https://scholar.google.com/citations?user=EzdJE8oAAAAJ
         aria-label: Google Scholar
+      - icon: crown             # drawn in lang-toggle.html; Bootstrap Icons has no crown
+        href: https://m2.mtmt.hu/api/author/10070947
+        aria-label: MTMT
       - icon: rss
         href: blog.xml
         aria-label: RSS feed
@@ -45,6 +50,7 @@ format:
     toc: false
     smooth-scroll: true
     link-external-newwindow: false
+    include-in-header: lang-toggle.html   # EN/HU flag toggle, name swap, crown icon; on every page
 
 execute:
   freeze: auto                # only re-run R code when a post's source changes
