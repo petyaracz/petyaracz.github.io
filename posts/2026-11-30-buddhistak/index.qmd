@@ -1,0 +1,202 @@
+---
+title: "Népszámlálás térképen I. Buddhisták."
+description: "Megyei népszámlálási adatok térképen, három népesség szerint torzított kartogrammal. A példa a buddhisták aránya."
+date: 2026-11-30
+categories: [térkép, népszámlálás, R]
+image: thumbnail.png
+lang: hu
+---
+
+## Az adatok
+
+A KSH [népszámlálási oldaláról](https://nepszamlalas2022.ksh.hu/) a 2001-es, 2011-es és 2022-es népszámlálás adatait különféle területi és tartalmi bontásban lehet leszedni: országos szinten, megyénként, járásonként, korcsoport, nem, felekezet és sok más szerint. Dokumentációt érdemes elolvasni, mert a rendszerezés és a letöltött fájl nem lesz evidens. Itt a táblák „hosszú” formátumúak: soronként egy érték, mellette a dimenziók kódjai. A felekezet `RE_B` (buddhista) vagy `TOTAL` (teljes népesség), a terület NUTS3-kód (`HU110` Budapest, `HU120` Pest), a hiányzó érték `null`. Ezek jelentése csak a kódlistából derül ki.
+
+Itt egy olyan táblát használok, ami megyénként és évenként tartalmazza a buddhisták számát és a teljes népességet.
+
+```{r}
+#| message: false
+library(tidyverse) # adatkezelés, ggplot2
+library(sf) # térképes objektumok
+library(cartogram) # torzított térképek
+
+set.seed(1337) # a Dorling-elrendezés iteratív
+
+d = read_delim(
+  'dat/ksh-census2022-WBS008-unpivot-bud.csv', delim = ';', # KSH WBS008, megyénként
+  na = 'null', # hiányzó érték jelölése a fájlban
+  col_types = cols(OBS_VALUE = 'd') # létszám számként
+) |>
+  select(nuts = TERUL_GEO3, ev = TIME_PERIOD, VALLAS_V2, OBS_VALUE) |> # ami kell
+  pivot_wider(names_from = VALLAS_V2, values_from = OBS_VALUE) |> # RE_B és TOTAL oszlopok
+  rename(bud = RE_B, nep = TOTAL) |> # rövidebb nevek
+  mutate(arany = bud / nep * 1000) # buddhisták aránya ezrelékben
+```
+
+## A térkép
+
+Megyehatárokat az OpenStreetMapből (OSM) lehet szerezni. Az OSM-ben a járások és a budapesti kerületek határa van meg megbízhatóan, ezeket vonom össze megyékké. A letöltés pár perc, ezért egyszer lefuttattam és elmentettem:
+
+```{r}
+#| eval: false
+library(osmdata) # OSM letöltés
+
+# Overpass lekérdezés: magyarországi járások (admin_level 7) és fővárosi kerületek (admin_level 9)
+q = '[out:xml][timeout:600];
+area["ISO3166-1"="HU"][admin_level=2]->.hu;
+(relation[boundary=administrative][admin_level=7](area.hu);
+ relation[boundary=administrative][admin_level=9](area.hu););
+(._;>;);
+out body;'
+
+osm = osmdata_sf(q) # letöltés és sf-be alakítás
+
+hu = osm$osm_multipolygons |> # csak a zárt határú relációk kellenek
+  select(osm_id, name, admin_level, any_of(c('ref', 'ref:ksh', 'ref:hu:ksh'))) # név, szint, esetleges KSH-kód
+
+saveRDS(hu, 'dat/osm_hu.rds') # mentés, hogy ne kelljen újra letölteni
+```
+
+A járásokat a KSH Helységnévtára alapján rendelem megyékhez, a kerületek mind Budapesthez tartoznak.
+
+```{r}
+# NUTS3-kódok és megyenevek
+nuts = tribble(
+  ~nuts, ~megye,
+  'HU110', 'főváros',
+  'HU120', 'Pest',
+  'HU211', 'Fejér',
+  'HU212', 'Komárom-Esztergom',
+  'HU213', 'Veszprém',
+  'HU221', 'Győr-Moson-Sopron',
+  'HU222', 'Vas',
+  'HU223', 'Zala',
+  'HU231', 'Baranya',
+  'HU232', 'Somogy',
+  'HU233', 'Tolna',
+  'HU311', 'Borsod-Abaúj-Zemplén',
+  'HU312', 'Heves',
+  'HU313', 'Nógrád',
+  'HU321', 'Hajdú-Bihar',
+  'HU322', 'Jász-Nagykun-Szolnok',
+  'HU323', 'Szabolcs-Szatmár-Bereg',
+  'HU331', 'Bács-Kiskun',
+  'HU332', 'Békés',
+  'HU333', 'Csongrád-Csanád'
+)
+
+kodok = read_csv('dat/jaras_kodok.csv', col_types = 'ccc') # KSH Helységnévtár: járás -> megye
+
+osm = readRDS('dat/osm_hu.rds') # az OSM-letöltés eredménye
+
+jaras = osm |>
+  filter(admin_level == '7', str_detect(name, ' járás$')) |> # járások
+  mutate(jaras = str_remove(name, ' járás$')) |> # "Bólyi járás" -> "Bólyi"
+  inner_join(kodok, by = 'jaras') |> # megye hozzárendelése név alapján
+  select(megye) # csak a megye és a geometria
+
+ker = osm |>
+  filter(admin_level == '9', str_detect(name, '^[IVXL]+\\. kerület')) |> # budapesti kerületek római számmal
+  mutate(megye = 'főváros') |> # mind Budapest
+  select(megye) # csak a megye és a geometria
+
+megyek = bind_rows(jaras, ker) |>
+  st_transform(23700) |> # EOV vetület: a kartogramhoz méterben mért terület kell
+  st_make_valid() |> # az OSM-ből jött Encsi járás gyűrűje hibás
+  summarise(geometry = st_union(geometry), .by = megye) |> # összevonás megyévé
+  st_cast('MULTIPOLYGON') |> # egységes geometriatípus
+  mutate(geometry = st_sfc(lapply(geometry, \(m) st_multipolygon(lapply(m, \(p) c( # kis lyukak törlése: a Margitsziget az OSM-ben egyik kerülethez sem tartozik
+    p[1], # külső gyűrű marad
+    Filter(\(r) st_area(st_polygon(list(r))) > 1e7, p[-1]) # 10 km²-nél nagyobb lyuk marad (Pest megyében Budapest helye)
+  )))), crs = 23700)) |>
+  inner_join(nuts, by = 'megye') # NUTS3-kód
+
+alap = megyek |>
+  inner_join(d, by = 'nuts', relationship = 'one-to-many') # megyénként három év
+```
+
+## A baj a térképpel
+
+A térkép területet mutat, a népszámlálás viszont embereket számol. Van, ahol több ember lak, van, ahol kevesebb. Budapest a térképen kevésbé látszik, közben `r round(d$nep[d$nuts == 'HU110' & d$ev == 2022] / sum(d$nep[d$ev == 2022]) * 100)` százaléka az ország lakóinak. Egy színezett megyetérképen így a kis, sűrűn lakott helyek elvesznek, a nagy, ritkán lakottak pedig a kelleténél nagyobb hangsúlyt kapnak.
+
+Erre a kartogram a megoldás: olyan térkép, ahol az egységek területe nem a földrajzi kiterjedéssel, hanem valami mással, itt pl. a népességgel arányos. Három fajtát nézek meg, mind a `cartogram` csomagból:
+
+1. **Összefüggő** (Dougenik-algoritmus): a megyék szomszédosak maradnak, a határok addig tolódnak, amíg a területek arányosak nem lesznek a népességgel. Gyengéje: az alakok erősen torzulnak, Budapest felfúvódik, Pest megye gyűrűvé vékonyodik körülötte.
+2. **Dorling**: minden megye egy kör, amelynek területe arányos a népességgel, nagyjából a megye helyén. Gyengéje: az alak eltűnik, a köröket a földrajzi helyük alapján kell felismerni.
+3. **Nem összefüggő**: minden megye a saját helyén, a saját alakjában zsugorodik, a legsűrűbben lakott marad eredeti méretű. Gyengéje: itt ez Budapest, ezért minden más megye apróra zsugorodik.
+
+Az összefüggő kartogrammal el lehet bajlódni egy darabig, érdemes ellenőrizni, mennyire sikerült, mennyire lukasak vagy mennyire fednek át a dolgok.
+
+```{r}
+# az összefüggő kartogram ellenőrzése: medián méreteltérés és egymásra hajló terület aránya
+ellenoriz = function(x) {
+  ter = as.numeric(st_area(x)) # elért területek
+  cel = x$nep / sum(x$nep) # célarány: népességarány
+  out = tibble(
+    ev = x$ev[1], # év
+    hiba = median(abs(ter / sum(ter) / cel - 1)), # medián relatív méreteltérés: 0 = tökéletes
+    atfedes = 1 - as.numeric(st_area(st_union(x))) / sum(ter) # egymásra hajló terület aránya
+  )
+  return(out)
+}
+
+k_cont = alap |>
+  split(~ ev) |> # évenként külön kartogram
+  map(\(x) cartogram_cont(x, weight = 'nep', itermax = 15, prepare = 'none', verbose = FALSE)) # összefüggő (Dougenik), népesség szerint
+
+map(k_cont, ellenoriz) |> bind_rows() # ellenőrzés
+
+k_dorl = alap |>
+  split(~ ev) |> # évenként külön kartogram
+  map(\(x) cartogram_dorling(x, weight = 'nep', k = 3)) # Dorling: népességgel arányos körök; k: a körök mérete
+
+k_ncont = alap |>
+  split(~ ev) |> # évenként külön kartogram
+  map(\(x) cartogram_ncont(x, weight = 'nep')) # nem összefüggő: helyben zsugorított megyék
+```
+
+A medián eltérés ezrelék alatti, átfedés nincs.
+
+## Az ábra
+
+A szín a buddhisták aránya, a terület az első oszlopban a megye földrajzi területe, a többiben a népessége.
+
+```{r}
+#| label: fig-kartogram
+#| fig-cap: "Buddhisták aránya megyénként, 2001, 2011, 2022. Első oszlop: megyetérkép. A többiben a terület a népességgel arányos. Szürke vonal: az ország eredeti körvonala."
+#| fig-width: 11
+#| fig-height: 5.5
+#| column: page
+k = bind_rows(
+  alap |> mutate(tipus = 'megyék'), # 1. oszlop: eredeti térkép
+  bind_rows(k_cont) |> mutate(tipus = 'összefüggő'), # 2. oszlop
+  bind_rows(k_dorl) |> mutate(tipus = 'Dorling'), # 3. oszlop
+  bind_rows(k_ncont) |> mutate(tipus = 'nem összefüggő') # 4. oszlop
+) |>
+  mutate(tipus = fct_relevel(tipus, 'megyék', 'összefüggő', 'Dorling')) # oszlopok sorrendje
+
+p = ggplot(k) +
+  geom_sf(data = st_union(megyek), fill = NA, colour = 'grey70', linewidth = 0.2) + # az ország eredeti körvonala viszonyításnak
+  geom_sf(aes(fill = arany), colour = 'white', linewidth = 0.2) + # megyék, fehér határral
+  scale_fill_gradient(
+    low = '#deebf7', high = '#08519c', # szekvenciális skála, egy szín világostól sötétig
+    name = 'buddhisták\n(ezrelék)' # jelmagyarázat címe
+  ) +
+  facet_grid(ev ~ tipus) + # sorok: év; oszlopok: térképtípus
+  theme_bw() + # házi stílus
+  theme(
+    axis.text = element_blank(), # koordináták nem kellenek
+    axis.ticks = element_blank(), # tengelyjelek sem
+    panel.grid = element_blank() # rács sem
+  )
+
+ggsave('thumbnail.png', p, width = 11, height = 5.5, dpi = 150) # előnézeti kép a bloglistához
+p # megjelenítés
+```
+
+A megyetérképen Budapest sötétkék foltja kicsi, és a szem a nagy, világos, alföldi megyéken akad meg. Az összefüggő kartogramon látszik, hogy az ország lakóinak jelentős része abban a sötét foltban él. A Dorling-körök ugyanezt mutatják, kevesebb torzulással, de alakok nélkül. A nem összefüggő változat itt a legkevésbé használható: Budapest sűrűsége mellett minden más megye eltörpül.
+
+## A példáról
+
+A buddhisták itt csak példaként szerepeltek. Nem nagyon érdemes megyénként méricskélni a számukat, mert aránylag kevesen vannak. 2022-ben a legkevesebb buddhista, `r min(d$bud[d$ev == 2022])` fő, Tolna megyében volt. Ilyen létszámnál az is jelentős arányváltozás, ha néhány tucat ember meggondolja magát két népszavazás között, vagy elköltözik. A kis változások sokat torzítanak a képen: nagy a zaj-jel arány. Borsod-Abaúj-Zemplénben például `r d$bud[d$nuts == 'HU311' & d$ev == 2001]`, `r d$bud[d$nuts == 'HU311' & d$ev == 2011]`, majd `r d$bud[d$nuts == 'HU311' & d$ev == 2022]` buddhista volt a három népszámláláskor.
+
+A vallásra vonatkozó kérdés önkéntes, a válaszmegtagadás 2001-ben 11, 2011-ben 27, 2022-ben 40 százalék volt, így néhány száz ember válaszkészségének változása elég egy ilyen ugráshoz. Nagyobb csoportoknál, mondjuk a katolikusoknál, a térkép alatt meghúzódó adatok kevésbé lesznek zajosak.

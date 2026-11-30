@@ -1,0 +1,55 @@
+---
+title: "Péter Rácz"
+subtitle: "Linguist · Cognitive scientist · Budapest"
+image: img/en2.png
+include-in-header: lang-toggle.html
+about:
+  template: trestles
+  image-width: 14em
+  image-shape: rounded
+  links:
+    - icon: envelope
+      text: Email
+      href: mailto:racz.peter.marton@ttk.bme.hu
+    - icon: github
+      text: GitHub
+      href: https://github.com/petyaracz
+    - icon: mortarboard-fill
+      text: Scholar
+      href: https://scholar.google.com/citations?user=EzdJE8oAAAAJ
+    - icon: file-earmark-person
+      text: CV
+      href: https://www.overleaf.com/read/bcnwcgftzzqg
+---
+
+::: {.lang-en lang="en"}
+I'm a Hungarian linguist with a quantitative focus. I'm interested in learning and change in cultural systems. I use both high resolution methods (like lab experiments) and low resolution ones (like corpus linguistics and cross-cultural data).
+
+I run experiments to find out how we learn [language](https://onlinelibrary.wiley.com/doi/full/10.1111/lang.12402) in a variety of [settings](https://onlinelibrary.wiley.com/doi/full/10.1111/cogs.12832), including some [uncommon ones](https://journals.sagepub.com/doi/abs/10.1177/0261927X15584682).
+
+I use webcorpora and ethnographic data to analyse [variation](https://www.degruyterbrill.com/document/doi/10.1515/cllt-2024-0021/html) and [change](https://royalsocietypublishing.org/doi/full/10.1098/rsos.191385) in cultural systems, including work with anthropologist and linguist colleagues on smaller communities in [Africa](https://anthrosource.onlinelibrary.wiley.com/doi/full/10.1111/aman.13579) and [Australia](https://muse.jhu.edu/article/764694).
+
+I'm broadly interested in the social mind and sometimes write [papers](https://escholarship.org/uc/item/46d7f3k5) to that [effect](https://www.tandfonline.com/doi/full/10.1080/2153599X.2023.2224447). I also have a handful of language modelling packages on [GitHub](https://github.com/petyaracz), and I [write about statistics](blog.qmd) (in Hungarian) here.
+
+I'm a docens (associate prof. / senior lecturer) in the [Cognitive Science Department](http://www.cogsci.bme.hu/) at the [Budapest University of Technology and Economics](https://www.bme.hu/?language=en), teaching in the Computational and Cognitive Neuroscience MSc programme.
+
+Previously I worked on language evolution in [Fiona Jordan](http://www.bristol.ac.uk/school-of-arts/people/fiona-m-jordan/)'s [EXCD lab](http://excd.org/) in Bristol, and on the social and personal history of words in Janet Pierrehumbert and Jennifer Hay's [Wordovators](http://www.wordovators.org) project at the [NZ Institute of Language, Brain and Behaviour](https://nzilbb.canterbury.ac.nz/).
+
+**Contact:** Cognitive Science Department, Faculty of Natural Sciences, Budapest University of Technology and Economics. racz.peter.marton [at] ttk.bme.hu
+:::
+
+::: {.lang-hu lang="hu"}
+Kvantitatív nyelvész vagyok, akit a kulturális rendszerekben zajló tanulás és változás érdekel. Nagy felbontású (például laborkísérleteket) és kis felbontású módszereket (például korpusznyelvészetet és kultúraközi adatokat) egyaránt használok.
+
+Kísérletekkel vizsgálom, hogyan tanuljuk a [nyelvet](https://onlinelibrary.wiley.com/doi/full/10.1111/lang.12402) különféle [helyzetekben](https://onlinelibrary.wiley.com/doi/full/10.1111/cogs.12832), köztük néhány [elég szokatlanban](https://journals.sagepub.com/doi/abs/10.1177/0261927X15584682) is.
+
+Nyelvi korpuszok és néprajzi adatok segítségével elemzem a kulturális rendszerek [variációját](https://www.degruyterbrill.com/document/doi/10.1515/cllt-2024-0021/html) és [változását](https://royalsocietypublishing.org/doi/full/10.1098/rsos.191385). Antropológus és nyelvész kollégákkal kisebb [afrikai](https://anthrosource.onlinelibrary.wiley.com/doi/full/10.1111/aman.13579) és [ausztráliai](https://muse.jhu.edu/article/764694) közösségekkel is foglalkoztam már.
+
+Tágabban az is érdekel, hogyan működik az elme társas környezetben, erről időnként [cikkeket](https://escholarship.org/uc/item/46d7f3k5) is [írok](https://www.tandfonline.com/doi/full/10.1080/2153599X.2023.2224447). Van néhány nyelvmodellező csomagom a [GitHubon](https://github.com/petyaracz), itt pedig [statisztikáról írok](blog.qmd).
+
+A [Budapesti Műszaki és Gazdaságtudományi Egyetem](https://www.bme.hu/) [Kognitív Tudományi Tanszékén](http://www.cogsci.bme.hu/) vagyok docens, a Számítógépes és Kognitív Idegtudomány MSc-képzésben tanítok.
+
+Korábban nyelvi evolúcióval foglalkoztam Fiona Jordan bristoli [EXCD laborjában](http://excd.org/), valamint a szavak társas és egyéni történetével Janet Pierrehumbert és Jennifer Hay [Wordovators](http://www.wordovators.org) projektjében, a [New Zealand Institute of Language, Brain and Behaviour](https://nzilbb.canterbury.ac.nz/) intézetben.
+
+**Elérhetőség:** Kognitív Tudományi Tanszék, Természettudományi Kar, Budapesti Műszaki és Gazdaságtudományi Egyetem. racz.peter.marton [kukac] ttk.bme.hu
+:::

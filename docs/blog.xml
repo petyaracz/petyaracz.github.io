@@ -1,0 +1,1050 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>Péter Rácz</title>
+<link>https://petyaracz.github.io/blog.html</link>
+<atom:link href="https://petyaracz.github.io/blog.xml" rel="self" type="application/rss+xml"/>
+<description>Linguist with a quantitative focus. Papers, software, and a blog about statistics.</description>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Sun, 29 Nov 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>Népszámlálás térképen I. Buddhisták.</title>
+  <dc:creator>Péter Rácz</dc:creator>
+  <link>https://petyaracz.github.io/posts/2026-11-30-buddhistak/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="az-adatok" class="level2">
+<h2 class="anchored" data-anchor-id="az-adatok">Az adatok</h2>
+<p>A KSH <a href="https://nepszamlalas2022.ksh.hu/">népszámlálási oldaláról</a> a 2001-es, 2011-es és 2022-es népszámlálás adatait különféle területi és tartalmi bontásban lehet leszedni: országos szinten, megyénként, járásonként, korcsoport, nem, felekezet és sok más szerint. Dokumentációt érdemes elolvasni, mert a rendszerezés és a letöltött fájl nem lesz evidens. Itt a táblák „hosszú” formátumúak: soronként egy érték, mellette a dimenziók kódjai. A felekezet <code>RE_B</code> (buddhista) vagy <code>TOTAL</code> (teljes népesség), a terület NUTS3-kód (<code>HU110</code> Budapest, <code>HU120</code> Pest), a hiányzó érték <code>null</code>. Ezek jelentése csak a kódlistából derül ki.</p>
+<p>Itt egy olyan táblát használok, ami megyénként és évenként tartalmazza a buddhisták számát és a teljes népességet.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># adatkezelés, ggplot2</span></span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(sf) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># térképes objektumok</span></span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(cartogram) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># torzított térképek</span></span>
+<span id="cb1-4"></span>
+<span id="cb1-5"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1337</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a Dorling-elrendezés iteratív</span></span>
+<span id="cb1-6"></span>
+<span id="cb1-7">d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_delim</span>(</span>
+<span id="cb1-8">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dat/ksh-census2022-WBS008-unpivot-bud.csv'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">delim =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">';'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># KSH WBS008, megyénként</span></span>
+<span id="cb1-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">na =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'null'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># hiányzó érték jelölése a fájlban</span></span>
+<span id="cb1-10">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col_types =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cols</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">OBS_VALUE =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'d'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># létszám számként</span></span>
+<span id="cb1-11">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nuts =</span> TERUL_GEO3, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ev =</span> TIME_PERIOD, VALLAS_V2, OBS_VALUE) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ami kell</span></span>
+<span id="cb1-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_wider</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_from =</span> VALLAS_V2, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_from =</span> OBS_VALUE) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># RE_B és TOTAL oszlopok</span></span>
+<span id="cb1-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rename</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bud =</span> RE_B, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nep =</span> TOTAL) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># rövidebb nevek</span></span>
+<span id="cb1-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">arany =</span> bud <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> nep <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># buddhisták aránya ezrelékben</span></span></code></pre></div></div>
+</details>
+</div>
+</section>
+<section id="a-térkép" class="level2">
+<h2 class="anchored" data-anchor-id="a-térkép">A térkép</h2>
+<p>Megyehatárokat az OpenStreetMapből (OSM) lehet szerezni. Az OSM-ben a járások és a budapesti kerületek határa van meg megbízhatóan, ezeket vonom össze megyékké. A letöltés pár perc, ezért egyszer lefuttattam és elmentettem:</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(osmdata) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># OSM letöltés</span></span>
+<span id="cb2-2"></span>
+<span id="cb2-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Overpass lekérdezés: magyarországi járások (admin_level 7) és fővárosi kerületek (admin_level 9)</span></span>
+<span id="cb2-4">q <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'[out:xml][timeout:600];</span></span>
+<span id="cb2-5"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">area["ISO3166-1"="HU"][admin_level=2]-&gt;.hu;</span></span>
+<span id="cb2-6"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">(relation[boundary=administrative][admin_level=7](area.hu);</span></span>
+<span id="cb2-7"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> relation[boundary=administrative][admin_level=9](area.hu););</span></span>
+<span id="cb2-8"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">(._;&gt;;);</span></span>
+<span id="cb2-9"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">out body;'</span></span>
+<span id="cb2-10"></span>
+<span id="cb2-11">osm <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">osmdata_sf</span>(q) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># letöltés és sf-be alakítás</span></span>
+<span id="cb2-12"></span>
+<span id="cb2-13">hu <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> osm<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_multipolygons <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csak a zárt határú relációk kellenek</span></span>
+<span id="cb2-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(osm_id, name, admin_level, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">any_of</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ref'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ref:ksh'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ref:hu:ksh'</span>))) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># név, szint, esetleges KSH-kód</span></span>
+<span id="cb2-15"></span>
+<span id="cb2-16"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">saveRDS</span>(hu, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dat/osm_hu.rds'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># mentés, hogy ne kelljen újra letölteni</span></span></code></pre></div></div>
+</details>
+</div>
+<p>A járásokat a KSH Helységnévtára alapján rendelem megyékhez, a kerületek mind Budapesthez tartoznak.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># NUTS3-kódok és megyenevek</span></span>
+<span id="cb3-2">nuts <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tribble</span>(</span>
+<span id="cb3-3">  <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>nuts, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>megye,</span>
+<span id="cb3-4">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU110'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'főváros'</span>,</span>
+<span id="cb3-5">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU120'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Pest'</span>,</span>
+<span id="cb3-6">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU211'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Fejér'</span>,</span>
+<span id="cb3-7">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU212'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Komárom-Esztergom'</span>,</span>
+<span id="cb3-8">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU213'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Veszprém'</span>,</span>
+<span id="cb3-9">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU221'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Győr-Moson-Sopron'</span>,</span>
+<span id="cb3-10">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU222'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Vas'</span>,</span>
+<span id="cb3-11">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU223'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Zala'</span>,</span>
+<span id="cb3-12">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU231'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Baranya'</span>,</span>
+<span id="cb3-13">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU232'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Somogy'</span>,</span>
+<span id="cb3-14">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU233'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Tolna'</span>,</span>
+<span id="cb3-15">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU311'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Borsod-Abaúj-Zemplén'</span>,</span>
+<span id="cb3-16">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU312'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Heves'</span>,</span>
+<span id="cb3-17">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU313'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Nógrád'</span>,</span>
+<span id="cb3-18">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU321'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Hajdú-Bihar'</span>,</span>
+<span id="cb3-19">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU322'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Jász-Nagykun-Szolnok'</span>,</span>
+<span id="cb3-20">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU323'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Szabolcs-Szatmár-Bereg'</span>,</span>
+<span id="cb3-21">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU331'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Bács-Kiskun'</span>,</span>
+<span id="cb3-22">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU332'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Békés'</span>,</span>
+<span id="cb3-23">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'HU333'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Csongrád-Csanád'</span></span>
+<span id="cb3-24">)</span>
+<span id="cb3-25"></span>
+<span id="cb3-26">kodok <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dat/jaras_kodok.csv'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col_types =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ccc'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># KSH Helységnévtár: járás -&gt; megye</span></span>
+<span id="cb3-27"></span>
+<span id="cb3-28">osm <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">readRDS</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dat/osm_hu.rds'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># az OSM-letöltés eredménye</span></span>
+<span id="cb3-29"></span>
+<span id="cb3-30">jaras <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> osm <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-31">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(admin_level <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'7'</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_detect</span>(name, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">' járás$'</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># járások</span></span>
+<span id="cb3-32">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">jaras =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_remove</span>(name, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">' járás$'</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># "Bólyi járás" -&gt; "Bólyi"</span></span>
+<span id="cb3-33">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">inner_join</span>(kodok, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'jaras'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># megye hozzárendelése név alapján</span></span>
+<span id="cb3-34">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(megye) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csak a megye és a geometria</span></span>
+<span id="cb3-35"></span>
+<span id="cb3-36">ker <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> osm <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-37">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(admin_level <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'9'</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_detect</span>(name, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'^[IVXL]+</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\\</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">. kerület'</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># budapesti kerületek római számmal</span></span>
+<span id="cb3-38">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">megye =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'főváros'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># mind Budapest</span></span>
+<span id="cb3-39">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(megye) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csak a megye és a geometria</span></span>
+<span id="cb3-40"></span>
+<span id="cb3-41">megyek <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(jaras, ker) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-42">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_transform</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">23700</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># EOV vetület: a kartogramhoz méterben mért terület kell</span></span>
+<span id="cb3-43">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_make_valid</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># az OSM-ből jött Encsi járás gyűrűje hibás</span></span>
+<span id="cb3-44">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summarise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">geometry =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_union</span>(geometry), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.by =</span> megye) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># összevonás megyévé</span></span>
+<span id="cb3-45">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_cast</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'MULTIPOLYGON'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egységes geometriatípus</span></span>
+<span id="cb3-46">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">geometry =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_sfc</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">lapply</span>(geometry, \(m) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_multipolygon</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">lapply</span>(m, \(p) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>( <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># kis lyukak törlése: a Margitsziget az OSM-ben egyik kerülethez sem tartozik</span></span>
+<span id="cb3-47">    p[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># külső gyűrű marad</span></span>
+<span id="cb3-48">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">Filter</span>(\(r) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_area</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_polygon</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(r))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e7</span>, p[<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>]) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 10 km²-nél nagyobb lyuk marad (Pest megyében Budapest helye)</span></span>
+<span id="cb3-49">  )))), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">23700</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-50">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">inner_join</span>(nuts, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'megye'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># NUTS3-kód</span></span>
+<span id="cb3-51"></span>
+<span id="cb3-52">alap <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> megyek <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-53">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">inner_join</span>(d, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'nuts'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">relationship =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'one-to-many'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># megyénként három év</span></span></code></pre></div></div>
+</details>
+</div>
+</section>
+<section id="a-baj-a-térképpel" class="level2">
+<h2 class="anchored" data-anchor-id="a-baj-a-térképpel">A baj a térképpel</h2>
+<p>A térkép területet mutat, a népszámlálás viszont embereket számol. Van, ahol több ember lak, van, ahol kevesebb. Budapest a térképen kevésbé látszik, közben 18 százaléka az ország lakóinak. Egy színezett megyetérképen így a kis, sűrűn lakott helyek elvesznek, a nagy, ritkán lakottak pedig a kelleténél nagyobb hangsúlyt kapnak.</p>
+<p>Erre a kartogram a megoldás: olyan térkép, ahol az egységek területe nem a földrajzi kiterjedéssel, hanem valami mással, itt pl. a népességgel arányos. Három fajtát nézek meg, mind a <code>cartogram</code> csomagból:</p>
+<ol type="1">
+<li><strong>Összefüggő</strong> (Dougenik-algoritmus): a megyék szomszédosak maradnak, a határok addig tolódnak, amíg a területek arányosak nem lesznek a népességgel. Gyengéje: az alakok erősen torzulnak, Budapest felfúvódik, Pest megye gyűrűvé vékonyodik körülötte.</li>
+<li><strong>Dorling</strong>: minden megye egy kör, amelynek területe arányos a népességgel, nagyjából a megye helyén. Gyengéje: az alak eltűnik, a köröket a földrajzi helyük alapján kell felismerni.</li>
+<li><strong>Nem összefüggő</strong>: minden megye a saját helyén, a saját alakjában zsugorodik, a legsűrűbben lakott marad eredeti méretű. Gyengéje: itt ez Budapest, ezért minden más megye apróra zsugorodik.</li>
+</ol>
+<p>Az összefüggő kartogrammal el lehet bajlódni egy darabig, érdemes ellenőrizni, mennyire sikerült, mennyire lukasak vagy mennyire fednek át a dolgok.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># az összefüggő kartogram ellenőrzése: medián méreteltérés és egymásra hajló terület aránya</span></span>
+<span id="cb4-2">ellenoriz <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(x) {</span>
+<span id="cb4-3">  ter <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_area</span>(x)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># elért területek</span></span>
+<span id="cb4-4">  cel <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>nep <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>nep) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># célarány: népességarány</span></span>
+<span id="cb4-5">  out <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb4-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ev =</span> x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>ev[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># év</span></span>
+<span id="cb4-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hiba =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">median</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span>(ter <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(ter) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> cel <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># medián relatív méreteltérés: 0 = tökéletes</span></span>
+<span id="cb4-8">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atfedes =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_area</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_union</span>(x))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(ter) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egymásra hajló terület aránya</span></span>
+<span id="cb4-9">  )</span>
+<span id="cb4-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">return</span>(out)</span>
+<span id="cb4-11">}</span>
+<span id="cb4-12"></span>
+<span id="cb4-13">k_cont <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> alap <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">split</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> ev) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># évenként külön kartogram</span></span>
+<span id="cb4-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(\(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cartogram_cont</span>(x, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'nep'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">itermax =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">prepare =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'none'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">verbose =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># összefüggő (Dougenik), népesség szerint</span></span>
+<span id="cb4-16"></span>
+<span id="cb4-17"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(k_cont, ellenoriz) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>() <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ellenőrzés</span></span></code></pre></div></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+     ev     hiba   atfedes
+  &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1  2001 0.000639  1.14e-14
+2  2011 0.000523 -4.44e-16
+3  2022 0.000452  1.74e-14</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">k_dorl <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> alap <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">split</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> ev) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># évenként külön kartogram</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(\(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cartogram_dorling</span>(x, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'nep'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">k =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Dorling: népességgel arányos körök; k: a körök mérete</span></span>
+<span id="cb6-4"></span>
+<span id="cb6-5">k_ncont <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> alap <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">split</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> ev) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># évenként külön kartogram</span></span>
+<span id="cb6-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(\(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cartogram_ncont</span>(x, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'nep'</span>)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># nem összefüggő: helyben zsugorított megyék</span></span></code></pre></div></div>
+</details>
+</div>
+<p>A medián eltérés ezrelék alatti, átfedés nincs.</p>
+</section>
+<section id="az-ábra" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="az-ábra">Az ábra</h2>
+<p>A szín a buddhisták aránya, a terület az első oszlopban a megye földrajzi területe, a többiben a népessége.</p>
+<div class="cell page-columns page-full">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">k <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(</span>
+<span id="cb7-2">  alap <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">tipus =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'megyék'</span>), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 1. oszlop: eredeti térkép</span></span>
+<span id="cb7-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(k_cont) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">tipus =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'összefüggő'</span>), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 2. oszlop</span></span>
+<span id="cb7-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(k_dorl) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">tipus =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Dorling'</span>), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 3. oszlop</span></span>
+<span id="cb7-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(k_ncont) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">tipus =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'nem összefüggő'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 4. oszlop</span></span>
+<span id="cb7-6">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">tipus =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_relevel</span>(tipus, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'megyék'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'összefüggő'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Dorling'</span>)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># oszlopok sorrendje</span></span>
+<span id="cb7-8"></span>
+<span id="cb7-9">p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(k) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_union</span>(megyek), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'grey70'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># az ország eredeti körvonala viszonyításnak</span></span>
+<span id="cb7-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_sf</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> arany), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'white'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># megyék, fehér határral</span></span>
+<span id="cb7-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_fill_gradient</span>(</span>
+<span id="cb7-13">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">low =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'#deebf7'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">high =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'#08519c'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># szekvenciális skála, egy szín világostól sötétig</span></span>
+<span id="cb7-14">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'buddhisták</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\n</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">(ezrelék)'</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># jelmagyarázat címe</span></span>
+<span id="cb7-15">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">facet_grid</span>(ev <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> tipus) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># sorok: év; oszlopok: térképtípus</span></span>
+<span id="cb7-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_bw</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># házi stílus</span></span>
+<span id="cb7-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(</span>
+<span id="cb7-19">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.text =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># koordináták nem kellenek</span></span>
+<span id="cb7-20">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.ticks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># tengelyjelek sem</span></span>
+<span id="cb7-21">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>() <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># rács sem</span></span>
+<span id="cb7-22">  )</span>
+<span id="cb7-23"></span>
+<span id="cb7-24"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggsave</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'thumbnail.png'</span>, p, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">dpi =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">150</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># előnézeti kép a bloglistához</span></span>
+<span id="cb7-25">p <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># megjelenítés</span></span></code></pre></div></div>
+</details>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-kartogram" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-kartogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="https://petyaracz.github.io/posts/2026-11-30-buddhistak/index_files/figure-html/fig-kartogram-1.png" class="img-fluid figure-img column-page" width="3300">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kartogram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Buddhisták aránya megyénként, 2001, 2011, 2022. Első oszlop: megyetérkép. A többiben a terület a népességgel arányos. Szürke vonal: az ország eredeti körvonala.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A megyetérképen Budapest sötétkék foltja kicsi, és a szem a nagy, világos, alföldi megyéken akad meg. Az összefüggő kartogramon látszik, hogy az ország lakóinak jelentős része abban a sötét foltban él. A Dorling-körök ugyanezt mutatják, kevesebb torzulással, de alakok nélkül. A nem összefüggő változat itt a legkevésbé használható: Budapest sűrűsége mellett minden más megye eltörpül.</p>
+</section>
+<section id="a-példáról" class="level2">
+<h2 class="anchored" data-anchor-id="a-példáról">A példáról</h2>
+<p>A buddhisták itt csak példaként szerepeltek. Nem nagyon érdemes megyénként méricskélni a számukat, mert aránylag kevesen vannak. 2022-ben a legkevesebb buddhista, 114 fő, Tolna megyében volt. Ilyen létszámnál az is jelentős arányváltozás, ha néhány tucat ember meggondolja magát két népszavazás között, vagy elköltözik. A kis változások sokat torzítanak a képen: nagy a zaj-jel arány. Borsod-Abaúj-Zemplénben például 170, 643, majd 287 buddhista volt a három népszámláláskor.</p>
+<p>A vallásra vonatkozó kérdés önkéntes, a válaszmegtagadás 2001-ben 11, 2011-ben 27, 2022-ben 40 százalék volt, így néhány száz ember válaszkészségének változása elég egy ilyen ugráshoz. Nagyobb csoportoknál, mondjuk a katolikusoknál, a térkép alatt meghúzódó adatok kevésbé lesznek zajosak.</p>
+
+
+<!-- -->
+
+</section>
+
+ ]]></description>
+  <category>térkép</category>
+  <category>népszámlálás</category>
+  <category>R</category>
+  <guid>https://petyaracz.github.io/posts/2026-11-30-buddhistak/</guid>
+  <pubDate>Sun, 29 Nov 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://petyaracz.github.io/posts/2026-11-30-buddhistak/thumbnail.png" medium="image" type="image/png" height="72" width="144"/>
+</item>
+</channel>
+</rss>

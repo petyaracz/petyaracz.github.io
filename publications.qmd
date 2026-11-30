@@ -1,0 +1,102 @@
+---
+title: "Publications"
+toc: true
+toc-title: "Sections"
+---
+
+See also my [Google Scholar profile](https://scholar.google.com/citations?user=EzdJE8oAAAAJ).
+
+::: {.publist}
+
+## Journal articles
+
+- [Rácz, Péter]{.me} & Péter Rebrus. (2026). “A magyar kvázianalitikus igei toldalékok ingadozó kötőhangzójának kvantitatív elemzése. [A quantitative analysis of the variable linking vowel in Hungarian quasi-analytic verbal suffixes]” [link](https://ojs.elte.hu/magyarnyelv/article/view/13404/11112){.pub} [github](https://github.com/petyaracz/Racz2026mondasz){.pub}
+- [Rácz, Péter]{.me}. (2026). “The communicative role of adjectives: Evidence from Hungarian”. Linguistics Vanguard. [link](https://www.degruyterbrill.com/document/doi/10.1515/lingvan-2025-0202/html){.pub} [preprint](files/lingvan_proof_racz.pdf){.pub} [github](https://github.com/petyaracz/Racz2026adjectivenoun){.pub}
+- [Rácz, Péter]{.me}. (2026). “Morphological variation and priming in Hungarian spontaneous dialogue”. Glossa Psycholinguistics. [link](https://escholarship.org/uc/item/0jp5z651){.pub} [github](https://github.com/petyaracz/Racz2026varjal){.pub}
+- Georgia Zellou, [Péter Rácz]{.me} & Santiago Barreda. (2026). “Social associations between voices and words affect learning.” Glossa Psycholinguistics. [link](https://escholarship.org/uc/item/46d7f3k5){.pub} [github](https://github.com/petyaracz/ZellouBarredaRacz2025){.pub}
+- [Rácz, Péter]{.me}. (2025). “Az evangéliumok ómagyar és középmagyar fordításainak információsűrűsége. [Information densities in the Old and Middle Hungarian translations of the Gospels]” Nyelvtudományi Közlemények 121: 107-129. [link](https://ojs3.mtak.hu/index.php/NyK/article/download/18487/17577){.pub} [github](https://github.com/petyaracz/Racz2025Bible){.pub}
+- [Rácz, Péter]{.me}, Péter Rebrus, and Szilárd Tóth. (2025). “A magyar tárgyeset ingadozó kötőhangzójának kvantitatív elemzése. [A quantitative analysis of the variable linking vowel in the Hungarian accusative]” Nyelvtudományi Közlemények 121: 131-143. [link](https://ojs.mtak.hu/index.php/NyK/article/download/18385/17592){.pub} [github](https://github.com/petyaracz/RaczRebrus2025){.pub}
+- [Rácz, Péter]{.me}, and Ágnes Lukács. (2025) “The effect of age, education, and vocabulary size on the speed of word recognition across the lifespan.” Brain Research. 149891. [link](https://www.sciencedirect.com/science/article/pii/S0006899325004548){.pub} [github](https://github.com/petyaracz/RaczLukacs2024){.pub}
+- [Rácz, Péter]{.me} & Péter Rebrus. (2024). “Lexical patterns in Hungarian vowel harmony”. Corpus Linguistics and Linguistic Theory. [link](https://www.degruyter.com/document/doi/10.1515/cllt-2024-0021/html){.pub} [preprint](files/cllt-2024-0021_proof_v1.1.pdf){.pub} [github](https://github.com/petyaracz/RaczRebrus2024){.pub}
+- [Rácz, Péter]{.me} & Ágnes Lukács. (2024). “Lexical and social effects on the learning and integration of inflectional morphology”. Cognitive Science. [link](https://onlinelibrary.wiley.com/doi/10.1111/cogs.13483){.pub} [github](https://github.com/petyaracz/Racz2024){.pub}
+- [Rácz, Péter]{.me} & Ágnes Lukács. (2024). “Variation in the 1sg. indef: More than you wanted to know.” Acta Linguistica Academica. [link](https://akjournals.com/view/journals/2062/aop/article-10.1556-2062.2023.00658/article-10.1556-2062.2023.00658.xml){.pub}
+- [Rácz, Péter]{.me}. (2023). “Possession trance covaries with measures of social rigidity in the Ethnographic Atlas”. Religion, Brain & Behavior. [link](https://www.tandfonline.com/doi/full/10.1080/2153599X.2023.2224447){.pub} [preprint](files/possession-trance-covaries-with-measures-of-social-rigidity-in-the-ethnographic-atlas.pdf){.pub} [github](https://github.com/petyaracz/Racz2023trance){.pub}
+- Sam Passmore, Wolfgang Barth, Simon Greenhill, Kyla Quinn, Catherine Sheard, Paraskevi Argyriou, Joshua Birchall, Claire Bowern, Jasmine Calladine, Angarika Deb, Anouk Diederen, Niklas P. Metsäranta, Luis Henrique Araujo, Rhiannon Schembri, Jo Hickey-Hall, Terhi Honkola, Alice Mitchell, Lucy Poole, [Péter Rácz]{.me}, Sean G Roberts, Robert M. Ross, Ewan Thomas-Colquhoun, Nicholas Evans, Fiona M. Jordan. (2023). “Kinbank: A global database of kinship terminology”. PLoS ONE. [link](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0283218){.pub} [github](https://github.com/SamPassmore/varikin-kinbank){.pub}
+- Lukács, Ágnes, [Péter Rácz]{.me}, and Bence Kas. (2022). “Tankönyvi szövegek nyelvi feldolgozhatóságának mutatói és vizsgálati módszerei. [Measures of the ease of linguistic processing of textbook texts]” Magyar Pedagógia 122, no. 2: 65–88. [link](https://edit.elte.hu/xmlui/bitstream/handle/10831/112917/33683007.pdf?sequence=1){.pub}
+- Alice Mitchell & [Péter Rácz]{.me}. (2021). “Children’s knowledge of a name-based avoidance register: A quantitative study among Datooga of Tanzania”. American Anthropologist. [link](https://anthrosource.onlinelibrary.wiley.com/doi/full/10.1111/aman.13579){.pub} [github](https://github.com/petyaracz/MitchellRacz2020){.pub} [doi](http://doi.org/10.1111/aman.13579){.pub}
+- Sóskuthy, Márton & [Péter Rácz]{.me}. (2021). “Beyond plain and extra-grammatical morphology: echo-pairs in Hungarian”. Language and Speech. [link](https://doi.org/10.1177/0023830920932955){.pub} [preprint](files/soskraczlangspeech.pdf){.pub} [github](https://github.com/petyaracz/SoskuthyRacz2018){.pub} [doi](https://doi.org/10.1177/0023830920932955){.pub}
+- [Rácz, Péter]{.me}, Clay Beckner, Jen Hay & Janet B. Pierrehumbert. (2020). “Morphological convergence as on-line lexical analogy”. Language. [link](https://muse.jhu.edu/article/775364){.pub} [text](files/racz_language_2020.pdf){.pub} [github](http://github.com/petyaracz/RaczBecknerHayPierrehumbert2019){.pub}
+- Joe Blythe, Jeremiah Tunmuck, Alice Mitchell & [Péter Rácz]{.me}. (2020). “Acquiring the lexicon and grammar of universal kinship.” Language. [link](https://muse.jhu.edu/article/764694){.pub} [github](https://github.com/petyaracz/BlytheTunmuckMitchellRacz2020b){.pub}
+- [Rácz, Péter]{.me}, Jen Hay & Janet B. Pierrehumbert. (2020). “Not all indexical cues are equal: Differential sensitivity to dimensions of indexical meaning in an artificial language”. Language Learning. [link](https://onlinelibrary.wiley.com/doi/full/10.1111/lang.12402){.pub} [github](https://github.com/petyaracz/RaczHayPierrehumbert2019){.pub} [doi](http://dx.doi.org/10.1111/lang.12402){.pub}
+- Wei Lai, [Péter Rácz]{.me} & Gareth Roberts. (2020). “Experience with a linguistic variant affects the acquisition of its sociolinguistic meaning: An alien-language-learning experiment”. Cognitive Science. [preprint](https://ling.auf.net/lingbuzz/005049){.pub} [link](https://onlinelibrary.wiley.com/doi/abs/10.1111/cogs.12832){.pub} [osf](https://osf.io/jeshr/){.pub} [doi](https://doi.org/10.1111/cogs.12832){.pub}
+- [Rácz, Péter]{.me}, Sam Passmore, Catherine Sheard & Fiona Jordan. (2019). “Usage frequency and lexical class determine the evolution of kinship terms in Indo-European”. Royal Society Open Science. [link](https://royalsocietypublishing.org/doi/10.1098/rsos.191385){.pub} [github](https://github.com/petyaracz/RaczPassmoreSheardJordan2019){.pub} [doi](https://doi.org/10.1098/rsos.191385){.pub}
+- [Rácz, Péter]{.me}, Sam Passmore & Fiona Jordan. (2019). “Social practice and shared history, not social scale, structure cross-cultural complexity in kinship systems”. Topics in Cognitive Science. [link](https://onlinelibrary.wiley.com/doi/full/10.1111/tops.12430){.pub} [github](https://github.com/petyaracz/RaczPassmoreJordan2018){.pub} [doi](https://doi.org/10.1111/tops.12430){.pub}
+- [Rácz, Péter]{.me}. (2019). “Frequency and prototypicality determine variation in the Hungarian verbal 1sg.indef”. Acta Linguistica Academica. [link](https://akademiai.com/doi/abs/10.1556/2062.2019.66.4.5){.pub} [preprint](files/racz_acta_2018.pdf){.pub} [github](https://github.com/petyaracz/racz2018a){.pub} [doi](https://doi.org/10.1556/2062.2019.66.4.5){.pub}
+- [Rácz, Péter]{.me}, Péter Rebrus & Miklós Törkenczy. (2018). “Attractors of variation in Hungarian inflectional morphology”. Corpus Linguistics and Linguistic Theory. [preprint](files/rrt_attractors_of_variation_camera_ready.pdf){.pub} [link](https://www.degruyter.com/view/j/cllt.ahead-of-print/cllt-2018-0014/cllt-2018-0014.xml){.pub} [github](https://github.com/petyaracz/RaczRebrusTorkenczy2018){.pub} [doi](https://doi.org/10.1515/cllt-2018-0014){.pub}
+- [Rácz, Péter]{.me}, Jennifer B. Hay, and Janet B. Pierrehumbert. (2017). “Social Salience Discriminates Learnability of Contextual Cues in an Artificial Language.” Frontiers in Psychology. [link](http://journal.frontiersin.org/article/10.3389/fpsyg.2017.00051/full){.pub} [github](https://github.com/Wordovators/RaczHayPierrehumbert2017){.pub} [doi](https://dx.doi.org/10.3389%2Ffpsyg.2017.00051){.pub}
+- [Péter Rácz]{.me}, Jennifer Hay, Jeremy Needle, Jeanette King & Janet B. Pierrehumbert. (2016). “Gradient Māori Phonotactics”. Te Reo. [preprint](files/gradient_maori_phonotactics_te_reo.pdf){.pub} [pdf](http://www.phon.ox.ac.uk/jpierrehumbert/publications/TeReo2016V059_003.pdf){.pub} [github](https://github.com/Wordovators/RaczHayNeedleKingPierrehumbert2016){.pub}
+- Beckner, Clay, [Péter Rácz]{.me}, Jennifer Hay, Jürgen Brandstetter, and Christoph Bartneck. (2016). “Participants conform to humans but not to humanoid robots in an English past tense formation task.” Journal of Language and Social Psychology. [preprint](files/morphological-conformity_submitted.pdf){.pub} [link](http://journals.sagepub.com/doi/abs/10.1177/0261927X15584682){.pub} [github](https://github.com/jenniferhay/BecknerRaczHayBrandstetterBartneck2016){.pub}
+- [Péter Rácz]{.me} & András Schepácz. (2013). “The perception of high frequency sibilants in Hungarian male speech”. Acta Linguistica Hungarica. [preprint](files/racz_schepacz_s_paper_acta.pdf){.pub} [link](http://www.akademiai.com/content/r461n58784r17577/){.pub} [github](https://github.com/petyaracz/RaczSchepacz2013){.pub}
+- [Péter Rácz]{.me}. (2012). “Operationalising salience: Definite article reduction in the North of England”. English Language and Linguistics. [preprint](files/racz_operationalising.pdf){.pub} [link](http://journals.cambridge.org/action/displayAbstract?fromPage=online&aid=8491259&fileId=S1360674311000281){.pub}
+
+## Book
+
+- [Péter Rácz]{.me}. (2013). Salience in Sociolinguistics. Berlin/New York: De Gruyter Mouton. [preprint](files/racz_salience_dissertation_final_draft.pdf){.pub}
+
+## Book chapters
+
+- [Péter Rácz]{.me}. (2026). “Salience”. Adam Ledgeway, Edith Aldridge, Anne Breitbarth, Katalin É. Kiss (eds.). The Wiley-Blackwell Companion to Diachronic Linguistics. Wiley-Blackwell. [link](https://onlinelibrary.wiley.com/doi/book/10.1002/9781119898023){.pub} [preprint](files/the-wiley-blackwell-companion-to-diachronic-and-h-istorical-linguistics-2026-racz-salience.pdf){.pub}
+- [Péter Rácz]{.me}, Viktória Papp & Jennifer B. Hay. (2016). Chapter 25. “Frequency and Corpora”. Andrew Hippisley & Gregory Stump (eds.). The Cambridge handbook of morphology. Cambridge University Press. [preprint](files/racz_papp_hay_morphology.pdf){.pub}.
+- [Péter Rácz]{.me} & Viktória Papp. (2015). “Percepts of Hungarian pitch-shifted male speech”. Erez Levon & Ronald Beline Mendes (eds.). Language, Sexuality, and Power. Oxford University Press. [preprint](files/racz_papp_pitch_chapter.pdf){.pub} [github](https://github.com/petyaracz/RaczPapp2016){.pub}
+- [Péter Rácz]{.me}, Janet B. Pierrehumbert, Jennifer B. Hay & Viktória Papp. (2015). Chapter 2. “Morphological Emergence”. Brian MacWhinney & William OGrady (eds.). The Handbook of language emergence. Hoboken: Wiley-Blackwell. [preprint](files/racz_pierrehumbert_hay_papp_emergence.pdf){.pub}
+
+## Proceedings
+
+- [Péter Rácz]{.me}, Péter Rebrus & Szilárd Tóth (2024). “Evaluating an ensemble model of linguistic categorization on three variable morphological patterns in Hungarian.” Proceedings of the Cognitive Science Society. [link](https://escholarship.org/uc/item/914866s3){.pub}
+- Wei Lai, [Péter Rácz]{.me}, Gareth Roberts. (2019). “Unexpectedness makes a sociolinguistic variant easier to learn: An alien-language-learning experiment.” Proceedings of the Cognitive Science Society. [link](https://mindmodeling.org/cogsci2019/papers/0122/index.html){.pub}
+- [Péter Rácz]{.me}, Alice Mitchell & Joe Blythe. (2018). “Egocentric and allocentric learning of social-indexical meaning in American English, Datooga, and Murrinhpatha”. Proceedings of the Cognitive Science Society. [link](http://mindmodeling.org/cogsci2018/papers/0442/0442.pdf){.pub}
+- Andrea Bender, Sieghard Beller, Rita Astuti, Olivier Le Guen, Karenleigh Overmann, [Péter Rácz]{.me}, Fiona Jordan, and Mads Solberg. (2017). “Anthropological Contributions to Cognitive Science”. Proceedings of the Cognitive Science Society. [link](https://mindmodeling.org/cogsci2017/papers/0011/paper0011.pdf){.pub}
+- Jürgen Brandstetter, [Péter Rácz]{.me}, Clay Beckner, Eduardo B. Sandoval, Jennifer B. Hay, & Christoph Bartneck. (2014). “A Peer Pressure Experiment: Recreation of the Asch conformity experiment with robots”. Proceedings of the 2014 IEEE/RSJ International Conference on Intelligent Robots and Systems, Chicago, Illinois. [preprint](files/brandstetter_racz_beckner_sandoval_hay_bartneck.pdf){.pub}
+- [Péter Rácz]{.me}, Clay Beckner, Jennifer B. Hay & Janet B. Pierrehumbert. (2014). “Rules, Analogy and Social Factors codetermine past-tense formation patterns in English”. Baltimore, MD, USA: Joint Workshop between SIGMORPHON and SIGFSM, Association for Computational Linguistics (MORPHFSM2014), 27 Jun 2014.
+- [Péter Rácz]{.me}. (2012). “Salience in sociophonetics – a case study of Hungarian hiatus resolution”. In: Ferenc Kiefer and Zoltán Bánréti (eds.) Twenty years of theoretical linguistics in Budapest. Budapest: Tinta Publishing House. pp. 109-122. [link](http://www.nytud.hu/szakcsoport/huszeves/kotet/tlp20_crc.pdf#page=109){.pub}
+- [Péter Rácz]{.me} & Péter Rebrus. (2012). “Variation in the possessive allomorphy of Hungarian”. In: Ferenc Kiefer, Mária Ladányi & Péter Siptár (eds.). Current Issues in Morphological Theory: (Ir)Regularity, Analogy and Frequency. Selected Papers from the 14th International Morphology Meeting, Budapest, 13-16 May 2010. Amsterdam: John Benjamins. [link](files/racz_rebrus_variation.pdf){.pub}
+- [Péter Rácz]{.me}. (2010). “Phonotactics as competence: the phonotactic judgements of Czech native speakers”. In: Márton Sóskuthy (ed.). The Odd Yearbook 2009. Eötvös Loránd University, Budapest. [link](http://seas3.elte.hu/odd/odd8/OYB8-3-Racz.pdf){.pub}
+
+## Invited talks (selected)
+
+- [Péter Rácz]{.me} (2023). Sociolinguistic salience doesn’t matter for morphological learning. Talk given at the linguistics colloquium at Heinrich Heine Universität Düsseldorf.
+- [Péter Rácz]{.me} (2023). People can learn socially salient and under-the-radar morphological patterns all the same. Cologne Center of Language Sciences lecture at the University of Cologne.
+- [Péter Rácz]{.me} (2021). Social practice and language development in kinship-related linguistic practices. Talk given at the linguistics research seminar at the University of Melbourne, Vic.
+- [Péter Rácz]{.me} (2020). Morphological convergence as on-line lexical analogy. Talk given at the linguistics research seminar at Macquarie University, NSW.
+- [Péter Rácz]{.me} (2017). Learning the English past tense with robots. Talk given at the workshop “Usage statistics, semantic transparency and segmentability in the selection, access and (de)composition of complex words”, University of Freiburg.
+- [Péter Rácz]{.me} (2017). Language structure from social practice. Talk given at the Manchester Forum in Linguistics, University of Manchester.
+- [Péter Rácz]{.me} (2016). Social salience discriminates learnability of contextual cues in an artificial language. Talk given at the University of the West of England.
+- [Péter Rácz]{.me} (2016). Frequency, corpora, and morphological structure. Workshop given at the University of Freiburg.
+- [Péter Rácz]{.me}, Clay Beckner, Jennifer Hay, Janet B. Pierrehumbert (2016). Modelling morphological convergence in an on-line experiment. Talk given at the University of Freiburg.
+- [Péter Rácz]{.me}, Márton Sóskuthy, & Dániel Szeredi. (2013). A phonetic study of l-deletion in Hungarian. Talk given at Northwestern University, Il.
+- [Péter Rácz]{.me}. (2012). Salience in stuff – a case study of Hungarian hiatus resolution. Talk given at the University of Edinburgh.
+
+## Conference talks (selected)
+
+Talks published in proceedings volumes are listed under [Proceedings](#proceedings).
+
+- Henrietta Pokk and [Péter Rácz]{.me}. “Past tense choice in Old- and Middle Hungarian translations of the Gospels.” International Morphology Meeting, 2026.
+- [Péter Rácz]{.me}. “Possession trance and cultural complexity in the Ethnographic Atlas.” Cultural Evolution Society Conference, Durham, 2024.
+- [Péter Rácz]{.me} and Ágnes Lukács. “Hungarian speakers converge to conjugation patterns in non-verbs”. ESCOP 2023 – 23rd Conference of the European Society for Cognitive Psychology, Porto, Portugal, 2023.
+- [Péter Rácz]{.me} and Ágnes Lukács. “Participants with larger vocabularies identify words faster in a lexical decision task”. Architectures and Mechanisms for Language Processing, University of York, UK, 2022.
+- [Péter Rácz]{.me} & Ernő Téglás. (2021). 10-month-olds respond to a contradiction with information-seeking behaviour. Budapest CEU Conference on Cognitive Development. (Online).
+- Sam Passmore, [Péter Rácz]{.me} & Fiona Jordan. (2017). Patterns and variation in the use of kin terms across languages. Poster presentation at the Annual Conference of the European Human Behaviour and Evolution Association (EHBEA), Paris, France.
+- [Péter Rácz]{.me}, Clay Beckner, Jennifer B. Hay & Janet B. Pierrehumbert. (2015). Morphological Convergence as On-line Lexical Analogy. Talk given at the Architectures and Mechanisms of Language Processing Conference (AMLaP), August, Valletta, Malta.
+- [Péter Rácz]{.me}, Clay Beckner, Jennifer B. Hay & Janet B. Pierrehumbert. (2014). Morphological variation in the English past tense. Talk given at the New Ways of Analyzing Variation 43, November 2014, Chicago, USA.
+- [Péter Rácz]{.me}, Clay Beckner, Jennifer B. Hay, & Janet B. Pierrehumbert. (2014). Rules, Analogy, and Social Factors codetermine past-tense formation patterns in English. Talk given at the 52nd Annual Meeting of the Association for Computational Linguistics, Baltimore, Maryland.
+- [Péter Rácz]{.me} & András Schepácz. (2012). The perception of fronted sibilants in Hungarian male speech. Talk given at the 19th Sociolinguistic Symposium at the Freie Universität, Berlin.
+- [Péter Rácz]{.me}, Márton Sóskuthy, & Dániel Szeredi. (2012). A phonetic study of l-deletion in Hungarian. Poster presented at the 13th Conference on Laboratory Phonology, Stuttgart.
+- [Péter Rácz]{.me}. (2011). Rich memory models and t-glottalisation in English. Talk given at OCP8 in Marrakech, Morocco.
+- [Péter Rácz]{.me}. (2010). A functional approach to sociolinguistic salience – definite article reduction in the North of England. Talk given at the Experimental Approaches to Perception and Production of Language Variation Conference in Groningen.
+- Bálint Feyér, [Péter Rácz]{.me}, Márton Sóskuthy, & Dániel Szeredi. (2010). Morphology in the extreme: Labial Reduplication in Hungarian. Talk given at Sinfonija 3 at the University of Novi Sad, Serbia.
+- [Péter Rácz]{.me} & Péter Rebrus. (2010). Complexity and distinctiveness in Hungarian possessive allomorphy. Talk given at the International Morphology Meeting in Budapest, Hungary.
+- Dániel Szeredi & [Péter Rácz]{.me}. (2009). Testing usage-based predictions on Hungarian vowel reduction. Poster presented at MFM17 at the University of Manchester.
+- [Péter Rácz]{.me} & Márton Sóskuthy. (2009). The effects of frequency and morphological complexity on aphasic speech production. Talk given at the International Conference on the Structure of Hungarian in Debrecen, Hungary.
+- [Péter Rácz]{.me}. (2009). Further arguments against parsimony: an exemplar-based account of Southern British English glottalisation. Poster at OCP6 at the University of Edinburgh.
+
+:::

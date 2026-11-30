@@ -1,0 +1,25 @@
+---
+title: "Software"
+---
+
+::: {.sw-grid}
+
+::: {.sw-card}
+### Hungarian webcorpus frequency list
+
+[Open](https://hungarian-word-frequencies-production.up.railway.app/frequencies){.pub}
+:::
+
+::: {.sw-card}
+### JANET: off-the-shelf word aligner
+
+[GitHub](https://github.com/petyaracz/JANET/){.pub}
+:::
+
+::: {.sw-card}
+### Hungarian pseudoword generator
+
+[GitHub](https://github.com/petyaracz/Racz2024){.pub}
+:::
+
+:::

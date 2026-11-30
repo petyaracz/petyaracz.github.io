@@ -1,0 +1,11 @@
+# defaults applied to every post in posts/
+author: "Péter Rácz"
+title-block-banner: false
+toc: true
+toc-location: right
+code-fold: show               # code visible but collapsible
+code-tools: true
+fig-dpi: 300
+fig-width: 7
+fig-height: 4.5
+comments: false

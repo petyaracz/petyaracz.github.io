@@ -1,0 +1,75 @@
+/*-- scss:defaults --*/
+
+// same fonts as light theme
+$web-font-path: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap";
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$font-size-root: 17px;
+$line-height-base: 1.65;
+$headings-font-weight: 650;
+
+// dark palette, lighter teal accent
+$body-bg: #14181b;
+$body-color: #e3e7ea;
+$primary: #5eead4;
+$link-color: $primary;
+$link-decoration: none;
+$link-hover-decoration: underline;
+$text-muted: #9aa5ad;
+$border-color: #2a3136;
+
+$navbar-bg: #14181b;
+$navbar-fg: #e3e7ea;
+$navbar-hl: $primary;
+$footer-bg: #14181b;
+$footer-fg: $text-muted;
+
+$code-color: #f0a08f;
+$code-block-bg: #1c2125;
+
+/*-- scss:rules --*/
+
+// shared rules live in styles.scss; only colour-dependent overrides here
+.navbar { border-bottom: 1px solid $border-color; font-weight: 500; }
+.navbar-brand .navbar-title { font-weight: 700; letter-spacing: -0.01em; }
+h1, h2, h3 { letter-spacing: -0.015em; }
+h2 { border-bottom: none; margin-top: 2.2rem; }
+
+.pub {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.05rem 0.5rem;
+  margin: 0 0.15rem;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+  color: $text-muted;
+  vertical-align: 0.1em;
+  &:hover { color: $primary; border-color: $primary; text-decoration: none; }
+}
+
+.publist ul { list-style: none; padding-left: 0; li { margin-bottom: 0.9rem; line-height: 1.5; } }
+.me { font-weight: 600; }
+
+.quarto-about-trestles .about-entity .about-image { border-radius: 12px; object-fit: cover; }
+
+.quarto-grid-item.card {
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  background: #1a1f23;
+  &:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-2px); }
+  .card-img-top { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+}
+
+.sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.sw-card {
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  h3 { font-size: 1.05rem; margin: 0 0 0.4rem 0; }
+  p { font-size: 0.92rem; color: $text-muted; margin-bottom: 0.6rem; }
+}
+
+.quarto-figure img { border-radius: 6px; }

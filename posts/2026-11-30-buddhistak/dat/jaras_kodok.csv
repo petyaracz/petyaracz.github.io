@@ -1,0 +1,198 @@
+TERUL_GEO5,jaras,megye
+001,Budapest 01. ker.,főváros
+002,Budapest 02. ker.,főváros
+003,Budapest 03. ker.,főváros
+004,Budapest 04. ker.,főváros
+005,Budapest 05. ker.,főváros
+006,Budapest 06. ker.,főváros
+007,Budapest 07. ker.,főváros
+008,Budapest 08. ker.,főváros
+009,Budapest 09. ker.,főváros
+010,Budapest 10. ker.,főváros
+011,Budapest 11. ker.,főváros
+012,Budapest 12. ker.,főváros
+013,Budapest 13. ker.,főváros
+014,Budapest 14. ker.,főváros
+015,Budapest 15. ker.,főváros
+016,Budapest 16. ker.,főváros
+017,Budapest 17. ker.,főváros
+018,Budapest 18. ker.,főváros
+019,Budapest 19. ker.,főváros
+020,Budapest 20. ker.,főváros
+021,Budapest 21. ker.,főváros
+022,Budapest 22. ker.,főváros
+023,Budapest 23. ker.,főváros
+024,Bólyi,Baranya
+025,Hegyháti,Baranya
+026,Komlói,Baranya
+027,Mohácsi,Baranya
+028,Pécsi,Baranya
+029,Pécsváradi,Baranya
+030,Sellyei,Baranya
+031,Siklósi,Baranya
+032,Szentlőrinci,Baranya
+033,Szigetvári,Baranya
+034,Bácsalmási,Bács-Kiskun
+035,Bajai,Bács-Kiskun
+036,Jánoshalmai,Bács-Kiskun
+037,Kalocsai,Bács-Kiskun
+038,Kecskeméti,Bács-Kiskun
+039,Kiskőrösi,Bács-Kiskun
+040,Kiskunfélegyházi,Bács-Kiskun
+041,Kiskunhalasi,Bács-Kiskun
+042,Kiskunmajsai,Bács-Kiskun
+043,Kunszentmiklósi,Bács-Kiskun
+044,Tiszakécskei,Bács-Kiskun
+045,Békési,Békés
+046,Békéscsabai,Békés
+047,Gyomaendrődi,Békés
+048,Gyulai,Békés
+049,Mezőkovácsházai,Békés
+050,Orosházi,Békés
+051,Sarkadi,Békés
+052,Szarvasi,Békés
+053,Szeghalmi,Békés
+054,Cigándi,Borsod-Abaúj-Zemplén
+055,Edelényi,Borsod-Abaúj-Zemplén
+056,Encsi,Borsod-Abaúj-Zemplén
+057,Gönci,Borsod-Abaúj-Zemplén
+058,Kazincbarcikai,Borsod-Abaúj-Zemplén
+059,Mezőcsáti,Borsod-Abaúj-Zemplén
+060,Mezőkövesdi,Borsod-Abaúj-Zemplén
+061,Miskolci,Borsod-Abaúj-Zemplén
+062,Ózdi,Borsod-Abaúj-Zemplén
+063,Putnoki,Borsod-Abaúj-Zemplén
+064,Sárospataki,Borsod-Abaúj-Zemplén
+065,Sátoraljaújhelyi,Borsod-Abaúj-Zemplén
+066,Szerencsi,Borsod-Abaúj-Zemplén
+067,Szikszói,Borsod-Abaúj-Zemplén
+068,Tiszaújvárosi,Borsod-Abaúj-Zemplén
+069,Tokaji,Borsod-Abaúj-Zemplén
+070,Csongrádi,Csongrád-Csanád
+071,Hódmezővásárhelyi,Csongrád-Csanád
+072,Kisteleki,Csongrád-Csanád
+073,Makói,Csongrád-Csanád
+074,Mórahalmi,Csongrád-Csanád
+075,Szegedi,Csongrád-Csanád
+076,Szentesi,Csongrád-Csanád
+077,Bicskei,Fejér
+078,Dunaújvárosi,Fejér
+079,Enyingi,Fejér
+080,Gárdonyi,Fejér
+081,Martonvásári,Fejér
+082,Móri,Fejér
+084,Sárbogárdi,Fejér
+085,Székesfehérvári,Fejér
+086,Csornai,Győr-Moson-Sopron
+087,Győri,Győr-Moson-Sopron
+088,Kapuvári,Győr-Moson-Sopron
+089,Mosonmagyaróvári,Győr-Moson-Sopron
+090,Pannonhalmi,Győr-Moson-Sopron
+091,Soproni,Győr-Moson-Sopron
+092,Téti,Győr-Moson-Sopron
+093,Balmazújvárosi,Hajdú-Bihar
+094,Berettyóújfalui,Hajdú-Bihar
+095,Debreceni,Hajdú-Bihar
+096,Derecskei,Hajdú-Bihar
+097,Hajdúböszörményi,Hajdú-Bihar
+098,Hajdúhadházi,Hajdú-Bihar
+099,Hajdúnánási,Hajdú-Bihar
+100,Hajdúszoboszlói,Hajdú-Bihar
+101,Nyíradonyi,Hajdú-Bihar
+102,Püspökladányi,Hajdú-Bihar
+103,Bélapátfalvai,Heves
+104,Egri,Heves
+105,Füzesabonyi,Heves
+106,Gyöngyösi,Heves
+107,Hatvani,Heves
+108,Hevesi,Heves
+109,Pétervásárai,Heves
+110,Esztergomi,Komárom-Esztergom
+111,Kisbéri,Komárom-Esztergom
+112,Komáromi,Komárom-Esztergom
+113,Oroszlányi,Komárom-Esztergom
+114,Tatai,Komárom-Esztergom
+115,Tatabányai,Komárom-Esztergom
+116,Balassagyarmati,Nógrád
+117,Bátonyterenyei,Nógrád
+118,Pásztói,Nógrád
+119,Rétsági,Nógrád
+120,Salgótarjáni,Nógrád
+121,Szécsényi,Nógrád
+122,Aszódi,Pest
+123,Budakeszi,Pest
+124,Ceglédi,Pest
+125,Dabasi,Pest
+126,Dunakeszi,Pest
+127,Érdi,Pest
+128,Gödöllői,Pest
+129,Gyáli,Pest
+130,Monori,Pest
+131,Nagykátai,Pest
+132,Nagykőrösi,Pest
+133,Pilisvörösvári,Pest
+134,Ráckevei,Pest
+135,Szentendrei,Pest
+136,Szigetszentmiklósi,Pest
+137,Szobi,Pest
+138,Váci,Pest
+139,Vecsési,Pest
+140,Barcsi,Somogy
+141,Csurgói,Somogy
+142,Fonyódi,Somogy
+143,Kaposvári,Somogy
+144,Marcali,Somogy
+145,Nagyatádi,Somogy
+146,Siófoki,Somogy
+147,Tabi,Somogy
+148,Baktalórántházai,Szabolcs-Szatmár-Bereg
+149,Csengeri,Szabolcs-Szatmár-Bereg
+150,Fehérgyarmati,Szabolcs-Szatmár-Bereg
+151,Ibrányi,Szabolcs-Szatmár-Bereg
+152,Kemecsei,Szabolcs-Szatmár-Bereg
+153,Kisvárdai,Szabolcs-Szatmár-Bereg
+154,Mátészalkai,Szabolcs-Szatmár-Bereg
+155,Nagykállói,Szabolcs-Szatmár-Bereg
+156,Nyírbátori,Szabolcs-Szatmár-Bereg
+157,Nyíregyházi,Szabolcs-Szatmár-Bereg
+158,Tiszavasvári,Szabolcs-Szatmár-Bereg
+159,Vásárosnaményi,Szabolcs-Szatmár-Bereg
+160,Záhonyi,Szabolcs-Szatmár-Bereg
+161,Jászapáti,Jász-Nagykun-Szolnok
+162,Jászberényi,Jász-Nagykun-Szolnok
+163,Karcagi,Jász-Nagykun-Szolnok
+164,Kunhegyesi,Jász-Nagykun-Szolnok
+165,Kunszentmártoni,Jász-Nagykun-Szolnok
+166,Mezőtúri,Jász-Nagykun-Szolnok
+167,Szolnoki,Jász-Nagykun-Szolnok
+168,Tiszafüredi,Jász-Nagykun-Szolnok
+169,Törökszentmiklósi,Jász-Nagykun-Szolnok
+170,Bonyhádi,Tolna
+171,Dombóvári,Tolna
+172,Paksi,Tolna
+173,Szekszárdi,Tolna
+174,Tamási,Tolna
+175,Tolnai,Tolna
+176,Celldömölki,Vas
+177,Körmendi,Vas
+178,Kőszegi,Vas
+179,Sárvári,Vas
+180,Szentgotthárdi,Vas
+181,Szombathelyi,Vas
+182,Vasvári,Vas
+183,Ajkai,Veszprém
+184,Balatonalmádi,Veszprém
+185,Balatonfüredi,Veszprém
+186,Devecseri,Veszprém
+187,Pápai,Veszprém
+188,Sümegi,Veszprém
+189,Tapolcai,Veszprém
+190,Várpalotai,Veszprém
+191,Veszprémi,Veszprém
+192,Zirci,Veszprém
+193,Keszthelyi,Zala
+194,Lenti,Zala
+195,Letenyei,Zala
+196,Nagykanizsai,Zala
+197,Zalaegerszegi,Zala
+198,Zalaszentgróti,Zala
