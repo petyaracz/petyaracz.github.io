@@ -1,0 +1,247 @@
+---
+title: "Népszámlálás térképen II. Nem vallásos és nem válaszolt."
+description: "Járási térképek arról, hányan mondták magukat nem vallásosnak, és hányan nem válaszoltak a vallási kérdésre 2011-ben és 2022-ben. Budapest külön kivágaton, kerületenként."
+date: 2026-11-30
+categories: [térkép, népszámlálás, R]
+image: thumbnail.png
+lang: hu
+---
+
+## Az adatok
+
+Az [előző posztban](../2026-11-30-buddhistak/index.qmd) megyei adatokat pakoltunk térképre. Most egy szinttel lejjebb megyek, a járásokhoz. A KSH [népszámlálási oldalán](https://nepszamlalas2022.ksh.hu/) a felekezeti tábla (WBS003) járásonként is letölthető. Csak a nagyobb vallások vannak ebben a bontásban, tehát nem fogjuk megtudni, hány buddhista van Zalaszentgróton. Ebből az adathalmazból nekünk két kategória kell: `RE_NOT` (nem tartozik felekezethez, a továbbiakban „nem vallásos”) és `RE_NA` (nem válaszolt a vallási kérdésre). Mellettük a `TOTAL` oszlop a járás teljes népessége. Persze aki nem tartozik felekezethez, az lehet vallásos, tehát ez egy egyszerűsítés.
+
+A terület kódja (`TERUL_GEO5`) a KSH Helységnévtárának háromjegyű járáskódja. 001–023 a budapesti kerületek, 024–198 a járások, megyénként ábécérendben. A 083-as kód hiányzik. Ez a Helységnévtár szerint Fejér megyében a Móri és a Sárbogárdi járás között lenne, ami valszeg megszűnt azóta. A népszámlálási adatokat a KSH már a mai határokra számolta át, így ez nem gond.
+
+```{r}
+#| message: false
+library(tidyverse) # adatkezelés, ggplot2
+library(sf) # térképes objektumok
+library(patchwork) # budapesti kivágat és ábrák összefűzése
+
+d = read_tsv(
+  'dat/felekezet_nemvalaszolt.tsv', # KSH WBS003 kivonat, teljes népességgel
+  na = 'null', # hiányzó érték jelölése a fájlban
+  col_types = cols(TERUL_GEO5 = 'c') # a kódok vezető nullái maradjanak
+) |>
+  filter(TERUL_GEO5 != '999') # ismeretlen lakóhely (csak 2001)
+```
+
+Első ellenőrzés: a járások népessége évenként kiadja-e az országos népességet.
+
+```{r}
+d |>
+  filter(TEL_SZ_ADAT == 'RE_NA') |> # a TOTAL mindkét kategória mellett ott van, elég egyszer számolni
+  summarise(nepesseg = sum(TOTAL), jarasok = n(), .by = TIME_PERIOD) # évenkénti összeg és egységszám
+```
+
+Full kiadja: 2001-ben a 999-es kód 1533 embere hiányzik, egyébként stimmel. Egységből 197 van, 174 járás és 23 kerület.
+
+A két vizsgált év 2011 és 2022. Az arány nevezője a járás teljes népessége.
+
+```{r}
+d = d |>
+  filter(TIME_PERIOD %in% c(2011, 2022)) |> # a két vizsgált év
+  mutate(
+    csoport = case_when(
+      TEL_SZ_ADAT == 'RE_NOT' ~ 'nem vallásos', # nem tartozik felekezethez
+      TEL_SZ_ADAT == 'RE_NA' ~ 'nem válaszolt' # nem válaszolt a kérdésre
+    ),
+    szazalek = OBS_VALUE / TOTAL * 100 # arány a járás népességén belül, százalékban
+  ) |>
+  select(TERUL_GEO5, csoport, ev = TIME_PERIOD, szazalek) # ami kell
+```
+
+## A térkép
+
+A határok ugyanabból az OpenStreetMap-letöltésből jönnek, mint az [előző posztban](../2026-11-30-buddhistak/index.qmd), a letöltő kód is ott van. Az OSM-ben a járások neve így néz ki, pl. „Bólyi járás”, ezt a Helységnévtár nevével párosítjuk össze. A kerületek neve VIII. kerület” formátumban megy (tehát nem "Józsefváros") alakú, ezt a római számból kódolom. Az Encsi járás gyűrűje az OSM-ben hibás, negatív területtel, ezt `st_make_valid()` javítja.
+
+```{r}
+kodok = read_csv('../2026-11-30-buddhistak/dat/jaras_kodok.csv', col_types = 'ccc') # KSH Helységnévtár: kód, járás, megye
+
+osm = readRDS('../2026-11-30-buddhistak/dat/osm_hu.rds') # az OSM-letöltés eredménye
+
+jaras = osm |>
+  filter(admin_level == '7', str_detect(name, ' járás$')) |> # járások
+  mutate(jaras = str_remove(name, ' járás$')) |> # "Bólyi járás" -> "Bólyi"
+  inner_join(kodok, by = 'jaras') |> # KSH-kód hozzárendelése név alapján
+  select(TERUL_GEO5) # csak a kód és a geometria
+
+ker = osm |>
+  filter(admin_level == '9', str_detect(name, '^[IVXL]+\\. kerület')) |> # budapesti kerületek római számmal
+  mutate(TERUL_GEO5 = str_extract(name, '^[IVXL]+') |> as.roman() |> as.integer() |> sprintf(fmt = '%03d')) |> # római szám -> 001-023
+  filter(TERUL_GEO5 <= '023') |> # biztonsági szűrés
+  select(TERUL_GEO5) # csak a kód és a geometria
+
+hatarok = bind_rows(jaras, ker) |>
+  st_transform(23700) |> # EOV vetület, hogy a kivágat helye méterben megadható legyen
+  st_make_valid() # az Encsi járás hibás gyűrűjének javítása
+
+nrow(hatarok) # 197-nek kell lennie
+```
+
+Azon ugráltunk az [előző posztban](../2026-11-30-buddhistak/index.qmd), hogy a lakosság nem egyenletesen oszlik el. Erre lehet mindenféle hekkeket csinálni, de igazából egy magyar olvasó tudja, hogy hol vannak a nagyvárosok, és így nézi a térképet. Ami gond, az Budapest. Budapest 525 négyzetkilométer, az ország területének fél százaléka, de itt él a lakosság hatoda. Országos térképen a 23 kerület egy nagy flötty. Ezért minden térkép jobb alsó sarkába kerül egy budapesti kivágat, a fő térképen pedig egy fekete keret jelzi, honnan jön, a rend kedvéért. A kivágatot a `patchwork` csomag `inset_element()` függvénye teszi a helyére. Hogy a kivágat ne takarjon ki semmit, a fő térkép jobbra 110 kilométerrel szélesebb, mint az ország.
+
+```{r}
+bp_keret = hatarok |>
+  filter(TERUL_GEO5 <= '023') |> # kerületek
+  st_bbox() |> # Budapest befoglaló téglalapja
+  st_as_sfc() # rajzolható téglalap
+
+orszag = st_bbox(hatarok) # az ország kiterjedése
+
+# egy térkép: ország járásonként, jobb alsó sarokban budapesti kivágat kerületenként
+terkep = function(adat, valtozo, skala, cim) {
+  fo = ggplot(adat) +
+    geom_sf(aes(fill = .data[[valtozo]]), colour = 'white', linewidth = 0.1) + # járások, vékony fehér határral
+    geom_sf(data = bp_keret, fill = NA, colour = 'black', linewidth = 0.3) + # Budapest helye a fő térképen
+    skala() + # közös színskála
+    coord_sf(
+      xlim = c(orszag['xmin'], orszag['xmax'] + 110000), # jobbra hely a kivágatnak
+      ylim = c(orszag['ymin'], orszag['ymax']), # az ország teljes magassága
+      expand = FALSE, datum = NA # szoros keret, koordinátaháló nélkül
+    ) +
+    labs(title = cim) + # panelcím
+    theme_bw() + # házi stílus
+    theme(axis.text = element_blank(), axis.ticks = element_blank()) # tengelyfeliratok nem kellenek
+  bp = ggplot(adat |> filter(TERUL_GEO5 <= '023')) +
+    geom_sf(aes(fill = .data[[valtozo]]), colour = 'white', linewidth = 0.2) + # kerületek
+    skala() + # ugyanaz a skála, mint a fő térképen
+    coord_sf(datum = NA) + # koordinátaháló nélkül
+    theme_bw() + # házi stílus, kerettel
+    theme(legend.position = 'none', axis.text = element_blank(), axis.ticks = element_blank(), plot.margin = margin(0)) # jelmagyarázat a fő térképen
+  out = fo + inset_element(bp, left = 0.74, bottom = 0.01, right = 0.99, top = 0.48) # kivágat a jobb alsó sarokban
+  return(out)
+}
+```
+
+A skálához írok egy függvényt, hogy a fő térkép és a kivágat biztosan ugyanazt a skálát kapják. Egy ábrán belül minden térkép közös skálát használ, így a térképek összevethetők.
+
+## Arányok
+
+Először a nyers arányok, csoportonként és évenként.
+
+```{r}
+#| label: fig-arany
+#| fig-cap: "A nem vallásosok és a vallási kérdésre nem válaszolók aránya a járás népességén belül, 2011 és 2022. Jobb alsó sarok: Budapest kerületenként."
+#| fig-width: 12
+#| fig-height: 8
+#| column: page
+d_ter = hatarok |>
+  inner_join(d, by = 'TERUL_GEO5', relationship = 'one-to-many') # járásonként két csoport és két év
+
+skala1 = \() scale_fill_gradient(
+  low = '#f7fbff', high = '#08306b', # szekvenciális skála, egy szín világostól sötétig
+  limits = c(0, max(d$szazalek)), # közös tartomány mind a négy térképen
+  name = 'arány (%)' # jelmagyarázat címe
+)
+
+p1 = expand_grid(csoport = c('nem vallásos', 'nem válaszolt'), ev = c(2011, 2022)) |> # négy térkép: csoport x év
+  pmap(\(csoport, ev) terkep(d_ter[d_ter$csoport == csoport & d_ter$ev == ev, ], 'szazalek', skala1, paste(csoport, ev, sep = ', '))) |>
+  wrap_plots(ncol = 2) + # sorok: csoport; oszlopok: év
+  plot_layout(guides = 'collect') # egy közös jelmagyarázat
+
+ggsave('thumbnail.png', p1, width = 12, height = 8, dpi = 100) # előnézeti kép a bloglistához
+p1 # megjelenítés
+```
+
+```{r}
+#| echo: false
+# a szövegben használt számok
+osszeg = d |>
+  summarise(min = min(szazalek), med = median(szazalek), max = max(szazalek), .by = c(csoport, ev)) # tartomány és medián
+sz = \(cs, e, f) round(osszeg[[f]][osszeg$csoport == cs & osszeg$ev == e]) # egy szám kikeresése, egészre kerekítve
+```
+
+A nem válaszolók aránya 2011-ben `r sz('nem válaszolt', 2011, 'min')` és `r sz('nem válaszolt', 2011, 'max')` százalék között volt, 2022-ben `r sz('nem válaszolt', 2022, 'min')` és `r sz('nem válaszolt', 2022, 'max')` között. A térkép mindenhol sötétebb lett. A nem vallásosok térképe alig változott: az Alföld keleti fele, Békés, Hajdú-Bihar és Jász-Nagykun-Szolnok déli része mindkét évben kiemelkedik, a nyugati és az északkeleti járások világosak.
+
+## Eltolódás százalékpontban
+
+Az első kérdés, mennyivel lett nagyobb a két csoport aránya. Ez a két év különbsége százalékpontban. Ha egy járásban 2011-ben 90 százalék nem válaszolt, 2022-ben 95, az +5. Ha 5 és 10, az is +5. Ebből még baj lesz.
+
+```{r}
+dw = d |>
+  pivot_wider(names_from = ev, values_from = szazalek, names_prefix = 'p') |> # p2011, p2022 oszlopok
+  mutate(
+    elt = p2022 - p2011, # abszolút eltolódás százalékpontban
+    logarany = log2(p2022 / p2011) # log2 arány: 0 = változatlan, 1 = kétszeresére nőtt
+  )
+
+dw |>
+  summarise(across(c(elt, logarany), list(min = min, median = median, max = max)), .by = csoport) # tartományok
+```
+
+```{r}
+#| label: fig-eltolodas
+#| fig-cap: "Eltolódás 2011 és 2022 között, százalékpontban. Piros: nőtt, kék: csökkent."
+#| fig-width: 12
+#| fig-height: 4.5
+#| column: page
+dw_ter = hatarok |>
+  inner_join(dw, by = 'TERUL_GEO5', relationship = 'one-to-many') # járásonként két csoport
+
+m2 = max(abs(dw$elt)) # szimmetrikus tartomány, hogy a 0 legyen középen
+
+skala2 = \() scale_fill_gradient2(
+  low = '#2166ac', mid = 'grey92', high = '#b2182b', midpoint = 0, # divergáló skála, semleges szürke közép
+  limits = c(-m2, m2), # közös, szimmetrikus tartomány
+  name = 'eltolódás\n2011–2022\n(százalékpont)' # jelmagyarázat címe
+)
+
+c('nem vallásos', 'nem válaszolt') |>
+  map(\(cs) terkep(dw_ter[dw_ter$csoport == cs, ], 'elt', skala2, cs)) |> # két térkép
+  wrap_plots(ncol = 2) + # egymás mellett
+  plot_layout(guides = 'collect') # egy közös jelmagyarázat
+```
+
+A nem válaszolók aránya minden járásban nőtt, legalább `r round(min(dw$elt[dw$csoport == 'nem válaszolt']))`, legfeljebb `r round(max(dw$elt[dw$csoport == 'nem válaszolt']))` százalékponttal. A nem vallásosoké nagyjából helyben járt: a medián járásban `r round(median(dw$elt[dw$csoport == 'nem vallásos']), 1)` százalékpont a változás. Keleten, ahol korábban sok volt a nem vallásos, inkább csökkent, nyugaton néhol nőtt. Budapesten mindkét térkép halványabb az országos átlagnál: a fővárosban kevésbé nőtt a nem válaszolók aránya, a nem vallásosoké pedig kicsit csökkent.
+
+## Arányváltozás
+
+A százalékpont az ugye nem érzékeny a kiinduló szintre. 90-ről 95-re menni és 5-ről 10-re menni ugyanannyi százalékpont, de az első 6 százalékos növekedés, a második viszont kétszeres. Szóval az egyik kb húszszor kisebb, mint a másik. A második kérdés tehát az, hányszorosára változott a válaszolók aránya, a két kérdésnél külön-külön. Ez a 2022-es és a 2011-es arány hányadosa. Kettes alapú logaritmust fogunk venni, hogy a felére csökkenés és a kétszeresére növekedés a skálán egyforma távol legyen a változatlantól. A jelmagyarázaton az eredeti hányados szerepel.
+
+```{r}
+#| label: fig-logarany
+#| fig-cap: "A 2022-es és a 2011-es arány hányadosa, logaritmikus skálán. 1: változatlan, 2: kétszeres, 0,5: fele."
+#| fig-width: 12
+#| fig-height: 4.5
+#| column: page
+m3 = max(abs(dw$logarany)) # szimmetrikus tartomány log skálán
+
+skala3 = \() scale_fill_gradient2(
+  low = '#2166ac', mid = 'grey92', high = '#b2182b', midpoint = 0, # divergáló skála, a közép = változatlan
+  limits = c(-m3, m3), # közös, szimmetrikus tartomány
+  breaks = log2(c(0.5, 0.71, 1, 1.41, 2, 2.83, 4)), # töréspontok log2 skálán
+  labels = c('0,5', '0,71', '1', '1,41', '2', '2,83', '4'), # felirat eredeti hányadosként
+  name = '2022-es % /\n2011-es %\n(log skála)' # jelmagyarázat címe
+)
+
+c('nem vallásos', 'nem válaszolt') |>
+  map(\(cs) terkep(dw_ter[dw_ter$csoport == cs, ], 'logarany', skala3, cs)) |> # két térkép
+  wrap_plots(ncol = 2) + # egymás mellett
+  plot_layout(guides = 'collect') # egy közös jelmagyarázat
+```
+
+A nem válaszolók aránya a medián járásban `r round(2^median(dw$logarany[dw$csoport == 'nem válaszolt']), 2)`-szeresére nőtt. A nem vallásosok térképe itt tarkább, mint a százalékpontos változaton. Ez is torzít persze, mert ennek az oka a kis kiinduló szám: ahol 2011-ben 3–5 százalék volt nem vallásos, ott egy-két százalékpont is nagy hányados. A nyugati és északkeleti piros foltok ezért kicsit talán túl hangosak itt.
+
+## Mit jelent ez?
+
+Tudjuk, hogy a felekezethez tartozók aránya 2011 és 2022 között minden járásban csökkent, a medián járásban 12 százalékponttal. Ezt én a teljes felekezeti táblából számoltam, itt nem mutatom meg. A térképek szerint ez a csökkenés szinte teljes egészében a nem válaszolók között jelenik meg, nem a nem vallásosok között. A kevesebb vallásos válasz nem több "nem vallásos" választ jelent, hanem több hallgatást.
+
+```{r}
+#| echo: false
+# országos arányok, kétféle nevezővel
+orsz = read_tsv('dat/felekezet_nemvalaszolt.tsv', na = 'null', col_types = cols(TERUL_GEO5 = 'c')) |>
+  filter(TERUL_GEO5 != '999') |> # ismeretlen lakóhely ki
+  select(TERUL_GEO5, ev = TIME_PERIOD, TOTAL, OBS_VALUE, TEL_SZ_ADAT) |> # ami kell
+  pivot_wider(names_from = TEL_SZ_ADAT, values_from = OBS_VALUE) |> # RE_NA és RE_NOT oszlopok
+  summarise(across(c(TOTAL, RE_NA, RE_NOT), sum), .by = ev) |> # országos összeg
+  mutate(
+    na = RE_NA / TOTAL * 100, # nem válaszolt, a teljes népesség százalékában
+    nem = RE_NOT / TOTAL * 100, # nem vallásos, a teljes népesség százalékában
+    nem_v = RE_NOT / (TOTAL - RE_NA) * 100 # nem vallásos, a válaszolók százalékában
+  )
+o = \(v, e) format(round(orsz[[v]][orsz$ev == e], 1), decimal.mark = ',') # egy szám kikeresése, tizedesvesszővel
+```
+
+Ez a következtetés a nevezőn is múlik. Itt a teljes népességhez viszonyítottam. Országosan a nem vallásosok aránya így `r o('nem', 2011)` százalékról `r o('nem', 2022)` százalékra csökkent. Ha viszont csak a válaszolókhoz viszonyítok, `r o('nem_v', 2011)` százalékról `r o('nem_v', 2022)` százalékra nőtt. Melyik a jobb? Az első azt feltételezi, hogy a nem válaszolók közt nincs nem vallásos. A második azt, hogy a nem válaszolók ugyanúgy oszlanak meg, mint a válaszolók. Valószínűleg egyik sem pont így igaz. A népszámlálás kérdése önkéntes, a válaszmegtagadás országosan `r o('na', 2011)` százalékról `r o('na', 2022)` százalékra nőtt, és az adatokból nem derül ki, kik hallgatnak. Az biztos, hogy a nem válaszolók aránya mindenhol nőtt, a járások között legfeljebb a mértékben van különbség.

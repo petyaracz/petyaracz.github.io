@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Péter Rácz">
+<meta name="description" content="Járási térképek arról, hányan mondták magukat nem vallásosnak, és hányan nem válaszoltak a vallási kérdésre 2011-ben és 2022-ben. Budapest külön kivágaton, kerületenként.">
+
+<title>Népszámlálás térképen II. Nem vallásos és nem válaszolt. – Péter Rácz</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../img/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1562915e16a7bb36b6a85835f6e478fd.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-3fa94827e3dc895fff3ce93c1207c1b4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1562915e16a7bb36b6a85835f6e478fd.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-46599dd6a891e92c664a36e076aa6012.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2593186b89f62713f168b98a5543937b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-46599dd6a891e92c664a36e076aa6012.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<!-- EN/HU language toggle for every page; included in the page head via _quarto.yml -->
+<style>
+  /* Hungarian blocks hidden by default */
+  .lang-hu { display: none; }
+  /* when the page is switched to Hungarian, hide English blocks */
+  html[lang="hu"] .lang-en { display: none; }
+  /* and show Hungarian blocks */
+  html[lang="hu"] .lang-hu { display: block; }
+  /* flag button: no chrome, sits next to the dark mode toggle */
+  .lang-toggle { background: none; border: 0; padding: 0 0.35rem; line-height: 1; cursor: pointer; }
+  /* flag size, 2:1 ratio for both flags */
+  .lang-toggle svg { height: 0.85em; width: 1.7em; vertical-align: -0.05em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35); }
+  /* crown icon for the MTMT navbar link; Bootstrap Icons has no crown, so draw one as a mask filled with the link colour */
+  .bi-crown::before {
+    /* empty glyph box the size of the other navbar icons */
+    content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+    /* paint it in the current text colour, so hover and dark mode work */
+    background-color: currentColor;
+    /* crown silhouette: three points over a band */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* same for browsers without the prefix */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+</style>
+<script>
+  // runs in the head, before the body renders, so a stored Hungarian choice causes no flash of English
+  (function () {
+    // read the stored language; storage can throw in private windows
+    var stored = null;
+    try { stored = localStorage.getItem("site-lang"); } catch (e) {}
+    // apply Hungarian straight away if it was chosen before
+    if (stored === "hu") { document.documentElement.lang = "hu"; }
+
+    // subtitle text per language (it lives in the title block, outside the page body)
+    var subtitles = {
+      en: "Linguist · Cognitive scientist · Budapest",
+      hu: "Nyelvész · Kognitív tudós · Budapest"
+    };
+    // name per language: Hungarian puts the family name first
+    var names = {
+      en: "Péter Rácz",
+      hu: "Rácz Péter"
+    };
+    // flag of the language you switch TO: Hungarian tricolour
+    var flagHu = '<svg viewBox="0 0 6 3" aria-hidden="true"><rect width="6" height="1" fill="#CE2939"/><rect y="1" width="6" height="1" fill="#fff"/><rect y="2" width="6" height="1" fill="#477050"/></svg>';
+    // and the New Zealand flag: blue ensign, Union Jack canton, four Southern Cross stars
+    var flagEn = '<svg viewBox="0 0 120 60" aria-hidden="true">'
+      // unit five-pointed star (outer radius 1), reused for every star
+      + '<defs><path id="nz-s" d="M0,-1 L0.2245,-0.309 L0.9511,-0.309 L0.3633,0.118 L0.5878,0.809 L0,0.382 L-0.5878,0.809 L-0.3633,0.118 L-0.9511,-0.309 L-0.2245,-0.309 Z"/>'
+      // clip for the red saltire of the Union Jack
+      + '<clipPath id="uj-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath></defs>'
+      // royal blue field
+      + '<rect width="120" height="60" fill="#012169"/>'
+      // Union Jack in the top-left quarter; the nested svg clips it to the canton
+      + '<svg width="60" height="30" viewBox="0 0 60 30"><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uj-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>'
+      // Southern Cross: white star with a smaller red star on top, at top, left, right, bottom
+      + [[90, 12, 4.2], [75.8, 27.1, 4.2], [101.4, 24.2, 3.6], [90, 48, 4.6]].map(function (s) {
+          // position and size of this star
+          var t = "translate(" + s[0] + "," + s[1] + ") scale(" + s[2] + ")";
+          // white border star, then red star scaled down inside it
+          return '<use href="#nz-s" fill="#fff" transform="' + t + '"/><use href="#nz-s" fill="#C8102E" transform="' + t + ' scale(0.7)"/>';
+        }).join("")
+      // close the flag
+      + '</svg>';
+
+    // set the button and subtitle to match the current language
+    function render(btn) {
+      // current language from the html element
+      var hu = document.documentElement.lang === "hu";
+      // show the flag of the other language
+      btn.innerHTML = hu ? flagEn : flagHu;
+      // label describes the action
+      btn.title = hu ? "Switch to English" : "Váltás magyarra";
+      // same for screen readers
+      btn.setAttribute("aria-label", btn.title);
+      // swap the subtitle text
+      var sub = document.querySelector(".quarto-title .subtitle");
+      // only if the subtitle exists on this page
+      if (sub && (sub.textContent === subtitles.en || sub.textContent === subtitles.hu)) { sub.textContent = hu ? subtitles.hu : subtitles.en; }
+      // name for the current language, and the one to replace
+      var name = hu ? names.hu : names.en;
+      // the other language's name
+      var other = hu ? names.en : names.hu;
+      // navbar brand, page heading and footer: swap the name only where it appears, so other page titles are untouched
+      document.querySelectorAll(".navbar-title, .quarto-title h1.title, .nav-footer p").forEach(function (el) {
+        // replace the name inside the text, keeping anything around it (e.g. the © sign)
+        if (el.textContent.indexOf(other) !== -1) { el.textContent = el.textContent.replace(other, name); }
+      });
+      // browser tab title, e.g. "Publications – Péter Rácz"
+      document.title = document.title.replace(other, name);
+    }
+
+    // wire up once the navbar exists
+    document.addEventListener("DOMContentLoaded", function () {
+      // navbar tools container holds the dark mode toggle
+      var tools = document.querySelector(".quarto-navbar-tools");
+      // bail out if the layout changes
+      if (!tools) { return; }
+      // build the flag button
+      var btn = document.createElement("button");
+      // plain button, not a form submit
+      btn.type = "button";
+      // reuse Quarto's tool class for spacing, plus ours
+      btn.className = "lang-toggle quarto-navigation-tool";
+      // flip language on click
+      btn.addEventListener("click", function () {
+        // pick the other language
+        var next = document.documentElement.lang === "hu" ? "en" : "hu";
+        // apply it to the page (CSS does the hiding)
+        document.documentElement.lang = next;
+        // remember it; ignore storage failures
+        try { localStorage.setItem("site-lang", next); } catch (e) {}
+        // refresh flag and subtitle
+        render(btn);
+      });
+      // place the flag before the dark mode toggle
+      tools.insertBefore(btn, tools.firstChild);
+      // initial state
+      render(btn);
+    });
+  })();
+</script>
+
+
+<meta property="og:title" content="Népszámlálás térképen II. Nem vallásos és nem válaszolt. – Péter Rácz">
+<meta property="og:description" content="Járási térképek arról, hányan mondták magukat nem vallásosnak, és hányan nem válaszoltak a vallási kérdésre 2011-ben és 2022-ben. Budapest külön kivágaton, kerületenként.">
+<meta property="og:image" content="https://peterracz.science/posts/2026-11-30-nemvallasos/thumbnail.png">
+<meta property="og:site_name" content="Péter Rácz">
+<meta property="og:image:height" content="800">
+<meta property="og:image:width" content="1200">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Péter Rácz</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../software.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../other.html"> 
+<span class="menu-text">Other</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://www.overleaf.com/read/bcnwcgftzzqg"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/petyaracz"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=EzdJE8oAAAAJ"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://m2.mtmt.hu/api/author/10070947"> <i class="bi bi-crown" role="img" aria-label="MTMT">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../blog.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#az-adatok" id="toc-az-adatok" class="nav-link active" data-scroll-target="#az-adatok">Az adatok</a></li>
+  <li><a href="#a-térkép" id="toc-a-térkép" class="nav-link" data-scroll-target="#a-térkép">A térkép</a></li>
+  <li><a href="#arányok" id="toc-arányok" class="nav-link" data-scroll-target="#arányok">Arányok</a></li>
+  <li><a href="#eltolódás-százalékpontban" id="toc-eltolódás-százalékpontban" class="nav-link" data-scroll-target="#eltolódás-százalékpontban">Eltolódás százalékpontban</a></li>
+  <li><a href="#arányváltozás" id="toc-arányváltozás" class="nav-link" data-scroll-target="#arányváltozás">Arányváltozás</a></li>
+  <li><a href="#mit-jelent-ez" id="toc-mit-jelent-ez" class="nav-link" data-scroll-target="#mit-jelent-ez">Mit jelent ez?</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Népszámlálás térképen II. Nem vallásos és nem válaszolt.</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+  <div class="quarto-categories">
+    <div class="quarto-category">térkép</div>
+    <div class="quarto-category">népszámlálás</div>
+    <div class="quarto-category">R</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Járási térképek arról, hányan mondták magukat nem vallásosnak, és hányan nem válaszoltak a vallási kérdésre 2011-ben és 2022-ben. Budapest külön kivágaton, kerületenként.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Péter Rácz </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026. november 30.</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="az-adatok" class="level2">
+<h2 class="anchored" data-anchor-id="az-adatok">Az adatok</h2>
+<p>Az <a href="../../posts/2026-11-30-buddhistak/index.html">előző posztban</a> megyei adatokat pakoltunk térképre. Most egy szinttel lejjebb megyek, a járásokhoz. A KSH <a href="https://nepszamlalas2022.ksh.hu/">népszámlálási oldalán</a> a felekezeti tábla (WBS003) járásonként is letölthető. Csak a nagyobb vallások vannak ebben a bontásban, tehát nem fogjuk megtudni, hány buddhista van Zalaszentgróton. Ebből az adathalmazból nekünk két kategória kell: <code>RE_NOT</code> (nem tartozik felekezethez, a továbbiakban „nem vallásos”) és <code>RE_NA</code> (nem válaszolt a vallási kérdésre). Mellettük a <code>TOTAL</code> oszlop a járás teljes népessége. Persze aki nem tartozik felekezethez, az lehet vallásos, tehát ez egy egyszerűsítés.</p>
+<p>A terület kódja (<code>TERUL_GEO5</code>) a KSH Helységnévtárának háromjegyű járáskódja. 001–023 a budapesti kerületek, 024–198 a járások, megyénként ábécérendben. A 083-as kód hiányzik. Ez a Helységnévtár szerint Fejér megyében a Móri és a Sárbogárdi járás között lenne, ami valszeg megszűnt azóta. A népszámlálási adatokat a KSH már a mai határokra számolta át, így ez nem gond.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># adatkezelés, ggplot2</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf) <span class="co"># térképes objektumok</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork) <span class="co"># budapesti kivágat és ábrák összefűzése</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>d <span class="ot">=</span> <span class="fu">read_tsv</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">'dat/felekezet_nemvalaszolt.tsv'</span>, <span class="co"># KSH WBS003 kivonat, teljes népességgel</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">na =</span> <span class="st">'null'</span>, <span class="co"># hiányzó érték jelölése a fájlban</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">TERUL_GEO5 =</span> <span class="st">'c'</span>) <span class="co"># a kódok vezető nullái maradjanak</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">!=</span> <span class="st">'999'</span>) <span class="co"># ismeretlen lakóhely (csak 2001)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Első ellenőrzés: a járások népessége évenként kiadja-e az országos népességet.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TEL_SZ_ADAT <span class="sc">==</span> <span class="st">'RE_NA'</span>) <span class="sc">|&gt;</span> <span class="co"># a TOTAL mindkét kategória mellett ott van, elég egyszer számolni</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">nepesseg =</span> <span class="fu">sum</span>(TOTAL), <span class="at">jarasok =</span> <span class="fu">n</span>(), <span class="at">.by =</span> TIME_PERIOD) <span class="co"># évenkénti összeg és egységszám</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  TIME_PERIOD nepesseg jarasok
+        &lt;dbl&gt;    &lt;dbl&gt;   &lt;int&gt;
+1        2001 10196782     197
+2        2011  9937628     197
+3        2022  9603634     197</code></pre>
+</div>
+</div>
+<p>Full kiadja: 2001-ben a 999-es kód 1533 embere hiányzik, egyébként stimmel. Egységből 197 van, 174 járás és 23 kerület.</p>
+<p>A két vizsgált év 2011 és 2022. Az arány nevezője a járás teljes népessége.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">=</span> d <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TIME_PERIOD <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2011</span>, <span class="dv">2022</span>)) <span class="sc">|&gt;</span> <span class="co"># a két vizsgált év</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">csoport =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      TEL_SZ_ADAT <span class="sc">==</span> <span class="st">'RE_NOT'</span> <span class="sc">~</span> <span class="st">'nem vallásos'</span>, <span class="co"># nem tartozik felekezethez</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      TEL_SZ_ADAT <span class="sc">==</span> <span class="st">'RE_NA'</span> <span class="sc">~</span> <span class="st">'nem válaszolt'</span> <span class="co"># nem válaszolt a kérdésre</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">szazalek =</span> OBS_VALUE <span class="sc">/</span> TOTAL <span class="sc">*</span> <span class="dv">100</span> <span class="co"># arány a járás népességén belül, százalékban</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5, csoport, <span class="at">ev =</span> TIME_PERIOD, szazalek) <span class="co"># ami kell</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="a-térkép" class="level2">
+<h2 class="anchored" data-anchor-id="a-térkép">A térkép</h2>
+<p>A határok ugyanabból az OpenStreetMap-letöltésből jönnek, mint az <a href="../../posts/2026-11-30-buddhistak/index.html">előző posztban</a>, a letöltő kód is ott van. Az OSM-ben a járások neve így néz ki, pl. „Bólyi járás”, ezt a Helységnévtár nevével párosítjuk össze. A kerületek neve VIII. kerület” formátumban megy (tehát nem “Józsefváros”) alakú, ezt a római számból kódolom. Az Encsi járás gyűrűje az OSM-ben hibás, negatív területtel, ezt <code>st_make_valid()</code> javítja.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>kodok <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">'../2026-11-30-buddhistak/dat/jaras_kodok.csv'</span>, <span class="at">col_types =</span> <span class="st">'ccc'</span>) <span class="co"># KSH Helységnévtár: kód, járás, megye</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>osm <span class="ot">=</span> <span class="fu">readRDS</span>(<span class="st">'../2026-11-30-buddhistak/dat/osm_hu.rds'</span>) <span class="co"># az OSM-letöltés eredménye</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>jaras <span class="ot">=</span> osm <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(admin_level <span class="sc">==</span> <span class="st">'7'</span>, <span class="fu">str_detect</span>(name, <span class="st">' járás$'</span>)) <span class="sc">|&gt;</span> <span class="co"># járások</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">jaras =</span> <span class="fu">str_remove</span>(name, <span class="st">' járás$'</span>)) <span class="sc">|&gt;</span> <span class="co"># "Bólyi járás" -&gt; "Bólyi"</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(kodok, <span class="at">by =</span> <span class="st">'jaras'</span>) <span class="sc">|&gt;</span> <span class="co"># KSH-kód hozzárendelése név alapján</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5) <span class="co"># csak a kód és a geometria</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ker <span class="ot">=</span> osm <span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(admin_level <span class="sc">==</span> <span class="st">'9'</span>, <span class="fu">str_detect</span>(name, <span class="st">'^[IVXL]+</span><span class="sc">\\</span><span class="st">. kerület'</span>)) <span class="sc">|&gt;</span> <span class="co"># budapesti kerületek római számmal</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">TERUL_GEO5 =</span> <span class="fu">str_extract</span>(name, <span class="st">'^[IVXL]+'</span>) <span class="sc">|&gt;</span> <span class="fu">as.roman</span>() <span class="sc">|&gt;</span> <span class="fu">as.integer</span>() <span class="sc">|&gt;</span> <span class="fu">sprintf</span>(<span class="at">fmt =</span> <span class="st">'%03d'</span>)) <span class="sc">|&gt;</span> <span class="co"># római szám -&gt; 001-023</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">&lt;=</span> <span class="st">'023'</span>) <span class="sc">|&gt;</span> <span class="co"># biztonsági szűrés</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5) <span class="co"># csak a kód és a geometria</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>hatarok <span class="ot">=</span> <span class="fu">bind_rows</span>(jaras, ker) <span class="sc">|&gt;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_transform</span>(<span class="dv">23700</span>) <span class="sc">|&gt;</span> <span class="co"># EOV vetület, hogy a kivágat helye méterben megadható legyen</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_make_valid</span>() <span class="co"># az Encsi járás hibás gyűrűjének javítása</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(hatarok) <span class="co"># 197-nek kell lennie</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 197</code></pre>
+</div>
+</div>
+<p>Azon ugráltunk az <a href="../../posts/2026-11-30-buddhistak/index.html">előző posztban</a>, hogy a lakosság nem egyenletesen oszlik el. Erre lehet mindenféle hekkeket csinálni, de igazából egy magyar olvasó tudja, hogy hol vannak a nagyvárosok, és így nézi a térképet. Ami gond, az Budapest. Budapest 525 négyzetkilométer, az ország területének fél százaléka, de itt él a lakosság hatoda. Országos térképen a 23 kerület egy nagy flötty. Ezért minden térkép jobb alsó sarkába kerül egy budapesti kivágat, a fő térképen pedig egy fekete keret jelzi, honnan jön, a rend kedvéért. A kivágatot a <code>patchwork</code> csomag <code>inset_element()</code> függvénye teszi a helyére. Hogy a kivágat ne takarjon ki semmit, a fő térkép jobbra 110 kilométerrel szélesebb, mint az ország.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bp_keret <span class="ot">=</span> hatarok <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">&lt;=</span> <span class="st">'023'</span>) <span class="sc">|&gt;</span> <span class="co"># kerületek</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_bbox</span>() <span class="sc">|&gt;</span> <span class="co"># Budapest befoglaló téglalapja</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_as_sfc</span>() <span class="co"># rajzolható téglalap</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>orszag <span class="ot">=</span> <span class="fu">st_bbox</span>(hatarok) <span class="co"># az ország kiterjedése</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># egy térkép: ország járásonként, jobb alsó sarokban budapesti kivágat kerületenként</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>terkep <span class="ot">=</span> <span class="cf">function</span>(adat, valtozo, skala, cim) {</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  fo <span class="ot">=</span> <span class="fu">ggplot</span>(adat) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> .data[[valtozo]]), <span class="at">colour =</span> <span class="st">'white'</span>, <span class="at">linewidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span> <span class="co"># járások, vékony fehér határral</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="at">data =</span> bp_keret, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">colour =</span> <span class="st">'black'</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="co"># Budapest helye a fő térképen</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">skala</span>() <span class="sc">+</span> <span class="co"># közös színskála</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_sf</span>(</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlim =</span> <span class="fu">c</span>(orszag[<span class="st">'xmin'</span>], orszag[<span class="st">'xmax'</span>] <span class="sc">+</span> <span class="dv">110000</span>), <span class="co"># jobbra hely a kivágatnak</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">ylim =</span> <span class="fu">c</span>(orszag[<span class="st">'ymin'</span>], orszag[<span class="st">'ymax'</span>]), <span class="co"># az ország teljes magassága</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">expand =</span> <span class="cn">FALSE</span>, <span class="at">datum =</span> <span class="cn">NA</span> <span class="co"># szoros keret, koordinátaháló nélkül</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> cim) <span class="sc">+</span> <span class="co"># panelcím</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi stílus</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">axis.text =</span> <span class="fu">element_blank</span>(), <span class="at">axis.ticks =</span> <span class="fu">element_blank</span>()) <span class="co"># tengelyfeliratok nem kellenek</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  bp <span class="ot">=</span> <span class="fu">ggplot</span>(adat <span class="sc">|&gt;</span> <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">&lt;=</span> <span class="st">'023'</span>)) <span class="sc">+</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> .data[[valtozo]]), <span class="at">colour =</span> <span class="st">'white'</span>, <span class="at">linewidth =</span> <span class="fl">0.2</span>) <span class="sc">+</span> <span class="co"># kerületek</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">skala</span>() <span class="sc">+</span> <span class="co"># ugyanaz a skála, mint a fő térképen</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_sf</span>(<span class="at">datum =</span> <span class="cn">NA</span>) <span class="sc">+</span> <span class="co"># koordinátaháló nélkül</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi stílus, kerettel</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'none'</span>, <span class="at">axis.text =</span> <span class="fu">element_blank</span>(), <span class="at">axis.ticks =</span> <span class="fu">element_blank</span>(), <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="dv">0</span>)) <span class="co"># jelmagyarázat a fő térképen</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">=</span> fo <span class="sc">+</span> <span class="fu">inset_element</span>(bp, <span class="at">left =</span> <span class="fl">0.74</span>, <span class="at">bottom =</span> <span class="fl">0.01</span>, <span class="at">right =</span> <span class="fl">0.99</span>, <span class="at">top =</span> <span class="fl">0.48</span>) <span class="co"># kivágat a jobb alsó sarokban</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(out)</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>A skálához írok egy függvényt, hogy a fő térkép és a kivágat biztosan ugyanazt a skálát kapják. Egy ábrán belül minden térkép közös skálát használ, így a térképek összevethetők.</p>
+</section>
+<section id="arányok" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="arányok">Arányok</h2>
+<p>Először a nyers arányok, csoportonként és évenként.</p>
+<div class="cell page-columns page-full">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>d_ter <span class="ot">=</span> hatarok <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(d, <span class="at">by =</span> <span class="st">'TERUL_GEO5'</span>, <span class="at">relationship =</span> <span class="st">'one-to-many'</span>) <span class="co"># járásonként két csoport és két év</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>skala1 <span class="ot">=</span> \() <span class="fu">scale_fill_gradient</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">low =</span> <span class="st">'#f7fbff'</span>, <span class="at">high =</span> <span class="st">'#08306b'</span>, <span class="co"># szekvenciális skála, egy szín világostól sötétig</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(d<span class="sc">$</span>szazalek)), <span class="co"># közös tartomány mind a négy térképen</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">'arány (%)'</span> <span class="co"># jelmagyarázat címe</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">=</span> <span class="fu">expand_grid</span>(<span class="at">csoport =</span> <span class="fu">c</span>(<span class="st">'nem vallásos'</span>, <span class="st">'nem válaszolt'</span>), <span class="at">ev =</span> <span class="fu">c</span>(<span class="dv">2011</span>, <span class="dv">2022</span>)) <span class="sc">|&gt;</span> <span class="co"># négy térkép: csoport x év</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pmap</span>(\(csoport, ev) <span class="fu">terkep</span>(d_ter[d_ter<span class="sc">$</span>csoport <span class="sc">==</span> csoport <span class="sc">&amp;</span> d_ter<span class="sc">$</span>ev <span class="sc">==</span> ev, ], <span class="st">'szazalek'</span>, skala1, <span class="fu">paste</span>(csoport, ev, <span class="at">sep =</span> <span class="st">', '</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">wrap_plots</span>(<span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="co"># sorok: csoport; oszlopok: év</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="co"># egy közös jelmagyarázat</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">'thumbnail.png'</span>, p1, <span class="at">width =</span> <span class="dv">12</span>, <span class="at">height =</span> <span class="dv">8</span>, <span class="at">dpi =</span> <span class="dv">100</span>) <span class="co"># előnézeti kép a bloglistához</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>p1 <span class="co"># megjelenítés</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-arany" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-arany-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index_files/figure-html/fig-arany-1.png" class="img-fluid figure-img column-page" width="3600">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arany-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A nem vallásosok és a vallási kérdésre nem válaszolók aránya a járás népességén belül, 2011 és 2022. Jobb alsó sarok: Budapest kerületenként.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A nem válaszolók aránya 2011-ben 13 és 40 százalék között volt, 2022-ben 27 és 51 között. A térkép mindenhol sötétebb lett. A nem vallásosok térképe alig változott: az Alföld keleti fele, Békés, Hajdú-Bihar és Jász-Nagykun-Szolnok déli része mindkét évben kiemelkedik, a nyugati és az északkeleti járások világosak.</p>
+</section>
+<section id="eltolódás-százalékpontban" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="eltolódás-százalékpontban">Eltolódás százalékpontban</h2>
+<p>Az első kérdés, mennyivel lett nagyobb a két csoport aránya. Ez a két év különbsége százalékpontban. Ha egy járásban 2011-ben 90 százalék nem válaszolt, 2022-ben 95, az +5. Ha 5 és 10, az is +5. Ebből még baj lesz.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dw <span class="ot">=</span> d <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> ev, <span class="at">values_from =</span> szazalek, <span class="at">names_prefix =</span> <span class="st">'p'</span>) <span class="sc">|&gt;</span> <span class="co"># p2011, p2022 oszlopok</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">elt =</span> p2022 <span class="sc">-</span> p2011, <span class="co"># abszolút eltolódás százalékpontban</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">logarany =</span> <span class="fu">log2</span>(p2022 <span class="sc">/</span> p2011) <span class="co"># log2 arány: 0 = változatlan, 1 = kétszeresére nőtt</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>dw <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(elt, logarany), <span class="fu">list</span>(<span class="at">min =</span> min, <span class="at">median =</span> median, <span class="at">max =</span> max)), <span class="at">.by =</span> csoport) <span class="co"># tartományok</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 7
+  csoport   elt_min elt_median elt_max logarany_min logarany_median logarany_max
+  &lt;chr&gt;       &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;        &lt;dbl&gt;           &lt;dbl&gt;        &lt;dbl&gt;
+1 nem vála…    7.21     13.0     23.7         0.315          0.614         1.39 
+2 nem vall…   -6.95     -0.628    3.57       -0.703         -0.0624        0.804</code></pre>
+</div>
+</div>
+<div class="cell page-columns page-full">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dw_ter <span class="ot">=</span> hatarok <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(dw, <span class="at">by =</span> <span class="st">'TERUL_GEO5'</span>, <span class="at">relationship =</span> <span class="st">'one-to-many'</span>) <span class="co"># járásonként két csoport</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">=</span> <span class="fu">max</span>(<span class="fu">abs</span>(dw<span class="sc">$</span>elt)) <span class="co"># szimmetrikus tartomány, hogy a 0 legyen középen</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>skala2 <span class="ot">=</span> \() <span class="fu">scale_fill_gradient2</span>(</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">low =</span> <span class="st">'#2166ac'</span>, <span class="at">mid =</span> <span class="st">'grey92'</span>, <span class="at">high =</span> <span class="st">'#b2182b'</span>, <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="co"># divergáló skála, semleges szürke közép</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span>m2, m2), <span class="co"># közös, szimmetrikus tartomány</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">'eltolódás</span><span class="sc">\n</span><span class="st">2011–2022</span><span class="sc">\n</span><span class="st">(százalékpont)'</span> <span class="co"># jelmagyarázat címe</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="st">'nem vallásos'</span>, <span class="st">'nem válaszolt'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(cs) <span class="fu">terkep</span>(dw_ter[dw_ter<span class="sc">$</span>csoport <span class="sc">==</span> cs, ], <span class="st">'elt'</span>, skala2, cs)) <span class="sc">|&gt;</span> <span class="co"># két térkép</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">wrap_plots</span>(<span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="co"># egymás mellett</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="co"># egy közös jelmagyarázat</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-eltolodas" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-eltolodas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index_files/figure-html/fig-eltolodas-1.png" class="img-fluid figure-img column-page" width="3600">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eltolodas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Eltolódás 2011 és 2022 között, százalékpontban. Piros: nőtt, kék: csökkent.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A nem válaszolók aránya minden járásban nőtt, legalább 7, legfeljebb 24 százalékponttal. A nem vallásosoké nagyjából helyben járt: a medián járásban -0.6 százalékpont a változás. Keleten, ahol korábban sok volt a nem vallásos, inkább csökkent, nyugaton néhol nőtt. Budapesten mindkét térkép halványabb az országos átlagnál: a fővárosban kevésbé nőtt a nem válaszolók aránya, a nem vallásosoké pedig kicsit csökkent.</p>
+</section>
+<section id="arányváltozás" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="arányváltozás">Arányváltozás</h2>
+<p>A százalékpont az ugye nem érzékeny a kiinduló szintre. 90-ről 95-re menni és 5-ről 10-re menni ugyanannyi százalékpont, de az első 6 százalékos növekedés, a második viszont kétszeres. Szóval az egyik kb húszszor kisebb, mint a másik. A második kérdés tehát az, hányszorosára változott a válaszolók aránya, a két kérdésnél külön-külön. Ez a 2022-es és a 2011-es arány hányadosa. Kettes alapú logaritmust fogunk venni, hogy a felére csökkenés és a kétszeresére növekedés a skálán egyforma távol legyen a változatlantól. A jelmagyarázaton az eredeti hányados szerepel.</p>
+<div class="cell page-columns page-full">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">=</span> <span class="fu">max</span>(<span class="fu">abs</span>(dw<span class="sc">$</span>logarany)) <span class="co"># szimmetrikus tartomány log skálán</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>skala3 <span class="ot">=</span> \() <span class="fu">scale_fill_gradient2</span>(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">low =</span> <span class="st">'#2166ac'</span>, <span class="at">mid =</span> <span class="st">'grey92'</span>, <span class="at">high =</span> <span class="st">'#b2182b'</span>, <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="co"># divergáló skála, a közép = változatlan</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span>m3, m3), <span class="co"># közös, szimmetrikus tartomány</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">breaks =</span> <span class="fu">log2</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.71</span>, <span class="dv">1</span>, <span class="fl">1.41</span>, <span class="dv">2</span>, <span class="fl">2.83</span>, <span class="dv">4</span>)), <span class="co"># töréspontok log2 skálán</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">'0,5'</span>, <span class="st">'0,71'</span>, <span class="st">'1'</span>, <span class="st">'1,41'</span>, <span class="st">'2'</span>, <span class="st">'2,83'</span>, <span class="st">'4'</span>), <span class="co"># felirat eredeti hányadosként</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">'2022-es % /</span><span class="sc">\n</span><span class="st">2011-es %</span><span class="sc">\n</span><span class="st">(log skála)'</span> <span class="co"># jelmagyarázat címe</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="st">'nem vallásos'</span>, <span class="st">'nem válaszolt'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(cs) <span class="fu">terkep</span>(dw_ter[dw_ter<span class="sc">$</span>csoport <span class="sc">==</span> cs, ], <span class="st">'logarany'</span>, skala3, cs)) <span class="sc">|&gt;</span> <span class="co"># két térkép</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">wrap_plots</span>(<span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="co"># egymás mellett</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="co"># egy közös jelmagyarázat</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-logarany" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-logarany-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index_files/figure-html/fig-logarany-1.png" class="img-fluid figure-img column-page" width="3600">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-logarany-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: A 2022-es és a 2011-es arány hányadosa, logaritmikus skálán. 1: változatlan, 2: kétszeres, 0,5: fele.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A nem válaszolók aránya a medián járásban 1.53-szeresére nőtt. A nem vallásosok térképe itt tarkább, mint a százalékpontos változaton. Ez is torzít persze, mert ennek az oka a kis kiinduló szám: ahol 2011-ben 3–5 százalék volt nem vallásos, ott egy-két százalékpont is nagy hányados. A nyugati és északkeleti piros foltok ezért kicsit talán túl hangosak itt.</p>
+</section>
+<section id="mit-jelent-ez" class="level2">
+<h2 class="anchored" data-anchor-id="mit-jelent-ez">Mit jelent ez?</h2>
+<p>Tudjuk, hogy a felekezethez tartozók aránya 2011 és 2022 között minden járásban csökkent, a medián járásban 12 százalékponttal. Ezt én a teljes felekezeti táblából számoltam, itt nem mutatom meg. A térképek szerint ez a csökkenés szinte teljes egészében a nem válaszolók között jelenik meg, nem a nem vallásosok között. A kevesebb vallásos válasz nem több “nem vallásos” választ jelent, hanem több hallgatást.</p>
+<p>Ez a következtetés a nevezőn is múlik. Itt a teljes népességhez viszonyítottam. Országosan a nem vallásosok aránya így 18,2 százalékról 16,1 százalékra csökkent. Ha viszont csak a válaszolókhoz viszonyítok, 25 százalékról 26,9 százalékra nőtt. Melyik a jobb? Az első azt feltételezi, hogy a nem válaszolók közt nincs nem vallásos. A második azt, hogy a nem válaszolók ugyanúgy oszlanak meg, mint a válaszolók. Valószínűleg egyik sem pont így igaz. A népszámlálás kérdése önkéntes, a válaszmegtagadás országosan 27,2 százalékról 40,1 százalékra nőtt, és az adatokból nem derül ki, kik hallgatnak. Az biztos, hogy a nem válaszolók aránya mindenhol nőtt, a járások között legfeljebb a mértékben van különbség.</p>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/peterracz\.science");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Népszámlálás térképen II. Nem vallásos és nem válaszolt."</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Járási térképek arról, hányan mondták magukat nem vallásosnak, és hányan nem válaszoltak a vallási kérdésre 2011-ben és 2022-ben. Budapest külön kivágaton, kerületenként."</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> 2026-11-30</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [térkép, népszámlálás, R]</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> thumbnail.png</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="an">lang:</span><span class="co"> hu</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">## Az adatok</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>Az <span class="co">[</span><span class="ot">előző posztban</span><span class="co">](../2026-11-30-buddhistak/index.qmd)</span> megyei adatokat pakoltunk térképre. Most egy szinttel lejjebb megyek, a járásokhoz. A KSH <span class="co">[</span><span class="ot">népszámlálási oldalán</span><span class="co">](https://nepszamlalas2022.ksh.hu/)</span> a felekezeti tábla (WBS003) járásonként is letölthető. Csak a nagyobb vallások vannak ebben a bontásban, tehát nem fogjuk megtudni, hány buddhista van Zalaszentgróton. Ebből az adathalmazból nekünk két kategória kell: <span class="in">`RE_NOT`</span> (nem tartozik felekezethez, a továbbiakban „nem vallásos”) és <span class="in">`RE_NA`</span> (nem válaszolt a vallási kérdésre). Mellettük a <span class="in">`TOTAL`</span> oszlop a járás teljes népessége. Persze aki nem tartozik felekezethez, az lehet vallásos, tehát ez egy egyszerűsítés.</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>A terület kódja (<span class="in">`TERUL_GEO5`</span>) a KSH Helységnévtárának háromjegyű járáskódja. 001–023 a budapesti kerületek, 024–198 a járások, megyénként ábécérendben. A 083-as kód hiányzik. Ez a Helységnévtár szerint Fejér megyében a Móri és a Sárbogárdi járás között lenne, ami valszeg megszűnt azóta. A népszámlálási adatokat a KSH már a mai határokra számolta át, így ez nem gond.</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># adatkezelés, ggplot2</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf) <span class="co"># térképes objektumok</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork) <span class="co"># budapesti kivágat és ábrák összefűzése</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>d <span class="ot">=</span> <span class="fu">read_tsv</span>(</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  <span class="st">'dat/felekezet_nemvalaszolt.tsv'</span>, <span class="co"># KSH WBS003 kivonat, teljes népességgel</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">na =</span> <span class="st">'null'</span>, <span class="co"># hiányzó érték jelölése a fájlban</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">TERUL_GEO5 =</span> <span class="st">'c'</span>) <span class="co"># a kódok vezető nullái maradjanak</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">!=</span> <span class="st">'999'</span>) <span class="co"># ismeretlen lakóhely (csak 2001)</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>Első ellenőrzés: a járások népessége évenként kiadja-e az országos népességet.</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TEL_SZ_ADAT <span class="sc">==</span> <span class="st">'RE_NA'</span>) <span class="sc">|&gt;</span> <span class="co"># a TOTAL mindkét kategória mellett ott van, elég egyszer számolni</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">nepesseg =</span> <span class="fu">sum</span>(TOTAL), <span class="at">jarasok =</span> <span class="fu">n</span>(), <span class="at">.by =</span> TIME_PERIOD) <span class="co"># évenkénti összeg és egységszám</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>Full kiadja: 2001-ben a 999-es kód 1533 embere hiányzik, egyébként stimmel. Egységből 197 van, 174 járás és 23 kerület.</span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>A két vizsgált év 2011 és 2022. Az arány nevezője a járás teljes népessége.</span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>d <span class="ot">=</span> d <span class="sc">|&gt;</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TIME_PERIOD <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2011</span>, <span class="dv">2022</span>)) <span class="sc">|&gt;</span> <span class="co"># a két vizsgált év</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">csoport =</span> <span class="fu">case_when</span>(</span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>      TEL_SZ_ADAT <span class="sc">==</span> <span class="st">'RE_NOT'</span> <span class="sc">~</span> <span class="st">'nem vallásos'</span>, <span class="co"># nem tartozik felekezethez</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>      TEL_SZ_ADAT <span class="sc">==</span> <span class="st">'RE_NA'</span> <span class="sc">~</span> <span class="st">'nem válaszolt'</span> <span class="co"># nem válaszolt a kérdésre</span></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">szazalek =</span> OBS_VALUE <span class="sc">/</span> TOTAL <span class="sc">*</span> <span class="dv">100</span> <span class="co"># arány a járás népességén belül, százalékban</span></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5, csoport, <span class="at">ev =</span> TIME_PERIOD, szazalek) <span class="co"># ami kell</span></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## A térkép</span></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>A határok ugyanabból az OpenStreetMap-letöltésből jönnek, mint az <span class="co">[</span><span class="ot">előző posztban</span><span class="co">](../2026-11-30-buddhistak/index.qmd)</span>, a letöltő kód is ott van. Az OSM-ben a járások neve így néz ki, pl. „Bólyi járás”, ezt a Helységnévtár nevével párosítjuk össze. A kerületek neve VIII. kerület” formátumban megy (tehát nem "Józsefváros") alakú, ezt a római számból kódolom. Az Encsi járás gyűrűje az OSM-ben hibás, negatív területtel, ezt <span class="in">`st_make_valid()`</span> javítja.</span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>kodok <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">'../2026-11-30-buddhistak/dat/jaras_kodok.csv'</span>, <span class="at">col_types =</span> <span class="st">'ccc'</span>) <span class="co"># KSH Helységnévtár: kód, járás, megye</span></span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a>osm <span class="ot">=</span> <span class="fu">readRDS</span>(<span class="st">'../2026-11-30-buddhistak/dat/osm_hu.rds'</span>) <span class="co"># az OSM-letöltés eredménye</span></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>jaras <span class="ot">=</span> osm <span class="sc">|&gt;</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(admin_level <span class="sc">==</span> <span class="st">'7'</span>, <span class="fu">str_detect</span>(name, <span class="st">' járás$'</span>)) <span class="sc">|&gt;</span> <span class="co"># járások</span></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">jaras =</span> <span class="fu">str_remove</span>(name, <span class="st">' járás$'</span>)) <span class="sc">|&gt;</span> <span class="co"># "Bólyi járás" -&gt; "Bólyi"</span></span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(kodok, <span class="at">by =</span> <span class="st">'jaras'</span>) <span class="sc">|&gt;</span> <span class="co"># KSH-kód hozzárendelése név alapján</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5) <span class="co"># csak a kód és a geometria</span></span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>ker <span class="ot">=</span> osm <span class="sc">|&gt;</span></span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(admin_level <span class="sc">==</span> <span class="st">'9'</span>, <span class="fu">str_detect</span>(name, <span class="st">'^[IVXL]+</span><span class="sc">\\</span><span class="st">. kerület'</span>)) <span class="sc">|&gt;</span> <span class="co"># budapesti kerületek római számmal</span></span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">TERUL_GEO5 =</span> <span class="fu">str_extract</span>(name, <span class="st">'^[IVXL]+'</span>) <span class="sc">|&gt;</span> <span class="fu">as.roman</span>() <span class="sc">|&gt;</span> <span class="fu">as.integer</span>() <span class="sc">|&gt;</span> <span class="fu">sprintf</span>(<span class="at">fmt =</span> <span class="st">'%03d'</span>)) <span class="sc">|&gt;</span> <span class="co"># római szám -&gt; 001-023</span></span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">&lt;=</span> <span class="st">'023'</span>) <span class="sc">|&gt;</span> <span class="co"># biztonsági szűrés</span></span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5) <span class="co"># csak a kód és a geometria</span></span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>hatarok <span class="ot">=</span> <span class="fu">bind_rows</span>(jaras, ker) <span class="sc">|&gt;</span></span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_transform</span>(<span class="dv">23700</span>) <span class="sc">|&gt;</span> <span class="co"># EOV vetület, hogy a kivágat helye méterben megadható legyen</span></span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_make_valid</span>() <span class="co"># az Encsi járás hibás gyűrűjének javítása</span></span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(hatarok) <span class="co"># 197-nek kell lennie</span></span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>Azon ugráltunk az <span class="co">[</span><span class="ot">előző posztban</span><span class="co">](../2026-11-30-buddhistak/index.qmd)</span>, hogy a lakosság nem egyenletesen oszlik el. Erre lehet mindenféle hekkeket csinálni, de igazából egy magyar olvasó tudja, hogy hol vannak a nagyvárosok, és így nézi a térképet. Ami gond, az Budapest. Budapest 525 négyzetkilométer, az ország területének fél százaléka, de itt él a lakosság hatoda. Országos térképen a 23 kerület egy nagy flötty. Ezért minden térkép jobb alsó sarkába kerül egy budapesti kivágat, a fő térképen pedig egy fekete keret jelzi, honnan jön, a rend kedvéért. A kivágatot a <span class="in">`patchwork`</span> csomag <span class="in">`inset_element()`</span> függvénye teszi a helyére. Hogy a kivágat ne takarjon ki semmit, a fő térkép jobbra 110 kilométerrel szélesebb, mint az ország.</span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>bp_keret <span class="ot">=</span> hatarok <span class="sc">|&gt;</span></span>
+<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">&lt;=</span> <span class="st">'023'</span>) <span class="sc">|&gt;</span> <span class="co"># kerületek</span></span>
+<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_bbox</span>() <span class="sc">|&gt;</span> <span class="co"># Budapest befoglaló téglalapja</span></span>
+<span id="cb13-99"><a href="#cb13-99" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_as_sfc</span>() <span class="co"># rajzolható téglalap</span></span>
+<span id="cb13-100"><a href="#cb13-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-101"><a href="#cb13-101" aria-hidden="true" tabindex="-1"></a>orszag <span class="ot">=</span> <span class="fu">st_bbox</span>(hatarok) <span class="co"># az ország kiterjedése</span></span>
+<span id="cb13-102"><a href="#cb13-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-103"><a href="#cb13-103" aria-hidden="true" tabindex="-1"></a><span class="co"># egy térkép: ország járásonként, jobb alsó sarokban budapesti kivágat kerületenként</span></span>
+<span id="cb13-104"><a href="#cb13-104" aria-hidden="true" tabindex="-1"></a>terkep <span class="ot">=</span> <span class="cf">function</span>(adat, valtozo, skala, cim) {</span>
+<span id="cb13-105"><a href="#cb13-105" aria-hidden="true" tabindex="-1"></a>  fo <span class="ot">=</span> <span class="fu">ggplot</span>(adat) <span class="sc">+</span></span>
+<span id="cb13-106"><a href="#cb13-106" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> .data[[valtozo]]), <span class="at">colour =</span> <span class="st">'white'</span>, <span class="at">linewidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span> <span class="co"># járások, vékony fehér határral</span></span>
+<span id="cb13-107"><a href="#cb13-107" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="at">data =</span> bp_keret, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">colour =</span> <span class="st">'black'</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="co"># Budapest helye a fő térképen</span></span>
+<span id="cb13-108"><a href="#cb13-108" aria-hidden="true" tabindex="-1"></a>    <span class="fu">skala</span>() <span class="sc">+</span> <span class="co"># közös színskála</span></span>
+<span id="cb13-109"><a href="#cb13-109" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_sf</span>(</span>
+<span id="cb13-110"><a href="#cb13-110" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlim =</span> <span class="fu">c</span>(orszag[<span class="st">'xmin'</span>], orszag[<span class="st">'xmax'</span>] <span class="sc">+</span> <span class="dv">110000</span>), <span class="co"># jobbra hely a kivágatnak</span></span>
+<span id="cb13-111"><a href="#cb13-111" aria-hidden="true" tabindex="-1"></a>      <span class="at">ylim =</span> <span class="fu">c</span>(orszag[<span class="st">'ymin'</span>], orszag[<span class="st">'ymax'</span>]), <span class="co"># az ország teljes magassága</span></span>
+<span id="cb13-112"><a href="#cb13-112" aria-hidden="true" tabindex="-1"></a>      <span class="at">expand =</span> <span class="cn">FALSE</span>, <span class="at">datum =</span> <span class="cn">NA</span> <span class="co"># szoros keret, koordinátaháló nélkül</span></span>
+<span id="cb13-113"><a href="#cb13-113" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb13-114"><a href="#cb13-114" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> cim) <span class="sc">+</span> <span class="co"># panelcím</span></span>
+<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi stílus</span></span>
+<span id="cb13-116"><a href="#cb13-116" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">axis.text =</span> <span class="fu">element_blank</span>(), <span class="at">axis.ticks =</span> <span class="fu">element_blank</span>()) <span class="co"># tengelyfeliratok nem kellenek</span></span>
+<span id="cb13-117"><a href="#cb13-117" aria-hidden="true" tabindex="-1"></a>  bp <span class="ot">=</span> <span class="fu">ggplot</span>(adat <span class="sc">|&gt;</span> <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">&lt;=</span> <span class="st">'023'</span>)) <span class="sc">+</span></span>
+<span id="cb13-118"><a href="#cb13-118" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> .data[[valtozo]]), <span class="at">colour =</span> <span class="st">'white'</span>, <span class="at">linewidth =</span> <span class="fl">0.2</span>) <span class="sc">+</span> <span class="co"># kerületek</span></span>
+<span id="cb13-119"><a href="#cb13-119" aria-hidden="true" tabindex="-1"></a>    <span class="fu">skala</span>() <span class="sc">+</span> <span class="co"># ugyanaz a skála, mint a fő térképen</span></span>
+<span id="cb13-120"><a href="#cb13-120" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_sf</span>(<span class="at">datum =</span> <span class="cn">NA</span>) <span class="sc">+</span> <span class="co"># koordinátaháló nélkül</span></span>
+<span id="cb13-121"><a href="#cb13-121" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi stílus, kerettel</span></span>
+<span id="cb13-122"><a href="#cb13-122" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">'none'</span>, <span class="at">axis.text =</span> <span class="fu">element_blank</span>(), <span class="at">axis.ticks =</span> <span class="fu">element_blank</span>(), <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="dv">0</span>)) <span class="co"># jelmagyarázat a fő térképen</span></span>
+<span id="cb13-123"><a href="#cb13-123" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">=</span> fo <span class="sc">+</span> <span class="fu">inset_element</span>(bp, <span class="at">left =</span> <span class="fl">0.74</span>, <span class="at">bottom =</span> <span class="fl">0.01</span>, <span class="at">right =</span> <span class="fl">0.99</span>, <span class="at">top =</span> <span class="fl">0.48</span>) <span class="co"># kivágat a jobb alsó sarokban</span></span>
+<span id="cb13-124"><a href="#cb13-124" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(out)</span>
+<span id="cb13-125"><a href="#cb13-125" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-126"><a href="#cb13-126" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-127"><a href="#cb13-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-128"><a href="#cb13-128" aria-hidden="true" tabindex="-1"></a>A skálához írok egy függvényt, hogy a fő térkép és a kivágat biztosan ugyanazt a skálát kapják. Egy ábrán belül minden térkép közös skálát használ, így a térképek összevethetők.</span>
+<span id="cb13-129"><a href="#cb13-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-130"><a href="#cb13-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## Arányok</span></span>
+<span id="cb13-131"><a href="#cb13-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-132"><a href="#cb13-132" aria-hidden="true" tabindex="-1"></a>Először a nyers arányok, csoportonként és évenként.</span>
+<span id="cb13-133"><a href="#cb13-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-136"><a href="#cb13-136" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-137"><a href="#cb13-137" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-arany</span></span>
+<span id="cb13-138"><a href="#cb13-138" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "A nem vallásosok és a vallási kérdésre nem válaszolók aránya a járás népességén belül, 2011 és 2022. Jobb alsó sarok: Budapest kerületenként."</span></span>
+<span id="cb13-139"><a href="#cb13-139" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 12</span></span>
+<span id="cb13-140"><a href="#cb13-140" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 8</span></span>
+<span id="cb13-141"><a href="#cb13-141" aria-hidden="true" tabindex="-1"></a><span class="co">#| column: page</span></span>
+<span id="cb13-142"><a href="#cb13-142" aria-hidden="true" tabindex="-1"></a>d_ter <span class="ot">=</span> hatarok <span class="sc">|&gt;</span></span>
+<span id="cb13-143"><a href="#cb13-143" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(d, <span class="at">by =</span> <span class="st">'TERUL_GEO5'</span>, <span class="at">relationship =</span> <span class="st">'one-to-many'</span>) <span class="co"># járásonként két csoport és két év</span></span>
+<span id="cb13-144"><a href="#cb13-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-145"><a href="#cb13-145" aria-hidden="true" tabindex="-1"></a>skala1 <span class="ot">=</span> \() <span class="fu">scale_fill_gradient</span>(</span>
+<span id="cb13-146"><a href="#cb13-146" aria-hidden="true" tabindex="-1"></a>  <span class="at">low =</span> <span class="st">'#f7fbff'</span>, <span class="at">high =</span> <span class="st">'#08306b'</span>, <span class="co"># szekvenciális skála, egy szín világostól sötétig</span></span>
+<span id="cb13-147"><a href="#cb13-147" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(d<span class="sc">$</span>szazalek)), <span class="co"># közös tartomány mind a négy térképen</span></span>
+<span id="cb13-148"><a href="#cb13-148" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">'arány (%)'</span> <span class="co"># jelmagyarázat címe</span></span>
+<span id="cb13-149"><a href="#cb13-149" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-150"><a href="#cb13-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-151"><a href="#cb13-151" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">=</span> <span class="fu">expand_grid</span>(<span class="at">csoport =</span> <span class="fu">c</span>(<span class="st">'nem vallásos'</span>, <span class="st">'nem válaszolt'</span>), <span class="at">ev =</span> <span class="fu">c</span>(<span class="dv">2011</span>, <span class="dv">2022</span>)) <span class="sc">|&gt;</span> <span class="co"># négy térkép: csoport x év</span></span>
+<span id="cb13-152"><a href="#cb13-152" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pmap</span>(\(csoport, ev) <span class="fu">terkep</span>(d_ter[d_ter<span class="sc">$</span>csoport <span class="sc">==</span> csoport <span class="sc">&amp;</span> d_ter<span class="sc">$</span>ev <span class="sc">==</span> ev, ], <span class="st">'szazalek'</span>, skala1, <span class="fu">paste</span>(csoport, ev, <span class="at">sep =</span> <span class="st">', '</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb13-153"><a href="#cb13-153" aria-hidden="true" tabindex="-1"></a>  <span class="fu">wrap_plots</span>(<span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="co"># sorok: csoport; oszlopok: év</span></span>
+<span id="cb13-154"><a href="#cb13-154" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="co"># egy közös jelmagyarázat</span></span>
+<span id="cb13-155"><a href="#cb13-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-156"><a href="#cb13-156" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">'thumbnail.png'</span>, p1, <span class="at">width =</span> <span class="dv">12</span>, <span class="at">height =</span> <span class="dv">8</span>, <span class="at">dpi =</span> <span class="dv">100</span>) <span class="co"># előnézeti kép a bloglistához</span></span>
+<span id="cb13-157"><a href="#cb13-157" aria-hidden="true" tabindex="-1"></a>p1 <span class="co"># megjelenítés</span></span>
+<span id="cb13-158"><a href="#cb13-158" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-159"><a href="#cb13-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-162"><a href="#cb13-162" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-163"><a href="#cb13-163" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb13-164"><a href="#cb13-164" aria-hidden="true" tabindex="-1"></a><span class="co"># a szövegben használt számok</span></span>
+<span id="cb13-165"><a href="#cb13-165" aria-hidden="true" tabindex="-1"></a>osszeg <span class="ot">=</span> d <span class="sc">|&gt;</span></span>
+<span id="cb13-166"><a href="#cb13-166" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">min =</span> <span class="fu">min</span>(szazalek), <span class="at">med =</span> <span class="fu">median</span>(szazalek), <span class="at">max =</span> <span class="fu">max</span>(szazalek), <span class="at">.by =</span> <span class="fu">c</span>(csoport, ev)) <span class="co"># tartomány és medián</span></span>
+<span id="cb13-167"><a href="#cb13-167" aria-hidden="true" tabindex="-1"></a>sz <span class="ot">=</span> \(cs, e, f) <span class="fu">round</span>(osszeg[[f]][osszeg<span class="sc">$</span>csoport <span class="sc">==</span> cs <span class="sc">&amp;</span> osszeg<span class="sc">$</span>ev <span class="sc">==</span> e]) <span class="co"># egy szám kikeresése, egészre kerekítve</span></span>
+<span id="cb13-168"><a href="#cb13-168" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-169"><a href="#cb13-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-170"><a href="#cb13-170" aria-hidden="true" tabindex="-1"></a>A nem válaszolók aránya 2011-ben <span class="in">`r sz('nem válaszolt', 2011, 'min')`</span> és <span class="in">`r sz('nem válaszolt', 2011, 'max')`</span> százalék között volt, 2022-ben <span class="in">`r sz('nem válaszolt', 2022, 'min')`</span> és <span class="in">`r sz('nem válaszolt', 2022, 'max')`</span> között. A térkép mindenhol sötétebb lett. A nem vallásosok térképe alig változott: az Alföld keleti fele, Békés, Hajdú-Bihar és Jász-Nagykun-Szolnok déli része mindkét évben kiemelkedik, a nyugati és az északkeleti járások világosak.</span>
+<span id="cb13-171"><a href="#cb13-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-172"><a href="#cb13-172" aria-hidden="true" tabindex="-1"></a><span class="fu">## Eltolódás százalékpontban</span></span>
+<span id="cb13-173"><a href="#cb13-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-174"><a href="#cb13-174" aria-hidden="true" tabindex="-1"></a>Az első kérdés, mennyivel lett nagyobb a két csoport aránya. Ez a két év különbsége százalékpontban. Ha egy járásban 2011-ben 90 százalék nem válaszolt, 2022-ben 95, az +5. Ha 5 és 10, az is +5. Ebből még baj lesz.</span>
+<span id="cb13-175"><a href="#cb13-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-178"><a href="#cb13-178" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-179"><a href="#cb13-179" aria-hidden="true" tabindex="-1"></a>dw <span class="ot">=</span> d <span class="sc">|&gt;</span></span>
+<span id="cb13-180"><a href="#cb13-180" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> ev, <span class="at">values_from =</span> szazalek, <span class="at">names_prefix =</span> <span class="st">'p'</span>) <span class="sc">|&gt;</span> <span class="co"># p2011, p2022 oszlopok</span></span>
+<span id="cb13-181"><a href="#cb13-181" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-182"><a href="#cb13-182" aria-hidden="true" tabindex="-1"></a>    <span class="at">elt =</span> p2022 <span class="sc">-</span> p2011, <span class="co"># abszolút eltolódás százalékpontban</span></span>
+<span id="cb13-183"><a href="#cb13-183" aria-hidden="true" tabindex="-1"></a>    <span class="at">logarany =</span> <span class="fu">log2</span>(p2022 <span class="sc">/</span> p2011) <span class="co"># log2 arány: 0 = változatlan, 1 = kétszeresére nőtt</span></span>
+<span id="cb13-184"><a href="#cb13-184" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-185"><a href="#cb13-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-186"><a href="#cb13-186" aria-hidden="true" tabindex="-1"></a>dw <span class="sc">|&gt;</span></span>
+<span id="cb13-187"><a href="#cb13-187" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(elt, logarany), <span class="fu">list</span>(<span class="at">min =</span> min, <span class="at">median =</span> median, <span class="at">max =</span> max)), <span class="at">.by =</span> csoport) <span class="co"># tartományok</span></span>
+<span id="cb13-188"><a href="#cb13-188" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-189"><a href="#cb13-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-192"><a href="#cb13-192" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-193"><a href="#cb13-193" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-eltolodas</span></span>
+<span id="cb13-194"><a href="#cb13-194" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Eltolódás 2011 és 2022 között, százalékpontban. Piros: nőtt, kék: csökkent."</span></span>
+<span id="cb13-195"><a href="#cb13-195" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 12</span></span>
+<span id="cb13-196"><a href="#cb13-196" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.5</span></span>
+<span id="cb13-197"><a href="#cb13-197" aria-hidden="true" tabindex="-1"></a><span class="co">#| column: page</span></span>
+<span id="cb13-198"><a href="#cb13-198" aria-hidden="true" tabindex="-1"></a>dw_ter <span class="ot">=</span> hatarok <span class="sc">|&gt;</span></span>
+<span id="cb13-199"><a href="#cb13-199" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(dw, <span class="at">by =</span> <span class="st">'TERUL_GEO5'</span>, <span class="at">relationship =</span> <span class="st">'one-to-many'</span>) <span class="co"># járásonként két csoport</span></span>
+<span id="cb13-200"><a href="#cb13-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-201"><a href="#cb13-201" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">=</span> <span class="fu">max</span>(<span class="fu">abs</span>(dw<span class="sc">$</span>elt)) <span class="co"># szimmetrikus tartomány, hogy a 0 legyen középen</span></span>
+<span id="cb13-202"><a href="#cb13-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-203"><a href="#cb13-203" aria-hidden="true" tabindex="-1"></a>skala2 <span class="ot">=</span> \() <span class="fu">scale_fill_gradient2</span>(</span>
+<span id="cb13-204"><a href="#cb13-204" aria-hidden="true" tabindex="-1"></a>  <span class="at">low =</span> <span class="st">'#2166ac'</span>, <span class="at">mid =</span> <span class="st">'grey92'</span>, <span class="at">high =</span> <span class="st">'#b2182b'</span>, <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="co"># divergáló skála, semleges szürke közép</span></span>
+<span id="cb13-205"><a href="#cb13-205" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span>m2, m2), <span class="co"># közös, szimmetrikus tartomány</span></span>
+<span id="cb13-206"><a href="#cb13-206" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">'eltolódás</span><span class="sc">\n</span><span class="st">2011–2022</span><span class="sc">\n</span><span class="st">(százalékpont)'</span> <span class="co"># jelmagyarázat címe</span></span>
+<span id="cb13-207"><a href="#cb13-207" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-208"><a href="#cb13-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-209"><a href="#cb13-209" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="st">'nem vallásos'</span>, <span class="st">'nem válaszolt'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-210"><a href="#cb13-210" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(cs) <span class="fu">terkep</span>(dw_ter[dw_ter<span class="sc">$</span>csoport <span class="sc">==</span> cs, ], <span class="st">'elt'</span>, skala2, cs)) <span class="sc">|&gt;</span> <span class="co"># két térkép</span></span>
+<span id="cb13-211"><a href="#cb13-211" aria-hidden="true" tabindex="-1"></a>  <span class="fu">wrap_plots</span>(<span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="co"># egymás mellett</span></span>
+<span id="cb13-212"><a href="#cb13-212" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="co"># egy közös jelmagyarázat</span></span>
+<span id="cb13-213"><a href="#cb13-213" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-214"><a href="#cb13-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-215"><a href="#cb13-215" aria-hidden="true" tabindex="-1"></a>A nem válaszolók aránya minden járásban nőtt, legalább <span class="in">`r round(min(dw$elt[dw$csoport == 'nem válaszolt']))`</span>, legfeljebb <span class="in">`r round(max(dw$elt[dw$csoport == 'nem válaszolt']))`</span> százalékponttal. A nem vallásosoké nagyjából helyben járt: a medián járásban <span class="in">`r round(median(dw$elt[dw$csoport == 'nem vallásos']), 1)`</span> százalékpont a változás. Keleten, ahol korábban sok volt a nem vallásos, inkább csökkent, nyugaton néhol nőtt. Budapesten mindkét térkép halványabb az országos átlagnál: a fővárosban kevésbé nőtt a nem válaszolók aránya, a nem vallásosoké pedig kicsit csökkent.</span>
+<span id="cb13-216"><a href="#cb13-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-217"><a href="#cb13-217" aria-hidden="true" tabindex="-1"></a><span class="fu">## Arányváltozás</span></span>
+<span id="cb13-218"><a href="#cb13-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-219"><a href="#cb13-219" aria-hidden="true" tabindex="-1"></a>A százalékpont az ugye nem érzékeny a kiinduló szintre. 90-ről 95-re menni és 5-ről 10-re menni ugyanannyi százalékpont, de az első 6 százalékos növekedés, a második viszont kétszeres. Szóval az egyik kb húszszor kisebb, mint a másik. A második kérdés tehát az, hányszorosára változott a válaszolók aránya, a két kérdésnél külön-külön. Ez a 2022-es és a 2011-es arány hányadosa. Kettes alapú logaritmust fogunk venni, hogy a felére csökkenés és a kétszeresére növekedés a skálán egyforma távol legyen a változatlantól. A jelmagyarázaton az eredeti hányados szerepel.</span>
+<span id="cb13-220"><a href="#cb13-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-223"><a href="#cb13-223" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-224"><a href="#cb13-224" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-logarany</span></span>
+<span id="cb13-225"><a href="#cb13-225" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "A 2022-es és a 2011-es arány hányadosa, logaritmikus skálán. 1: változatlan, 2: kétszeres, 0,5: fele."</span></span>
+<span id="cb13-226"><a href="#cb13-226" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 12</span></span>
+<span id="cb13-227"><a href="#cb13-227" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.5</span></span>
+<span id="cb13-228"><a href="#cb13-228" aria-hidden="true" tabindex="-1"></a><span class="co">#| column: page</span></span>
+<span id="cb13-229"><a href="#cb13-229" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">=</span> <span class="fu">max</span>(<span class="fu">abs</span>(dw<span class="sc">$</span>logarany)) <span class="co"># szimmetrikus tartomány log skálán</span></span>
+<span id="cb13-230"><a href="#cb13-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-231"><a href="#cb13-231" aria-hidden="true" tabindex="-1"></a>skala3 <span class="ot">=</span> \() <span class="fu">scale_fill_gradient2</span>(</span>
+<span id="cb13-232"><a href="#cb13-232" aria-hidden="true" tabindex="-1"></a>  <span class="at">low =</span> <span class="st">'#2166ac'</span>, <span class="at">mid =</span> <span class="st">'grey92'</span>, <span class="at">high =</span> <span class="st">'#b2182b'</span>, <span class="at">midpoint =</span> <span class="dv">0</span>, <span class="co"># divergáló skála, a közép = változatlan</span></span>
+<span id="cb13-233"><a href="#cb13-233" aria-hidden="true" tabindex="-1"></a>  <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span>m3, m3), <span class="co"># közös, szimmetrikus tartomány</span></span>
+<span id="cb13-234"><a href="#cb13-234" aria-hidden="true" tabindex="-1"></a>  <span class="at">breaks =</span> <span class="fu">log2</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.71</span>, <span class="dv">1</span>, <span class="fl">1.41</span>, <span class="dv">2</span>, <span class="fl">2.83</span>, <span class="dv">4</span>)), <span class="co"># töréspontok log2 skálán</span></span>
+<span id="cb13-235"><a href="#cb13-235" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">'0,5'</span>, <span class="st">'0,71'</span>, <span class="st">'1'</span>, <span class="st">'1,41'</span>, <span class="st">'2'</span>, <span class="st">'2,83'</span>, <span class="st">'4'</span>), <span class="co"># felirat eredeti hányadosként</span></span>
+<span id="cb13-236"><a href="#cb13-236" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">'2022-es % /</span><span class="sc">\n</span><span class="st">2011-es %</span><span class="sc">\n</span><span class="st">(log skála)'</span> <span class="co"># jelmagyarázat címe</span></span>
+<span id="cb13-237"><a href="#cb13-237" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-238"><a href="#cb13-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-239"><a href="#cb13-239" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="st">'nem vallásos'</span>, <span class="st">'nem válaszolt'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-240"><a href="#cb13-240" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(cs) <span class="fu">terkep</span>(dw_ter[dw_ter<span class="sc">$</span>csoport <span class="sc">==</span> cs, ], <span class="st">'logarany'</span>, skala3, cs)) <span class="sc">|&gt;</span> <span class="co"># két térkép</span></span>
+<span id="cb13-241"><a href="#cb13-241" aria-hidden="true" tabindex="-1"></a>  <span class="fu">wrap_plots</span>(<span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="co"># egymás mellett</span></span>
+<span id="cb13-242"><a href="#cb13-242" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="co"># egy közös jelmagyarázat</span></span>
+<span id="cb13-243"><a href="#cb13-243" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-244"><a href="#cb13-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-245"><a href="#cb13-245" aria-hidden="true" tabindex="-1"></a>A nem válaszolók aránya a medián járásban <span class="in">`r round(2^median(dw$logarany[dw$csoport == 'nem válaszolt']), 2)`</span>-szeresére nőtt. A nem vallásosok térképe itt tarkább, mint a százalékpontos változaton. Ez is torzít persze, mert ennek az oka a kis kiinduló szám: ahol 2011-ben 3–5 százalék volt nem vallásos, ott egy-két százalékpont is nagy hányados. A nyugati és északkeleti piros foltok ezért kicsit talán túl hangosak itt.</span>
+<span id="cb13-246"><a href="#cb13-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-247"><a href="#cb13-247" aria-hidden="true" tabindex="-1"></a><span class="fu">## Mit jelent ez?</span></span>
+<span id="cb13-248"><a href="#cb13-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-249"><a href="#cb13-249" aria-hidden="true" tabindex="-1"></a>Tudjuk, hogy a felekezethez tartozók aránya 2011 és 2022 között minden járásban csökkent, a medián járásban 12 százalékponttal. Ezt én a teljes felekezeti táblából számoltam, itt nem mutatom meg. A térképek szerint ez a csökkenés szinte teljes egészében a nem válaszolók között jelenik meg, nem a nem vallásosok között. A kevesebb vallásos válasz nem több "nem vallásos" választ jelent, hanem több hallgatást.</span>
+<span id="cb13-250"><a href="#cb13-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-253"><a href="#cb13-253" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb13-254"><a href="#cb13-254" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb13-255"><a href="#cb13-255" aria-hidden="true" tabindex="-1"></a><span class="co"># országos arányok, kétféle nevezővel</span></span>
+<span id="cb13-256"><a href="#cb13-256" aria-hidden="true" tabindex="-1"></a>orsz <span class="ot">=</span> <span class="fu">read_tsv</span>(<span class="st">'dat/felekezet_nemvalaszolt.tsv'</span>, <span class="at">na =</span> <span class="st">'null'</span>, <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">TERUL_GEO5 =</span> <span class="st">'c'</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-257"><a href="#cb13-257" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(TERUL_GEO5 <span class="sc">!=</span> <span class="st">'999'</span>) <span class="sc">|&gt;</span> <span class="co"># ismeretlen lakóhely ki</span></span>
+<span id="cb13-258"><a href="#cb13-258" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(TERUL_GEO5, <span class="at">ev =</span> TIME_PERIOD, TOTAL, OBS_VALUE, TEL_SZ_ADAT) <span class="sc">|&gt;</span> <span class="co"># ami kell</span></span>
+<span id="cb13-259"><a href="#cb13-259" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> TEL_SZ_ADAT, <span class="at">values_from =</span> OBS_VALUE) <span class="sc">|&gt;</span> <span class="co"># RE_NA és RE_NOT oszlopok</span></span>
+<span id="cb13-260"><a href="#cb13-260" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(TOTAL, RE_NA, RE_NOT), sum), <span class="at">.by =</span> ev) <span class="sc">|&gt;</span> <span class="co"># országos összeg</span></span>
+<span id="cb13-261"><a href="#cb13-261" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-262"><a href="#cb13-262" aria-hidden="true" tabindex="-1"></a>    <span class="at">na =</span> RE_NA <span class="sc">/</span> TOTAL <span class="sc">*</span> <span class="dv">100</span>, <span class="co"># nem válaszolt, a teljes népesség százalékában</span></span>
+<span id="cb13-263"><a href="#cb13-263" aria-hidden="true" tabindex="-1"></a>    <span class="at">nem =</span> RE_NOT <span class="sc">/</span> TOTAL <span class="sc">*</span> <span class="dv">100</span>, <span class="co"># nem vallásos, a teljes népesség százalékában</span></span>
+<span id="cb13-264"><a href="#cb13-264" aria-hidden="true" tabindex="-1"></a>    <span class="at">nem_v =</span> RE_NOT <span class="sc">/</span> (TOTAL <span class="sc">-</span> RE_NA) <span class="sc">*</span> <span class="dv">100</span> <span class="co"># nem vallásos, a válaszolók százalékában</span></span>
+<span id="cb13-265"><a href="#cb13-265" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-266"><a href="#cb13-266" aria-hidden="true" tabindex="-1"></a>o <span class="ot">=</span> \(v, e) <span class="fu">format</span>(<span class="fu">round</span>(orsz[[v]][orsz<span class="sc">$</span>ev <span class="sc">==</span> e], <span class="dv">1</span>), <span class="at">decimal.mark =</span> <span class="st">','</span>) <span class="co"># egy szám kikeresése, tizedesvesszővel</span></span>
+<span id="cb13-267"><a href="#cb13-267" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-268"><a href="#cb13-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-269"><a href="#cb13-269" aria-hidden="true" tabindex="-1"></a>Ez a következtetés a nevezőn is múlik. Itt a teljes népességhez viszonyítottam. Országosan a nem vallásosok aránya így <span class="in">`r o('nem', 2011)`</span> százalékról <span class="in">`r o('nem', 2022)`</span> százalékra csökkent. Ha viszont csak a válaszolókhoz viszonyítok, <span class="in">`r o('nem_v', 2011)`</span> százalékról <span class="in">`r o('nem_v', 2022)`</span> százalékra nőtt. Melyik a jobb? Az első azt feltételezi, hogy a nem válaszolók közt nincs nem vallásos. A második azt, hogy a nem válaszolók ugyanúgy oszlanak meg, mint a válaszolók. Valószínűleg egyik sem pont így igaz. A népszámlálás kérdése önkéntes, a válaszmegtagadás országosan <span class="in">`r o('na', 2011)`</span> százalékról <span class="in">`r o('na', 2022)`</span> százalékra nőtt, és az adatokból nem derül ki, kik hallgatnak. Az biztos, hogy a nem válaszolók aránya mindenhol nőtt, a járások között legfeljebb a mértékben van különbség.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© Péter Rácz</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
