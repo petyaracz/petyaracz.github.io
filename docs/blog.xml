@@ -10,7 +10,915 @@
 <atom:link href="https://peterracz.science/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Linguist with a quantitative focus. Papers, software, and a blog about statistics.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sun, 29 Nov 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 30 Nov 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>Pusztába kiáltott szó I. A p-értékek tánca.</title>
+  <dc:creator>Péter Rácz</dc:creator>
+  <link>https://peterracz.science/posts/2026-12-01-p-ertekek-tanca/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="szignifikáns-e" class="level2">
+<h2 class="anchored" data-anchor-id="szignifikáns-e">Szignifikáns-e?</h2>
+<p>Gyakran látott mondat: „A szignifikánsan hat B-re (p &lt; 0,05).” Sőt: „C hatása még erősebb (p &lt; 0,01).”</p>
+<p>Ugye ezzel valami olyasmit akarunk mondani, hogy az esetek kevesebb, mint öt százalékában látnánk legalább ilyen erős A-B viszonyt, ha amúgy nincs, szóval akkor valszeg van. És legalább ilyen erős C-B viszonyt meg az esetek kevesebb, mint egy százalékában látnánk, ha amúgy nincs, szóval az még jobban van. A frekventista statisztika ismeretelméleti szempontból nem egy fáklyás menet – itt már a „szóval valszeg van” lépés sem következik az eredményből.</p>
+<p><strong>A leggyakoribb értelmezés még ez se, hanem annyi kb., hogy: kisebb p, nagyobb hatás.</strong></p>
+<p>Csinálunk egy szimulációt, hogy lássuk, miért nem így van. Veszünk egy populációt, amelynek az átlaga kicsit nagyobb nullánál, és húszszor mintát veszünk belőle. Minden mintán két dolgot számolunk:</p>
+<ul>
+<li><strong>konfidenciaintervallumot</strong>, amely megmondja, milyen tartományban lehet a populáció átlaga;</li>
+<li><strong>szignifikanciatesztet</strong>, amely azt mondja meg, eltér-e az átlag nullától.</li>
+</ul>
+<p>Mindkettő ugyanabból a mintából, ugyanazzal a mintamérettel készül. A kérdés az, melyik ad megbízhatóbb képet a populációról.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csomagok, véletlenszámgenerátor</span></span>
+<span id="cb1-2"></span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># adatkezelés és ábrák</span></span>
+<span id="cb1-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(broom) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># t-próbák eredménye rendezett táblában</span></span>
+<span id="cb1-5"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(patchwork) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ábrapanelek összefűzése</span></span>
+<span id="cb1-6"></span>
+<span id="cb1-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1337</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># reprodukálható véletlen számok</span></span>
+<span id="cb1-8"></span>
+<span id="cb1-9">hu <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(x, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>){ <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># számok magyar tizedesvesszővel a szövegbe</span></span>
+<span id="cb1-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">return</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">formatC</span>(x, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'f'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> digits, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">','</span>)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># fix tizedesjegy, vessző</span></span>
+<span id="cb1-11">}</span></code></pre></div></div>
+</details>
+</div>
+</section>
+<section id="populáció-és-minták" class="level2">
+<h2 class="anchored" data-anchor-id="populáció-és-minták">Populáció és minták</h2>
+<p>A populáció 100 000 értékből áll, normáleloszlása van, a szórása 1, az átlaga 0,2. Ez kicsi, de pozitív érték: a populációban az átlag nem nulla.</p>
+<p>Kihúzunk egy 100 elemű mintát. A mintán egymintás t-próbát futtatunk, amely a minta átlagát a nullához hasonlítja. A próba ad egy becslést (a minta átlagát), egy 95%-os konfidenciaintervallumot és egy p-értéket. Ezt megcsináljuk egymás után hússzor.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">n_pop <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100000</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># populáció mérete</span></span>
+<span id="cb2-2">n_draw <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># mintaméret egy húzásban</span></span>
+<span id="cb2-3">k <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># húzások száma</span></span>
+<span id="cb2-4">mean_pop <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># valódi átlag, kicsit nagyobb nullánál</span></span>
+<span id="cb2-5">sd_pop <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># szórás</span></span>
+<span id="cb2-6"></span>
+<span id="cb2-7">pop <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rnorm</span>(n_pop, mean_pop, sd_pop) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a populáció</span></span>
+<span id="cb2-8">pop_mean <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>(pop) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a populáció tényleges átlaga</span></span>
+<span id="cb2-9"></span>
+<span id="cb2-10">d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">draw =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>k) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egy sor húzásonként</span></span>
+<span id="cb2-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(</span>
+<span id="cb2-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">test =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(draw, \(i) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tidy</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">t.test</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sample</span>(pop, n_draw)))) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># n_draw elem visszatevés nélkül, egymintás t-próba nullához</span></span>
+<span id="cb2-13">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unnest</span>(test) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># eredmények kibontása</span></span>
+<span id="cb2-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">transmute</span>(</span>
+<span id="cb2-16">    draw, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># húzás sorszáma</span></span>
+<span id="cb2-17">    estimate, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a minta átlaga</span></span>
+<span id="cb2-18">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">conf_low =</span> conf.low, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a KI alsó határa</span></span>
+<span id="cb2-19">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">conf_high =</span> conf.high, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a KI felső határa</span></span>
+<span id="cb2-20">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">p =</span> p.value, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># kétoldali p</span></span>
+<span id="cb2-21">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">stars =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">case_when</span>( <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a szokásos csillagsávok</span></span>
+<span id="cb2-22">      p <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">001</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'***'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># p &lt; 0,001</span></span>
+<span id="cb2-23">      p <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">01</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'**'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 0,001 &lt;= p &lt; 0,01</span></span>
+<span id="cb2-24">      p <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">05</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'*'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 0,01 &lt;= p &lt; 0,05</span></span>
+<span id="cb2-25">      T <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'n.s.'</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># p &gt;= 0,05</span></span>
+<span id="cb2-26">    ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-27">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_relevel</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'n.s.'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'*'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'**'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'***'</span>), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a leggyengébbtől a legerősebbig</span></span>
+<span id="cb2-28">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">draw_lab =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_rev</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(draw, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'. minta'</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span>k, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'. minta'</span>))) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># az 1. minta felül</span></span>
+<span id="cb2-29">  )</span></code></pre></div></div>
+</details>
+</div>
+</section>
+<section id="na-nézzük" class="level2">
+<h2 class="anchored" data-anchor-id="na-nézzük">Na nézzük</h2>
+<p>Nézzük meg az ábrát. A két panel ugyanazt a húsz mintát mutatja, soronként egyet. A bal oldalon az látszik, amit a <strong>szignifikanciateszt</strong> mond: a p-érték és a csillag. A jobb oldalon ugyanezek a minták az átlag becslésével és 95%-os konfidenciaintervallumával. A fekete függőleges vonal a populáció valódi átlaga, a pontozott vonal a nulla. A színek a csillagok számát jelölik mindkét panelen, hogy össze tudjuk olvasni a sorokat.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">band_cols <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'n.s.'</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'grey65'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'*'</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'#7AD151'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'**'</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'#2A788E'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'***'</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'#440154'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># sorrendi skála: világostól sötétig, viridis</span></span>
+<span id="cb3-2"></span>
+<span id="cb3-3">p1 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># bal panel: amit a szignifikanciateszt mond</span></span>
+<span id="cb3-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> p, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> draw_lab, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> stars)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egy sor húzásonként</span></span>
+<span id="cb3-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_vline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xintercept =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(.<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">05</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">01</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">001</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linetype =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dashed'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'grey60'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csillaghatárok</span></span>
+<span id="cb3-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># húzásonkénti p-érték</span></span>
+<span id="cb3-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> stars), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nudge_y =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show.legend =</span> F) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csillag a pont fölött</span></span>
+<span id="cb3-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_log10</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(.<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0001</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">001</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">01</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">05</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0,0001'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0,001'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0,01'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0,05'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0,5'</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># logaritmikus skála, hogy a kis p-k szétváljanak</span></span>
+<span id="cb3-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> band_cols, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">drop =</span> F) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># csillagsáv-színek</span></span>
+<span id="cb3-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_y_discrete</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">expand =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expansion</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">add =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(.<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># hely a legfelső csillagnak, a jobb panellel azonosan</span></span>
+<span id="cb3-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_bw</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># házi téma</span></span>
+<span id="cb3-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Amit a p-értékek mondanak'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'p-érték (logaritmikus skála)'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'csillagsáv'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># feliratok</span></span>
+<span id="cb3-13"></span>
+<span id="cb3-14">p2 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># jobb panel: amit a KI mond</span></span>
+<span id="cb3-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> estimate, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> draw_lab, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> stars)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egy sor húzásonként</span></span>
+<span id="cb3-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_vline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xintercept =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linetype =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dotted'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'grey40'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># nulla</span></span>
+<span id="cb3-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_vline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xintercept =</span> pop_mean, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'black'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a populáció átlaga</span></span>
+<span id="cb3-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_linerange</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmin =</span> conf_low, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmax =</span> conf_high), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show.legend =</span> F) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 95%-os KI, külön jelmagyarázat nélkül</span></span>
+<span id="cb3-19">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a minta átlaga</span></span>
+<span id="cb3-20">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">annotate</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'text'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> pop_mean, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> k <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'populáció átlaga'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>.<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">05</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a valódi érték felirata, a bal oldali csillagokkal egy magasságban</span></span>
+<span id="cb3-21">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> scales<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">label_number</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">','</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># tizedesvessző a tengelyen</span></span>
+<span id="cb3-22">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> band_cols, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">drop =</span> F) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ugyanazok a színek, mint a bal panelen</span></span>
+<span id="cb3-23">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_y_discrete</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">expand =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expansion</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">add =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(.<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ugyanaz a térköz, mint a bal panelen, így a sorok egyeznek</span></span>
+<span id="cb3-24">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_bw</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># házi téma</span></span>
+<span id="cb3-25">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.text.y =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>()) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a sorok a bal panelen már fel vannak címkézve</span></span>
+<span id="cb3-26">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Amit a konfidenciaintervallumok mondanak'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'átlag (95%-os KI)'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'csillagsáv'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># feliratok</span></span>
+<span id="cb3-27"></span>
+<span id="cb3-28">p_dance <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> p1 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> p2 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egymás mellett, közös sorokkal</span></span>
+<span id="cb3-29">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot_layout</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">guides =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'collect'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egyetlen jelmagyarázat</span></span>
+<span id="cb3-30">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot_annotation</span>(</span>
+<span id="cb3-31">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Húsz minta (n = 100) egyetlen populációból, amelynek átlaga 0,2'</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># főcím</span></span>
+<span id="cb3-32">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Balra: húsz különböző „eredmény”. Jobbra: ugyanaz az eredmény hússzor.'</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># tanulság</span></span>
+<span id="cb3-33">  )</span>
+<span id="cb3-34"></span>
+<span id="cb3-35">p_dance <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># megjelenítés</span></span>
+<span id="cb3-36"></span>
+<span id="cb3-37"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggsave</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'thumbnail.png'</span>, p_dance, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">dpi =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">150</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># előnézeti kép a bloglistához</span></span></code></pre></div></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-dance" class="quarto-float quarto-figure quarto-figure-center anchored" width="3000">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://peterracz.science/posts/2026-12-01-p-ertekek-tanca/index_files/figure-html/fig-dance-1.png" id="fig-dance" class="img-fluid figure-img" width="3000">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-dance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">band_counts <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">count</span>(d, stars, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.drop =</span> F) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># húzások száma csillagsávonként</span></span>
+<span id="cb4-2">n_cover <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>conf_low <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> pop_mean <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>conf_high <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> pop_mean) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a populáció átlagát lefedő KI-k száma</span></span>
+<span id="cb4-3">next_hit <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>(d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>estimate[<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>conf_low[<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>k] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>estimate[<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>conf_high[<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>k]) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># hányszor esik a következő minta átlaga az előző KI-jébe</span></span></code></pre></div></div>
+</details>
+</div>
+</section>
+<section id="mit-látunk" class="level2">
+<h2 class="anchored" data-anchor-id="mit-látunk">Mit látunk?</h2>
+<p><strong>A szignifikanciateszt húsz különböző eredményt ad.</strong> A p-értékek 0,0001 és 0,33 között szóródnak: 1 minta kap három csillagot, 2 kettőt, 6 egyet, 11 pedig nem szignifikáns. Ha húsz kutatócsoport végezné el ugyanazt a vizsgálatot, egy részük „erős hatásról”, egy részük „gyenge hatásról”, a többi „null hatásról” számolna be. Pedig a populáció tök ugyanaz, és az átlaga ugye végig 0,20. <strong>Ezt hívja Cumming a p-értékek táncának.</strong></p>
+<p><strong>A konfidenciaintervallum hússzor ugyanazt mondja.</strong> Az intervallumok nagyrészt átfedik egymást, és a húszból 20 tartalmazza a populáció átlagát. A várható érték 19 (hiszen az a 95% a húsz esetből 19), de a 20 sem ritka: nagyjából az esetek harmadában mind a húsz intervallum lefedi a valódi értéket. Mindegyik nagyjából ugyanazt mondja: az átlag kicsi és inkább pozitív, de a nullához közeli és a 0,4 körüli értékek is beleférnek. A háromcsillagos és a nem szignifikáns minta között nincs érdemi különbség, csak a szokásos mintavételi ingadozás: a becsült átlag kicsit odébb van, és ettől az intervallum vagy átlépi a nullát, vagy nem.</p>
+<p>Persze a teszt itt azért ingadozik ennyire, mert a valódi átlag közel van a nullához, a mintaméret pedig közepes. Ha a populáció átlaga sokkal nagyobb lenne, vagy a minta sokkal nagyobb, szinte minden minta három csillagot kapna. A p-tánc tehát a gyenge és közepes hatásoknál a legdinamikusabb, vagyis éppen ott, ahol a legtöbb társadalomtudományi eredmény lenni szokott (Richard, Bond és Stokes-Zoota, 2003; Szucs és Ioannidis, 2017).</p>
+</section>
+<section id="mi-ez-a-p-érték-dolog" class="level2">
+<h2 class="anchored" data-anchor-id="mi-ez-a-p-érték-dolog">Mi ez a p-érték dolog?</h2>
+<p>A p-érték és a konfidenciaintervallum mást csinál. A szignifikanciateszt azt kérdezi, összefér-e az adat a nulla átlaggal, és a küszöb segítségével erre igen-nem választ ad, amely mintáról mintára változik. A konfidenciaintervallum azt kérdezi, mekkora az átlag, és erre egy tartománnyal válaszol, amelynek a szélessége alig változik, a helyzete pedig olyan keveset, hogy az intervallumok nagyrészt átfedik egymást.</p>
+<p>Ez a p-érték egy ilyen popperiánus ötlet, hogy előre kitűzöm azt, hogy milyen határon túl tekintem szignifikánsnak az eredményeket, és ha szignifikánsak, akkor elvetem a null hipotézist. Ez szuper, de valójában nagyon nem így szokták értelmezni a dolgot, és a viselkedéstudományban ez különösen igaz.</p>
+</section>
+<section id="mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál" class="level2">
+<h2 class="anchored" data-anchor-id="mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál">Mit tesz hozzá a konfidenciaintervallum egyetlen mintánál?</h2>
+<p>Egy kutatás általában egyetlen mintát lát, nem húszat. Mit nyer ilyenkor az olvasó a konfidenciaintervallummal?</p>
+<p><strong>A becslés nagyságát és a pontosságot együtt.</strong> A p-érték ezt a kettőt egyetlen számba sűríti, és utána nem lehet szétválasztani őket. A konfidenciaintervallumból a p-érték nagyjából kiolvasható (milyen messze van a nullától a szélességéhez képest), visszafelé ez nem megy, ha csillagozunk, akkor pedig végképp nem.</p>
+<p><strong>A konfidenciaintervallum előrevetíti a táncot.</strong> Ez a legerősebb érv. Egyetlen 95%-os konfidenciaintervallum átlagosan kb. 83%-ban tartalmazza a következő, független, ugyanakkora mintán végzett ismétlés becslését (Cumming és Maillardet, 2006). Egyetlen minta konfidenciaintervalluma tehát előre megmutatja, nagyjából hova eshet a következő minta átlaga. Egyetlen p-érték a következő p-értéket csak nagyon homályosan jelzi előre (Cumming, 2008). A mi húsz mintánkban a következő minta átlaga az esetek 100%-ában esett az előző minta konfidenciaintervallumába; húsz minta persze kevés, ez csak szemléltetés.</p>
+<p>Persze a konfidenciaintervallumoknak is vannak értelmezési korlátai.</p>
+<ul>
+<li><strong>Az intervallumok is mozognak mintáról mintára.</strong> A konfidenciaintervallum nem szünteti meg a mintavételi zajt, csak becsületesen megmutatja. Egy naiv olvasó egyetlen minta intervallumát az igazságnak tekintheti.</li>
+<li><strong>Egy konkrét intervallum nem azt mondja, hogy itt 95%-os a valószínűsége valaminek.</strong> A 95% az eljárásra vonatkozik: hosszú távon az intervallumok 95%-a fedi le a valódi értéket. Kicsi, de fontos dolog.</li>
+<li><strong>A „nem tartalmazza a nullát” megint a p-érték, álruhában.</strong> Ha az olvasó csak azt nézi, kihagyja az intervallum a nullát vagy nem, akkor az azért mindegy.</li>
+</ul>
+</section>
+<section id="mit-írjunk-helyette" class="level2">
+<h2 class="anchored" data-anchor-id="mit-írjunk-helyette">Mit írjunk helyette?</h2>
+<p>„Az átlag szignifikánsan nagyobb nullánál (p &lt; 0,05)” helyett, például az 1. minta alapján:</p>
+<blockquote class="blockquote">
+<p>Az átlag 0,22 volt (95%-os KI: [0,02; 0,43]).</p>
+</blockquote>
+<p>Ebből az olvasó látja az irányt, a nagyságot a mérési skálán és a bizonytalanságot. A pontos p-érték maradhat, ha a folyóirat kéri, de nem az az érdekes.</p>
+<blockquote class="blockquote">
+<p>tl;dr: <strong>A konfidenciaintervallumot használd, ne a p-értéket, mert a p-érték reduktív, nem erre való, és félreértik az emberek.</strong></p>
+</blockquote>
+</section>
+<section id="hivatkozások" class="level2">
+<h2 class="anchored" data-anchor-id="hivatkozások">Hivatkozások</h2>
+<ul>
+<li>Cumming, G. (2008). Replication and <em>p</em> intervals: <em>p</em> values predict the future only vaguely, but confidence intervals do much better. <em>Perspectives on Psychological Science</em>, 3(4), 286–300.</li>
+<li>Cumming, G. és Maillardet, R. (2006). Confidence intervals and replication: Where will the next mean fall? <em>Psychological Methods</em>, 11(3), 217–238.</li>
+<li>Richard, F. D., Bond, C. F., Jr.&nbsp;és Stokes-Zoota, J. J. (2003). One hundred years of social psychology quantitatively described. <em>Review of General Psychology</em>, 7(4), 331–363.</li>
+<li>Szucs, D. és Ioannidis, J. P. A. (2017). Empirical assessment of published effect sizes and power in the recent cognitive neuroscience and psychology literature. <em>PLoS Biology</em>, 15(3), e2000797.</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+ ]]></description>
+  <category>statisztika</category>
+  <category>szimuláció</category>
+  <category>R</category>
+  <guid>https://peterracz.science/posts/2026-12-01-p-ertekek-tanca/</guid>
+  <pubDate>Mon, 30 Nov 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://peterracz.science/posts/2026-12-01-p-ertekek-tanca/thumbnail.png" medium="image" type="image/png" height="86" width="144"/>
+</item>
 <item>
   <title>Népszámlálás térképen II. Nem vallásos és nem válaszolt.</title>
   <dc:creator>Péter Rácz</dc:creator>

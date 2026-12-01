@@ -1,0 +1,173 @@
+---
+title: "Pusztába kiáltott szó I. A p-értékek tánca."
+description: "Ha ugyanabból az eloszlásból húzogatunk ki mintákat, akkor a p-érték össze-vissza fog táncolni, a konfidenciaintervallum jóval informatívabb lesz."
+date: 2026-12-01
+categories: [statisztika, szimuláció, R]
+image: thumbnail.png
+lang: hu
+---
+
+## Szignifikáns-e?
+
+Gyakran látott mondat: „A szignifikánsan hat B-re (p < 0,05).” Sőt: „C hatása még erősebb (p < 0,01).”
+
+Ugye ezzel valami olyasmit akarunk mondani, hogy az esetek kevesebb, mint öt százalékában látnánk legalább ilyen erős A-B viszonyt, ha amúgy nincs, szóval akkor valszeg van. És legalább ilyen erős C-B viszonyt meg az esetek kevesebb, mint egy százalékában látnánk, ha amúgy nincs, szóval az még jobban van. A frekventista statisztika ismeretelméleti szempontból nem egy fáklyás menet -- itt már a „szóval valszeg van” lépés sem következik az eredményből.
+
+**A leggyakoribb értelmezés még ez se, hanem annyi kb., hogy: kisebb p, nagyobb hatás.**
+
+Csinálunk egy szimulációt, hogy lássuk, miért nem így van. Veszünk egy populációt, amelynek az átlaga kicsit nagyobb nullánál, és húszszor mintát veszünk belőle. Minden mintán két dolgot számolunk:
+
+- **konfidenciaintervallumot**, amely megmondja, milyen tartományban lehet a populáció átlaga;
+- **szignifikanciatesztet**, amely azt mondja meg, eltér-e az átlag nullától.
+
+Mindkettő ugyanabból a mintából, ugyanazzal a mintamérettel készül. A kérdés az, melyik ad megbízhatóbb képet a populációról.
+
+```{r setup}
+#| message: false
+# csomagok, véletlenszámgenerátor
+
+library(tidyverse) # adatkezelés és ábrák
+library(broom) # t-próbák eredménye rendezett táblában
+library(patchwork) # ábrapanelek összefűzése
+
+set.seed(1337) # reprodukálható véletlen számok
+
+hu =function(x, digits = 2){ # számok magyar tizedesvesszővel a szövegbe
+  return(formatC(x, format = 'f', digits = digits, decimal.mark = ',')) # fix tizedesjegy, vessző
+}
+```
+
+## Populáció és minták
+
+A populáció 100 000 értékből áll, normáleloszlása van, a szórása 1, az átlaga 0,2. Ez kicsi, de pozitív érték: a populációban az átlag nem nulla.
+
+Kihúzunk egy 100 elemű mintát. A mintán egymintás t-próbát futtatunk, amely a minta átlagát a nullához hasonlítja. A próba ad egy becslést (a minta átlagát), egy 95%-os konfidenciaintervallumot és egy p-értéket. Ezt megcsináljuk egymás után hússzor.
+
+```{r population}
+n_pop = 100000 # populáció mérete
+n_draw = 100 # mintaméret egy húzásban
+k = 20 # húzások száma
+mean_pop = .2 # valódi átlag, kicsit nagyobb nullánál
+sd_pop = 1 # szórás
+
+pop = rnorm(n_pop, mean_pop, sd_pop) # a populáció
+pop_mean = mean(pop) # a populáció tényleges átlaga
+
+d = tibble(draw = 1:k) |> # egy sor húzásonként
+  mutate(
+    test = map(draw, \(i) tidy(t.test(sample(pop, n_draw)))) # n_draw elem visszatevés nélkül, egymintás t-próba nullához
+  ) |>
+  unnest(test) |> # eredmények kibontása
+  transmute(
+    draw, # húzás sorszáma
+    estimate, # a minta átlaga
+    conf_low = conf.low, # a KI alsó határa
+    conf_high = conf.high, # a KI felső határa
+    p = p.value, # kétoldali p
+    stars = case_when( # a szokásos csillagsávok
+      p < .001 ~ '***', # p < 0,001
+      p < .01 ~ '**', # 0,001 <= p < 0,01
+      p < .05 ~ '*', # 0,01 <= p < 0,05
+      T ~ 'n.s.' # p >= 0,05
+    ) |>
+      fct_relevel('n.s.', '*', '**', '***'), # a leggyengébbtől a legerősebbig
+    draw_lab = fct_rev(factor(paste0(draw, '. minta'), levels = paste0(1:k, '. minta'))) # az 1. minta felül
+  )
+```
+
+## Na nézzük
+
+Nézzük meg az ábrát. A két panel ugyanazt a húsz mintát mutatja, soronként egyet. A bal oldalon az látszik, amit a **szignifikanciateszt** mond: a p-érték és a csillag. A jobb oldalon ugyanezek a minták az átlag becslésével és 95%-os konfidenciaintervallumával. A fekete függőleges vonal a populáció valódi átlaga, a pontozott vonal a nulla. A színek a csillagok számát jelölik mindkét panelen, hogy össze tudjuk olvasni a sorokat.
+
+```{r fig-dance}
+#| fig-width: 10
+#| fig-height: 6
+band_cols = c('n.s.' = 'grey65', '*' = '#7AD151', '**' = '#2A788E', '***' = '#440154') # sorrendi skála: világostól sötétig, viridis
+
+p1 = d |> # bal panel: amit a szignifikanciateszt mond
+  ggplot(aes(x = p, y = draw_lab, colour = stars)) + # egy sor húzásonként
+  geom_vline(xintercept = c(.05, .01, .001), linetype = 'dashed', colour = 'grey60') + # csillaghatárok
+  geom_point(size = 3) + # húzásonkénti p-érték
+  geom_text(aes(label = stars), nudge_y = .45, size = 3, show.legend = F) + # csillag a pont fölött
+  scale_x_log10(breaks = c(.0001, .001, .01, .05, .5), labels = c('0,0001', '0,001', '0,01', '0,05', '0,5')) + # logaritmikus skála, hogy a kis p-k szétváljanak
+  scale_colour_manual(values = band_cols, drop = F) + # csillagsáv-színek
+  scale_y_discrete(expand = expansion(add = c(.6, 1))) + # hely a legfelső csillagnak, a jobb panellel azonosan
+  theme_bw() + # házi téma
+  labs(title = 'Amit a p-értékek mondanak', x = 'p-érték (logaritmikus skála)', y = NULL, colour = 'csillagsáv') # feliratok
+
+p2 = d |> # jobb panel: amit a KI mond
+  ggplot(aes(x = estimate, y = draw_lab, colour = stars)) + # egy sor húzásonként
+  geom_vline(xintercept = 0, linetype = 'dotted', colour = 'grey40') + # nulla
+  geom_vline(xintercept = pop_mean, colour = 'black') + # a populáció átlaga
+  geom_linerange(aes(xmin = conf_low, xmax = conf_high), linewidth = .8, show.legend = F) + # 95%-os KI, külön jelmagyarázat nélkül
+  geom_point(size = 3) + # a minta átlaga
+  annotate('text', x = pop_mean, y = k + .45, label = 'populáció átlaga', hjust = -.05, size = 3) + # a valódi érték felirata, a bal oldali csillagokkal egy magasságban
+  scale_x_continuous(labels = scales::label_number(decimal.mark = ',')) + # tizedesvessző a tengelyen
+  scale_colour_manual(values = band_cols, drop = F) + # ugyanazok a színek, mint a bal panelen
+  scale_y_discrete(expand = expansion(add = c(.6, 1))) + # ugyanaz a térköz, mint a bal panelen, így a sorok egyeznek
+  theme_bw() + # házi téma
+  theme(axis.text.y = element_blank()) + # a sorok a bal panelen már fel vannak címkézve
+  labs(title = 'Amit a konfidenciaintervallumok mondanak', x = 'átlag (95%-os KI)', y = NULL, colour = 'csillagsáv') # feliratok
+
+p_dance = p1 + p2 + # egymás mellett, közös sorokkal
+  plot_layout(guides = 'collect') + # egyetlen jelmagyarázat
+  plot_annotation(
+    title = 'Húsz minta (n = 100) egyetlen populációból, amelynek átlaga 0,2', # főcím
+    subtitle = 'Balra: húsz különböző „eredmény”. Jobbra: ugyanaz az eredmény hússzor.' # tanulság
+  )
+
+p_dance # megjelenítés
+
+ggsave('thumbnail.png', p_dance, width = 10, height = 6, dpi = 150) # előnézeti kép a bloglistához
+```
+
+```{r dance-numbers}
+band_counts = count(d, stars, .drop = F) # húzások száma csillagsávonként
+n_cover = sum(d$conf_low <= pop_mean & d$conf_high >= pop_mean) # a populáció átlagát lefedő KI-k száma
+next_hit = mean(d$estimate[-1] >= d$conf_low[-k] & d$estimate[-1] <= d$conf_high[-k]) # hányszor esik a következő minta átlaga az előző KI-jébe
+```
+
+## Mit látunk?
+
+**A szignifikanciateszt húsz különböző eredményt ad.** A p-értékek `r hu(min(d$p), 4)` és `r hu(max(d$p), 2)` között szóródnak: `r band_counts$n[band_counts$stars == '***']` minta kap három csillagot, `r band_counts$n[band_counts$stars == '**']` kettőt, `r band_counts$n[band_counts$stars == '*']` egyet, `r band_counts$n[band_counts$stars == 'n.s.']` pedig nem szignifikáns. Ha húsz kutatócsoport végezné el ugyanazt a vizsgálatot, egy részük „erős hatásról”, egy részük „gyenge hatásról”, a többi „null hatásról” számolna be. Pedig a populáció tök ugyanaz, és az átlaga ugye végig `r hu(pop_mean)`. **Ezt hívja Cumming a p-értékek táncának.**
+
+**A konfidenciaintervallum hússzor ugyanazt mondja.** Az intervallumok nagyrészt átfedik egymást, és a húszból `r n_cover` tartalmazza a populáció átlagát. A várható érték 19 (hiszen az a 95% a húsz esetből 19), de a 20 sem ritka: nagyjából az esetek harmadában mind a húsz intervallum lefedi a valódi értéket. Mindegyik nagyjából ugyanazt mondja: az átlag kicsi és inkább pozitív, de a nullához közeli és a 0,4 körüli értékek is beleférnek. A háromcsillagos és a nem szignifikáns minta között nincs érdemi különbség, csak a szokásos mintavételi ingadozás: a becsült átlag kicsit odébb van, és ettől az intervallum vagy átlépi a nullát, vagy nem.
+
+Persze a teszt itt azért ingadozik ennyire, mert a valódi átlag közel van a nullához, a mintaméret pedig közepes. Ha a populáció átlaga sokkal nagyobb lenne, vagy a minta sokkal nagyobb, szinte minden minta három csillagot kapna. A p-tánc tehát a gyenge és közepes hatásoknál a legdinamikusabb, vagyis éppen ott, ahol a legtöbb társadalomtudományi eredmény lenni szokott (Richard, Bond és Stokes-Zoota, 2003; Szucs és Ioannidis, 2017).
+
+## Mi ez a p-érték dolog?
+
+A p-érték és a konfidenciaintervallum mást csinál. A szignifikanciateszt azt kérdezi, összefér-e az adat a nulla átlaggal, és a küszöb segítségével erre igen-nem választ ad, amely mintáról mintára változik. A konfidenciaintervallum azt kérdezi, mekkora az átlag, és erre egy tartománnyal válaszol, amelynek a szélessége alig változik, a helyzete pedig olyan keveset, hogy az intervallumok nagyrészt átfedik egymást.
+
+Ez a p-érték egy ilyen popperiánus ötlet, hogy előre kitűzöm azt, hogy milyen határon túl tekintem szignifikánsnak az eredményeket, és ha szignifikánsak, akkor elvetem a null hipotézist. Ez szuper, de valójában nagyon nem így szokták értelmezni a dolgot, és a viselkedéstudományban ez különösen igaz.
+
+## Mit tesz hozzá a konfidenciaintervallum egyetlen mintánál?
+
+Egy kutatás általában egyetlen mintát lát, nem húszat. Mit nyer ilyenkor az olvasó a konfidenciaintervallummal?
+
+**A becslés nagyságát és a pontosságot együtt.** A p-érték ezt a kettőt egyetlen számba sűríti, és utána nem lehet szétválasztani őket. A konfidenciaintervallumból a p-érték nagyjából kiolvasható (milyen messze van a nullától a szélességéhez képest), visszafelé ez nem megy, ha csillagozunk, akkor pedig végképp nem.
+
+**A konfidenciaintervallum előrevetíti a táncot.** Ez a legerősebb érv. Egyetlen 95%-os konfidenciaintervallum átlagosan kb. 83%-ban tartalmazza a következő, független, ugyanakkora mintán végzett ismétlés becslését (Cumming és Maillardet, 2006). Egyetlen minta konfidenciaintervalluma tehát előre megmutatja, nagyjából hova eshet a következő minta átlaga. Egyetlen p-érték a következő p-értéket csak nagyon homályosan jelzi előre (Cumming, 2008). A mi húsz mintánkban a következő minta átlaga az esetek `r round(next_hit * 100)`%-ában esett az előző minta konfidenciaintervallumába; húsz minta persze kevés, ez csak szemléltetés.
+
+Persze a konfidenciaintervallumoknak is vannak értelmezési korlátai.
+
+- **Az intervallumok is mozognak mintáról mintára.** A konfidenciaintervallum nem szünteti meg a mintavételi zajt, csak becsületesen megmutatja. Egy naiv olvasó egyetlen minta intervallumát az igazságnak tekintheti.
+- **Egy konkrét intervallum nem azt mondja, hogy itt 95%-os a valószínűsége valaminek.** A 95% az eljárásra vonatkozik: hosszú távon az intervallumok 95%-a fedi le a valódi értéket. Kicsi, de fontos dolog.
+- **A „nem tartalmazza a nullát” megint a p-érték, álruhában.** Ha az olvasó csak azt nézi, kihagyja az intervallum a nullát vagy nem, akkor az azért mindegy.
+
+## Mit írjunk helyette?
+
+„Az átlag szignifikánsan nagyobb nullánál (p < 0,05)” helyett, például az 1. minta alapján:
+
+> Az átlag `r hu(d$estimate[1])` volt (95%-os KI: [`r hu(d$conf_low[1])`; `r hu(d$conf_high[1])`]).
+
+Ebből az olvasó látja az irányt, a nagyságot a mérési skálán és a bizonytalanságot. A pontos p-érték maradhat, ha a folyóirat kéri, de nem az az érdekes.
+
+> tl;dr: **A konfidenciaintervallumot használd, ne a p-értéket, mert a p-érték reduktív, nem erre való, és félreértik az emberek.**
+
+## Hivatkozások
+
+- Cumming, G. (2008). Replication and *p* intervals: *p* values predict the future only vaguely, but confidence intervals do much better. *Perspectives on Psychological Science*, 3(4), 286–300.
+- Cumming, G. és Maillardet, R. (2006). Confidence intervals and replication: Where will the next mean fall? *Psychological Methods*, 11(3), 217–238.
+- Richard, F. D., Bond, C. F., Jr. és Stokes-Zoota, J. J. (2003). One hundred years of social psychology quantitatively described. *Review of General Psychology*, 7(4), 331–363.
+- Szucs, D. és Ioannidis, J. P. A. (2017). Empirical assessment of published effect sizes and power in the recent cognitive neuroscience and psychology literature. *PLoS Biology*, 15(3), e2000797.

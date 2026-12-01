@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Péter Rácz">
+<meta name="description" content="Ha ugyanabból az eloszlásból húzogatunk ki mintákat, akkor a p-érték össze-vissza fog táncolni, a konfidenciaintervallum jóval informatívabb lesz.">
+
+<title>Pusztába kiáltott szó I. A p-értékek tánca. – Péter Rácz</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../img/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1562915e16a7bb36b6a85835f6e478fd.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-3fa94827e3dc895fff3ce93c1207c1b4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1562915e16a7bb36b6a85835f6e478fd.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-46599dd6a891e92c664a36e076aa6012.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2593186b89f62713f168b98a5543937b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-46599dd6a891e92c664a36e076aa6012.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<!-- EN/HU language toggle for every page; included in the page head via _quarto.yml -->
+<style>
+  /* Hungarian blocks hidden by default */
+  .lang-hu { display: none; }
+  /* when the page is switched to Hungarian, hide English blocks */
+  html[lang="hu"] .lang-en { display: none; }
+  /* and show Hungarian blocks */
+  html[lang="hu"] .lang-hu { display: block; }
+  /* flag button: no chrome, sits next to the dark mode toggle */
+  .lang-toggle { background: none; border: 0; padding: 0 0.35rem; line-height: 1; cursor: pointer; }
+  /* flag size, 2:1 ratio for both flags */
+  .lang-toggle svg { height: 0.85em; width: 1.7em; vertical-align: -0.05em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35); }
+  /* crown icon for the MTMT navbar link; Bootstrap Icons has no crown, so draw one as a mask filled with the link colour */
+  .bi-crown::before {
+    /* empty glyph box the size of the other navbar icons */
+    content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+    /* paint it in the current text colour, so hover and dark mode work */
+    background-color: currentColor;
+    /* crown silhouette: three points over a band */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* same for browsers without the prefix */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 4.5l3.6 3.2L8 2l3.4 5.7L15 4.5l-1.4 7.5H2.4zM2.4 13h11.2v1.5H2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+</style>
+<script>
+  // runs in the head, before the body renders, so a stored Hungarian choice causes no flash of English
+  (function () {
+    // read the stored language; storage can throw in private windows
+    var stored = null;
+    try { stored = localStorage.getItem("site-lang"); } catch (e) {}
+    // apply Hungarian straight away if it was chosen before
+    if (stored === "hu") { document.documentElement.lang = "hu"; }
+
+    // subtitle text per language (it lives in the title block, outside the page body)
+    var subtitles = {
+      en: "Linguist · Cognitive scientist · Budapest",
+      hu: "Nyelvész · Kognitív tudós · Budapest"
+    };
+    // name per language: Hungarian puts the family name first
+    var names = {
+      en: "Péter Rácz",
+      hu: "Rácz Péter"
+    };
+    // flag of the language you switch TO: Hungarian tricolour
+    var flagHu = '<svg viewBox="0 0 6 3" aria-hidden="true"><rect width="6" height="1" fill="#CE2939"/><rect y="1" width="6" height="1" fill="#fff"/><rect y="2" width="6" height="1" fill="#477050"/></svg>';
+    // and the New Zealand flag: blue ensign, Union Jack canton, four Southern Cross stars
+    var flagEn = '<svg viewBox="0 0 120 60" aria-hidden="true">'
+      // unit five-pointed star (outer radius 1), reused for every star
+      + '<defs><path id="nz-s" d="M0,-1 L0.2245,-0.309 L0.9511,-0.309 L0.3633,0.118 L0.5878,0.809 L0,0.382 L-0.5878,0.809 L-0.3633,0.118 L-0.9511,-0.309 L-0.2245,-0.309 Z"/>'
+      // clip for the red saltire of the Union Jack
+      + '<clipPath id="uj-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath></defs>'
+      // royal blue field
+      + '<rect width="120" height="60" fill="#012169"/>'
+      // Union Jack in the top-left quarter; the nested svg clips it to the canton
+      + '<svg width="60" height="30" viewBox="0 0 60 30"><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uj-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>'
+      // Southern Cross: white star with a smaller red star on top, at top, left, right, bottom
+      + [[90, 12, 4.2], [75.8, 27.1, 4.2], [101.4, 24.2, 3.6], [90, 48, 4.6]].map(function (s) {
+          // position and size of this star
+          var t = "translate(" + s[0] + "," + s[1] + ") scale(" + s[2] + ")";
+          // white border star, then red star scaled down inside it
+          return '<use href="#nz-s" fill="#fff" transform="' + t + '"/><use href="#nz-s" fill="#C8102E" transform="' + t + ' scale(0.7)"/>';
+        }).join("")
+      // close the flag
+      + '</svg>';
+
+    // set the button and subtitle to match the current language
+    function render(btn) {
+      // current language from the html element
+      var hu = document.documentElement.lang === "hu";
+      // show the flag of the other language
+      btn.innerHTML = hu ? flagEn : flagHu;
+      // label describes the action
+      btn.title = hu ? "Switch to English" : "Váltás magyarra";
+      // same for screen readers
+      btn.setAttribute("aria-label", btn.title);
+      // swap the subtitle text
+      var sub = document.querySelector(".quarto-title .subtitle");
+      // only if the subtitle exists on this page
+      if (sub && (sub.textContent === subtitles.en || sub.textContent === subtitles.hu)) { sub.textContent = hu ? subtitles.hu : subtitles.en; }
+      // name for the current language, and the one to replace
+      var name = hu ? names.hu : names.en;
+      // the other language's name
+      var other = hu ? names.en : names.hu;
+      // navbar brand, page heading and footer: swap the name only where it appears, so other page titles are untouched
+      document.querySelectorAll(".navbar-title, .quarto-title h1.title, .nav-footer p").forEach(function (el) {
+        // replace the name inside the text, keeping anything around it (e.g. the © sign)
+        if (el.textContent.indexOf(other) !== -1) { el.textContent = el.textContent.replace(other, name); }
+      });
+      // browser tab title, e.g. "Publications – Péter Rácz"
+      document.title = document.title.replace(other, name);
+    }
+
+    // wire up once the navbar exists
+    document.addEventListener("DOMContentLoaded", function () {
+      // navbar tools container holds the dark mode toggle
+      var tools = document.querySelector(".quarto-navbar-tools");
+      // bail out if the layout changes
+      if (!tools) { return; }
+      // build the flag button
+      var btn = document.createElement("button");
+      // plain button, not a form submit
+      btn.type = "button";
+      // reuse Quarto's tool class for spacing, plus ours
+      btn.className = "lang-toggle quarto-navigation-tool";
+      // flip language on click
+      btn.addEventListener("click", function () {
+        // pick the other language
+        var next = document.documentElement.lang === "hu" ? "en" : "hu";
+        // apply it to the page (CSS does the hiding)
+        document.documentElement.lang = next;
+        // remember it; ignore storage failures
+        try { localStorage.setItem("site-lang", next); } catch (e) {}
+        // refresh flag and subtitle
+        render(btn);
+      });
+      // place the flag before the dark mode toggle
+      tools.insertBefore(btn, tools.firstChild);
+      // initial state
+      render(btn);
+    });
+  })();
+</script>
+
+
+<meta property="og:title" content="Pusztába kiáltott szó I. A p-értékek tánca. – Péter Rácz">
+<meta property="og:description" content="Ha ugyanabból az eloszlásból húzogatunk ki mintákat, akkor a p-érték össze-vissza fog táncolni, a konfidenciaintervallum jóval informatívabb lesz.">
+<meta property="og:image" content="https://peterracz.science/posts/2026-12-01-p-ertekek-tanca/thumbnail.png">
+<meta property="og:site_name" content="Péter Rácz">
+<meta property="og:image:height" content="900">
+<meta property="og:image:width" content="1500">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Péter Rácz</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../software.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../other.html"> 
+<span class="menu-text">Other</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://www.overleaf.com/read/bcnwcgftzzqg"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/petyaracz"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=EzdJE8oAAAAJ"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://m2.mtmt.hu/api/author/10070947"> <i class="bi bi-crown" role="img" aria-label="MTMT">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../blog.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#szignifikáns-e" id="toc-szignifikáns-e" class="nav-link active" data-scroll-target="#szignifikáns-e">Szignifikáns-e?</a></li>
+  <li><a href="#populáció-és-minták" id="toc-populáció-és-minták" class="nav-link" data-scroll-target="#populáció-és-minták">Populáció és minták</a></li>
+  <li><a href="#na-nézzük" id="toc-na-nézzük" class="nav-link" data-scroll-target="#na-nézzük">Na nézzük</a></li>
+  <li><a href="#mit-látunk" id="toc-mit-látunk" class="nav-link" data-scroll-target="#mit-látunk">Mit látunk?</a></li>
+  <li><a href="#mi-ez-a-p-érték-dolog" id="toc-mi-ez-a-p-érték-dolog" class="nav-link" data-scroll-target="#mi-ez-a-p-érték-dolog">Mi ez a p-érték dolog?</a></li>
+  <li><a href="#mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál" id="toc-mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál" class="nav-link" data-scroll-target="#mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál">Mit tesz hozzá a konfidenciaintervallum egyetlen mintánál?</a></li>
+  <li><a href="#mit-írjunk-helyette" id="toc-mit-írjunk-helyette" class="nav-link" data-scroll-target="#mit-írjunk-helyette">Mit írjunk helyette?</a></li>
+  <li><a href="#hivatkozások" id="toc-hivatkozások" class="nav-link" data-scroll-target="#hivatkozások">Hivatkozások</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Pusztába kiáltott szó I. A p-értékek tánca.</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+  <div class="quarto-categories">
+    <div class="quarto-category">statisztika</div>
+    <div class="quarto-category">szimuláció</div>
+    <div class="quarto-category">R</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Ha ugyanabból az eloszlásból húzogatunk ki mintákat, akkor a p-érték össze-vissza fog táncolni, a konfidenciaintervallum jóval informatívabb lesz.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Péter Rácz </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026. december 1.</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="szignifikáns-e" class="level2">
+<h2 class="anchored" data-anchor-id="szignifikáns-e">Szignifikáns-e?</h2>
+<p>Gyakran látott mondat: „A szignifikánsan hat B-re (p &lt; 0,05).” Sőt: „C hatása még erősebb (p &lt; 0,01).”</p>
+<p>Ugye ezzel valami olyasmit akarunk mondani, hogy az esetek kevesebb, mint öt százalékában látnánk legalább ilyen erős A-B viszonyt, ha amúgy nincs, szóval akkor valszeg van. És legalább ilyen erős C-B viszonyt meg az esetek kevesebb, mint egy százalékában látnánk, ha amúgy nincs, szóval az még jobban van. A frekventista statisztika ismeretelméleti szempontból nem egy fáklyás menet – itt már a „szóval valszeg van” lépés sem következik az eredményből.</p>
+<p><strong>A leggyakoribb értelmezés még ez se, hanem annyi kb., hogy: kisebb p, nagyobb hatás.</strong></p>
+<p>Csinálunk egy szimulációt, hogy lássuk, miért nem így van. Veszünk egy populációt, amelynek az átlaga kicsit nagyobb nullánál, és húszszor mintát veszünk belőle. Minden mintán két dolgot számolunk:</p>
+<ul>
+<li><strong>konfidenciaintervallumot</strong>, amely megmondja, milyen tartományban lehet a populáció átlaga;</li>
+<li><strong>szignifikanciatesztet</strong>, amely azt mondja meg, eltér-e az átlag nullától.</li>
+</ul>
+<p>Mindkettő ugyanabból a mintából, ugyanazzal a mintamérettel készül. A kérdés az, melyik ad megbízhatóbb képet a populációról.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># csomagok, véletlenszámgenerátor</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># adatkezelés és ábrák</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom) <span class="co"># t-próbák eredménye rendezett táblában</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork) <span class="co"># ábrapanelek összefűzése</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1337</span>) <span class="co"># reprodukálható véletlen számok</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>hu <span class="ot">=</span><span class="cf">function</span>(x, <span class="at">digits =</span> <span class="dv">2</span>){ <span class="co"># számok magyar tizedesvesszővel a szövegbe</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">formatC</span>(x, <span class="at">format =</span> <span class="st">'f'</span>, <span class="at">digits =</span> digits, <span class="at">decimal.mark =</span> <span class="st">','</span>)) <span class="co"># fix tizedesjegy, vessző</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="populáció-és-minták" class="level2">
+<h2 class="anchored" data-anchor-id="populáció-és-minták">Populáció és minták</h2>
+<p>A populáció 100 000 értékből áll, normáleloszlása van, a szórása 1, az átlaga 0,2. Ez kicsi, de pozitív érték: a populációban az átlag nem nulla.</p>
+<p>Kihúzunk egy 100 elemű mintát. A mintán egymintás t-próbát futtatunk, amely a minta átlagát a nullához hasonlítja. A próba ad egy becslést (a minta átlagát), egy 95%-os konfidenciaintervallumot és egy p-értéket. Ezt megcsináljuk egymás után hússzor.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n_pop <span class="ot">=</span> <span class="dv">100000</span> <span class="co"># populáció mérete</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n_draw <span class="ot">=</span> <span class="dv">100</span> <span class="co"># mintaméret egy húzásban</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>k <span class="ot">=</span> <span class="dv">20</span> <span class="co"># húzások száma</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>mean_pop <span class="ot">=</span> .<span class="dv">2</span> <span class="co"># valódi átlag, kicsit nagyobb nullánál</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>sd_pop <span class="ot">=</span> <span class="dv">1</span> <span class="co"># szórás</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">=</span> <span class="fu">rnorm</span>(n_pop, mean_pop, sd_pop) <span class="co"># a populáció</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>pop_mean <span class="ot">=</span> <span class="fu">mean</span>(pop) <span class="co"># a populáció tényleges átlaga</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>d <span class="ot">=</span> <span class="fu">tibble</span>(<span class="at">draw =</span> <span class="dv">1</span><span class="sc">:</span>k) <span class="sc">|&gt;</span> <span class="co"># egy sor húzásonként</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">test =</span> <span class="fu">map</span>(draw, \(i) <span class="fu">tidy</span>(<span class="fu">t.test</span>(<span class="fu">sample</span>(pop, n_draw)))) <span class="co"># n_draw elem visszatevés nélkül, egymintás t-próba nullához</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(test) <span class="sc">|&gt;</span> <span class="co"># eredmények kibontása</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    draw, <span class="co"># húzás sorszáma</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    estimate, <span class="co"># a minta átlaga</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf_low =</span> conf.low, <span class="co"># a KI alsó határa</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf_high =</span> conf.high, <span class="co"># a KI felső határa</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">p =</span> p.value, <span class="co"># kétoldali p</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">stars =</span> <span class="fu">case_when</span>( <span class="co"># a szokásos csillagsávok</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      p <span class="sc">&lt;</span> .<span class="dv">001</span> <span class="sc">~</span> <span class="st">'***'</span>, <span class="co"># p &lt; 0,001</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      p <span class="sc">&lt;</span> .<span class="dv">01</span> <span class="sc">~</span> <span class="st">'**'</span>, <span class="co"># 0,001 &lt;= p &lt; 0,01</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      p <span class="sc">&lt;</span> .<span class="dv">05</span> <span class="sc">~</span> <span class="st">'*'</span>, <span class="co"># 0,01 &lt;= p &lt; 0,05</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>      T <span class="sc">~</span> <span class="st">'n.s.'</span> <span class="co"># p &gt;= 0,05</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      <span class="fu">fct_relevel</span>(<span class="st">'n.s.'</span>, <span class="st">'*'</span>, <span class="st">'**'</span>, <span class="st">'***'</span>), <span class="co"># a leggyengébbtől a legerősebbig</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">draw_lab =</span> <span class="fu">fct_rev</span>(<span class="fu">factor</span>(<span class="fu">paste0</span>(draw, <span class="st">'. minta'</span>), <span class="at">levels =</span> <span class="fu">paste0</span>(<span class="dv">1</span><span class="sc">:</span>k, <span class="st">'. minta'</span>))) <span class="co"># az 1. minta felül</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="na-nézzük" class="level2">
+<h2 class="anchored" data-anchor-id="na-nézzük">Na nézzük</h2>
+<p>Nézzük meg az ábrát. A két panel ugyanazt a húsz mintát mutatja, soronként egyet. A bal oldalon az látszik, amit a <strong>szignifikanciateszt</strong> mond: a p-érték és a csillag. A jobb oldalon ugyanezek a minták az átlag becslésével és 95%-os konfidenciaintervallumával. A fekete függőleges vonal a populáció valódi átlaga, a pontozott vonal a nulla. A színek a csillagok számát jelölik mindkét panelen, hogy össze tudjuk olvasni a sorokat.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>band_cols <span class="ot">=</span> <span class="fu">c</span>(<span class="st">'n.s.'</span> <span class="ot">=</span> <span class="st">'grey65'</span>, <span class="st">'*'</span> <span class="ot">=</span> <span class="st">'#7AD151'</span>, <span class="st">'**'</span> <span class="ot">=</span> <span class="st">'#2A788E'</span>, <span class="st">'***'</span> <span class="ot">=</span> <span class="st">'#440154'</span>) <span class="co"># sorrendi skála: világostól sötétig, viridis</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">=</span> d <span class="sc">|&gt;</span> <span class="co"># bal panel: amit a szignifikanciateszt mond</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> p, <span class="at">y =</span> draw_lab, <span class="at">colour =</span> stars)) <span class="sc">+</span> <span class="co"># egy sor húzásonként</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(.<span class="dv">05</span>, .<span class="dv">01</span>, .<span class="dv">001</span>), <span class="at">linetype =</span> <span class="st">'dashed'</span>, <span class="at">colour =</span> <span class="st">'grey60'</span>) <span class="sc">+</span> <span class="co"># csillaghatárok</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="co"># húzásonkénti p-érték</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> stars), <span class="at">nudge_y =</span> .<span class="dv">45</span>, <span class="at">size =</span> <span class="dv">3</span>, <span class="at">show.legend =</span> F) <span class="sc">+</span> <span class="co"># csillag a pont fölött</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(.<span class="dv">0001</span>, .<span class="dv">001</span>, .<span class="dv">01</span>, .<span class="dv">05</span>, .<span class="dv">5</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">'0,0001'</span>, <span class="st">'0,001'</span>, <span class="st">'0,01'</span>, <span class="st">'0,05'</span>, <span class="st">'0,5'</span>)) <span class="sc">+</span> <span class="co"># logaritmikus skála, hogy a kis p-k szétváljanak</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> band_cols, <span class="at">drop =</span> F) <span class="sc">+</span> <span class="co"># csillagsáv-színek</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(.<span class="dv">6</span>, <span class="dv">1</span>))) <span class="sc">+</span> <span class="co"># hely a legfelső csillagnak, a jobb panellel azonosan</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi téma</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">'Amit a p-értékek mondanak'</span>, <span class="at">x =</span> <span class="st">'p-érték (logaritmikus skála)'</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="st">'csillagsáv'</span>) <span class="co"># feliratok</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">=</span> d <span class="sc">|&gt;</span> <span class="co"># jobb panel: amit a KI mond</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> draw_lab, <span class="at">colour =</span> stars)) <span class="sc">+</span> <span class="co"># egy sor húzásonként</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">'dotted'</span>, <span class="at">colour =</span> <span class="st">'grey40'</span>) <span class="sc">+</span> <span class="co"># nulla</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> pop_mean, <span class="at">colour =</span> <span class="st">'black'</span>) <span class="sc">+</span> <span class="co"># a populáció átlaga</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_linerange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf_low, <span class="at">xmax =</span> conf_high), <span class="at">linewidth =</span> .<span class="dv">8</span>, <span class="at">show.legend =</span> F) <span class="sc">+</span> <span class="co"># 95%-os KI, külön jelmagyarázat nélkül</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="co"># a minta átlaga</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">'text'</span>, <span class="at">x =</span> pop_mean, <span class="at">y =</span> k <span class="sc">+</span> .<span class="dv">45</span>, <span class="at">label =</span> <span class="st">'populáció átlaga'</span>, <span class="at">hjust =</span> <span class="sc">-</span>.<span class="dv">05</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="co"># a valódi érték felirata, a bal oldali csillagokkal egy magasságban</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_number</span>(<span class="at">decimal.mark =</span> <span class="st">','</span>)) <span class="sc">+</span> <span class="co"># tizedesvessző a tengelyen</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> band_cols, <span class="at">drop =</span> F) <span class="sc">+</span> <span class="co"># ugyanazok a színek, mint a bal panelen</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(.<span class="dv">6</span>, <span class="dv">1</span>))) <span class="sc">+</span> <span class="co"># ugyanaz a térköz, mint a bal panelen, így a sorok egyeznek</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi téma</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.y =</span> <span class="fu">element_blank</span>()) <span class="sc">+</span> <span class="co"># a sorok a bal panelen már fel vannak címkézve</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">'Amit a konfidenciaintervallumok mondanak'</span>, <span class="at">x =</span> <span class="st">'átlag (95%-os KI)'</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="st">'csillagsáv'</span>) <span class="co"># feliratok</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>p_dance <span class="ot">=</span> p1 <span class="sc">+</span> p2 <span class="sc">+</span> <span class="co"># egymás mellett, közös sorokkal</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="sc">+</span> <span class="co"># egyetlen jelmagyarázat</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_annotation</span>(</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">'Húsz minta (n = 100) egyetlen populációból, amelynek átlaga 0,2'</span>, <span class="co"># főcím</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">'Balra: húsz különböző „eredmény”. Jobbra: ugyanaz az eredmény hússzor.'</span> <span class="co"># tanulság</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>p_dance <span class="co"># megjelenítés</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">'thumbnail.png'</span>, p_dance, <span class="at">width =</span> <span class="dv">10</span>, <span class="at">height =</span> <span class="dv">6</span>, <span class="at">dpi =</span> <span class="dv">150</span>) <span class="co"># előnézeti kép a bloglistához</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-dance" class="quarto-float quarto-figure quarto-figure-center anchored" width="3000">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-dance-1.png" id="fig-dance" class="img-fluid figure-img" width="3000">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-dance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>band_counts <span class="ot">=</span> <span class="fu">count</span>(d, stars, <span class="at">.drop =</span> F) <span class="co"># húzások száma csillagsávonként</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>n_cover <span class="ot">=</span> <span class="fu">sum</span>(d<span class="sc">$</span>conf_low <span class="sc">&lt;=</span> pop_mean <span class="sc">&amp;</span> d<span class="sc">$</span>conf_high <span class="sc">&gt;=</span> pop_mean) <span class="co"># a populáció átlagát lefedő KI-k száma</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>next_hit <span class="ot">=</span> <span class="fu">mean</span>(d<span class="sc">$</span>estimate[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">&gt;=</span> d<span class="sc">$</span>conf_low[<span class="sc">-</span>k] <span class="sc">&amp;</span> d<span class="sc">$</span>estimate[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">&lt;=</span> d<span class="sc">$</span>conf_high[<span class="sc">-</span>k]) <span class="co"># hányszor esik a következő minta átlaga az előző KI-jébe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="mit-látunk" class="level2">
+<h2 class="anchored" data-anchor-id="mit-látunk">Mit látunk?</h2>
+<p><strong>A szignifikanciateszt húsz különböző eredményt ad.</strong> A p-értékek 0,0001 és 0,33 között szóródnak: 1 minta kap három csillagot, 2 kettőt, 6 egyet, 11 pedig nem szignifikáns. Ha húsz kutatócsoport végezné el ugyanazt a vizsgálatot, egy részük „erős hatásról”, egy részük „gyenge hatásról”, a többi „null hatásról” számolna be. Pedig a populáció tök ugyanaz, és az átlaga ugye végig 0,20. <strong>Ezt hívja Cumming a p-értékek táncának.</strong></p>
+<p><strong>A konfidenciaintervallum hússzor ugyanazt mondja.</strong> Az intervallumok nagyrészt átfedik egymást, és a húszból 20 tartalmazza a populáció átlagát. A várható érték 19 (hiszen az a 95% a húsz esetből 19), de a 20 sem ritka: nagyjából az esetek harmadában mind a húsz intervallum lefedi a valódi értéket. Mindegyik nagyjából ugyanazt mondja: az átlag kicsi és inkább pozitív, de a nullához közeli és a 0,4 körüli értékek is beleférnek. A háromcsillagos és a nem szignifikáns minta között nincs érdemi különbség, csak a szokásos mintavételi ingadozás: a becsült átlag kicsit odébb van, és ettől az intervallum vagy átlépi a nullát, vagy nem.</p>
+<p>Persze a teszt itt azért ingadozik ennyire, mert a valódi átlag közel van a nullához, a mintaméret pedig közepes. Ha a populáció átlaga sokkal nagyobb lenne, vagy a minta sokkal nagyobb, szinte minden minta három csillagot kapna. A p-tánc tehát a gyenge és közepes hatásoknál a legdinamikusabb, vagyis éppen ott, ahol a legtöbb társadalomtudományi eredmény lenni szokott (Richard, Bond és Stokes-Zoota, 2003; Szucs és Ioannidis, 2017).</p>
+</section>
+<section id="mi-ez-a-p-érték-dolog" class="level2">
+<h2 class="anchored" data-anchor-id="mi-ez-a-p-érték-dolog">Mi ez a p-érték dolog?</h2>
+<p>A p-érték és a konfidenciaintervallum mást csinál. A szignifikanciateszt azt kérdezi, összefér-e az adat a nulla átlaggal, és a küszöb segítségével erre igen-nem választ ad, amely mintáról mintára változik. A konfidenciaintervallum azt kérdezi, mekkora az átlag, és erre egy tartománnyal válaszol, amelynek a szélessége alig változik, a helyzete pedig olyan keveset, hogy az intervallumok nagyrészt átfedik egymást.</p>
+<p>Ez a p-érték egy ilyen popperiánus ötlet, hogy előre kitűzöm azt, hogy milyen határon túl tekintem szignifikánsnak az eredményeket, és ha szignifikánsak, akkor elvetem a null hipotézist. Ez szuper, de valójában nagyon nem így szokták értelmezni a dolgot, és a viselkedéstudományban ez különösen igaz.</p>
+</section>
+<section id="mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál" class="level2">
+<h2 class="anchored" data-anchor-id="mit-tesz-hozzá-a-konfidenciaintervallum-egyetlen-mintánál">Mit tesz hozzá a konfidenciaintervallum egyetlen mintánál?</h2>
+<p>Egy kutatás általában egyetlen mintát lát, nem húszat. Mit nyer ilyenkor az olvasó a konfidenciaintervallummal?</p>
+<p><strong>A becslés nagyságát és a pontosságot együtt.</strong> A p-érték ezt a kettőt egyetlen számba sűríti, és utána nem lehet szétválasztani őket. A konfidenciaintervallumból a p-érték nagyjából kiolvasható (milyen messze van a nullától a szélességéhez képest), visszafelé ez nem megy, ha csillagozunk, akkor pedig végképp nem.</p>
+<p><strong>A konfidenciaintervallum előrevetíti a táncot.</strong> Ez a legerősebb érv. Egyetlen 95%-os konfidenciaintervallum átlagosan kb. 83%-ban tartalmazza a következő, független, ugyanakkora mintán végzett ismétlés becslését (Cumming és Maillardet, 2006). Egyetlen minta konfidenciaintervalluma tehát előre megmutatja, nagyjából hova eshet a következő minta átlaga. Egyetlen p-érték a következő p-értéket csak nagyon homályosan jelzi előre (Cumming, 2008). A mi húsz mintánkban a következő minta átlaga az esetek 100%-ában esett az előző minta konfidenciaintervallumába; húsz minta persze kevés, ez csak szemléltetés.</p>
+<p>Persze a konfidenciaintervallumoknak is vannak értelmezési korlátai.</p>
+<ul>
+<li><strong>Az intervallumok is mozognak mintáról mintára.</strong> A konfidenciaintervallum nem szünteti meg a mintavételi zajt, csak becsületesen megmutatja. Egy naiv olvasó egyetlen minta intervallumát az igazságnak tekintheti.</li>
+<li><strong>Egy konkrét intervallum nem azt mondja, hogy itt 95%-os a valószínűsége valaminek.</strong> A 95% az eljárásra vonatkozik: hosszú távon az intervallumok 95%-a fedi le a valódi értéket. Kicsi, de fontos dolog.</li>
+<li><strong>A „nem tartalmazza a nullát” megint a p-érték, álruhában.</strong> Ha az olvasó csak azt nézi, kihagyja az intervallum a nullát vagy nem, akkor az azért mindegy.</li>
+</ul>
+</section>
+<section id="mit-írjunk-helyette" class="level2">
+<h2 class="anchored" data-anchor-id="mit-írjunk-helyette">Mit írjunk helyette?</h2>
+<p>„Az átlag szignifikánsan nagyobb nullánál (p &lt; 0,05)” helyett, például az 1. minta alapján:</p>
+<blockquote class="blockquote">
+<p>Az átlag 0,22 volt (95%-os KI: [0,02; 0,43]).</p>
+</blockquote>
+<p>Ebből az olvasó látja az irányt, a nagyságot a mérési skálán és a bizonytalanságot. A pontos p-érték maradhat, ha a folyóirat kéri, de nem az az érdekes.</p>
+<blockquote class="blockquote">
+<p>tl;dr: <strong>A konfidenciaintervallumot használd, ne a p-értéket, mert a p-érték reduktív, nem erre való, és félreértik az emberek.</strong></p>
+</blockquote>
+</section>
+<section id="hivatkozások" class="level2">
+<h2 class="anchored" data-anchor-id="hivatkozások">Hivatkozások</h2>
+<ul>
+<li>Cumming, G. (2008). Replication and <em>p</em> intervals: <em>p</em> values predict the future only vaguely, but confidence intervals do much better. <em>Perspectives on Psychological Science</em>, 3(4), 286–300.</li>
+<li>Cumming, G. és Maillardet, R. (2006). Confidence intervals and replication: Where will the next mean fall? <em>Psychological Methods</em>, 11(3), 217–238.</li>
+<li>Richard, F. D., Bond, C. F., Jr.&nbsp;és Stokes-Zoota, J. J. (2003). One hundred years of social psychology quantitatively described. <em>Review of General Psychology</em>, 7(4), 331–363.</li>
+<li>Szucs, D. és Ioannidis, J. P. A. (2017). Empirical assessment of published effect sizes and power in the recent cognitive neuroscience and psychology literature. <em>PLoS Biology</em>, 15(3), e2000797.</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/peterracz\.science");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Pusztába kiáltott szó I. A p-értékek tánca."</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Ha ugyanabból az eloszlásból húzogatunk ki mintákat, akkor a p-érték össze-vissza fog táncolni, a konfidenciaintervallum jóval informatívabb lesz."</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> 2026-12-01</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [statisztika, szimuláció, R]</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> thumbnail.png</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="an">lang:</span><span class="co"> hu</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">## Szignifikáns-e?</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>Gyakran látott mondat: „A szignifikánsan hat B-re (p &lt; 0,05).” Sőt: „C hatása még erősebb (p &lt; 0,01).”</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>Ugye ezzel valami olyasmit akarunk mondani, hogy az esetek kevesebb, mint öt százalékában látnánk legalább ilyen erős A-B viszonyt, ha amúgy nincs, szóval akkor valszeg van. És legalább ilyen erős C-B viszonyt meg az esetek kevesebb, mint egy százalékában látnánk, ha amúgy nincs, szóval az még jobban van. A frekventista statisztika ismeretelméleti szempontból nem egy fáklyás menet -- itt már a „szóval valszeg van” lépés sem következik az eredményből.</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>**A leggyakoribb értelmezés még ez se, hanem annyi kb., hogy: kisebb p, nagyobb hatás.**</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>Csinálunk egy szimulációt, hogy lássuk, miért nem így van. Veszünk egy populációt, amelynek az átlaga kicsit nagyobb nullánál, és húszszor mintát veszünk belőle. Minden mintán két dolgot számolunk:</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**konfidenciaintervallumot**, amely megmondja, milyen tartományban lehet a populáció átlaga;</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**szignifikanciatesztet**, amely azt mondja meg, eltér-e az átlag nullától.</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>Mindkettő ugyanabból a mintából, ugyanazzal a mintamérettel készül. A kérdés az, melyik ad megbízhatóbb képet a populációról.</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup}</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co"># csomagok, véletlenszámgenerátor</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># adatkezelés és ábrák</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom) <span class="co"># t-próbák eredménye rendezett táblában</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork) <span class="co"># ábrapanelek összefűzése</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1337</span>) <span class="co"># reprodukálható véletlen számok</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>hu <span class="ot">=</span><span class="cf">function</span>(x, <span class="at">digits =</span> <span class="dv">2</span>){ <span class="co"># számok magyar tizedesvesszővel a szövegbe</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">formatC</span>(x, <span class="at">format =</span> <span class="st">'f'</span>, <span class="at">digits =</span> digits, <span class="at">decimal.mark =</span> <span class="st">','</span>)) <span class="co"># fix tizedesjegy, vessző</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## Populáció és minták</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>A populáció 100 000 értékből áll, normáleloszlása van, a szórása 1, az átlaga 0,2. Ez kicsi, de pozitív érték: a populációban az átlag nem nulla.</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>Kihúzunk egy 100 elemű mintát. A mintán egymintás t-próbát futtatunk, amely a minta átlagát a nullához hasonlítja. A próba ad egy becslést (a minta átlagát), egy 95%-os konfidenciaintervallumot és egy p-értéket. Ezt megcsináljuk egymás után hússzor.</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a><span class="in">```{r population}</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>n_pop <span class="ot">=</span> <span class="dv">100000</span> <span class="co"># populáció mérete</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>n_draw <span class="ot">=</span> <span class="dv">100</span> <span class="co"># mintaméret egy húzásban</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>k <span class="ot">=</span> <span class="dv">20</span> <span class="co"># húzások száma</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>mean_pop <span class="ot">=</span> .<span class="dv">2</span> <span class="co"># valódi átlag, kicsit nagyobb nullánál</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>sd_pop <span class="ot">=</span> <span class="dv">1</span> <span class="co"># szórás</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">=</span> <span class="fu">rnorm</span>(n_pop, mean_pop, sd_pop) <span class="co"># a populáció</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>pop_mean <span class="ot">=</span> <span class="fu">mean</span>(pop) <span class="co"># a populáció tényleges átlaga</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>d <span class="ot">=</span> <span class="fu">tibble</span>(<span class="at">draw =</span> <span class="dv">1</span><span class="sc">:</span>k) <span class="sc">|&gt;</span> <span class="co"># egy sor húzásonként</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">test =</span> <span class="fu">map</span>(draw, \(i) <span class="fu">tidy</span>(<span class="fu">t.test</span>(<span class="fu">sample</span>(pop, n_draw)))) <span class="co"># n_draw elem visszatevés nélkül, egymintás t-próba nullához</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(test) <span class="sc">|&gt;</span> <span class="co"># eredmények kibontása</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    draw, <span class="co"># húzás sorszáma</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>    estimate, <span class="co"># a minta átlaga</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf_low =</span> conf.low, <span class="co"># a KI alsó határa</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf_high =</span> conf.high, <span class="co"># a KI felső határa</span></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">p =</span> p.value, <span class="co"># kétoldali p</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">stars =</span> <span class="fu">case_when</span>( <span class="co"># a szokásos csillagsávok</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>      p <span class="sc">&lt;</span> .<span class="dv">001</span> <span class="sc">~</span> <span class="st">'***'</span>, <span class="co"># p &lt; 0,001</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>      p <span class="sc">&lt;</span> .<span class="dv">01</span> <span class="sc">~</span> <span class="st">'**'</span>, <span class="co"># 0,001 &lt;= p &lt; 0,01</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>      p <span class="sc">&lt;</span> .<span class="dv">05</span> <span class="sc">~</span> <span class="st">'*'</span>, <span class="co"># 0,01 &lt;= p &lt; 0,05</span></span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>      T <span class="sc">~</span> <span class="st">'n.s.'</span> <span class="co"># p &gt;= 0,05</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>      <span class="fu">fct_relevel</span>(<span class="st">'n.s.'</span>, <span class="st">'*'</span>, <span class="st">'**'</span>, <span class="st">'***'</span>), <span class="co"># a leggyengébbtől a legerősebbig</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>    <span class="at">draw_lab =</span> <span class="fu">fct_rev</span>(<span class="fu">factor</span>(<span class="fu">paste0</span>(draw, <span class="st">'. minta'</span>), <span class="at">levels =</span> <span class="fu">paste0</span>(<span class="dv">1</span><span class="sc">:</span>k, <span class="st">'. minta'</span>))) <span class="co"># az 1. minta felül</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a><span class="fu">## Na nézzük</span></span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>Nézzük meg az ábrát. A két panel ugyanazt a húsz mintát mutatja, soronként egyet. A bal oldalon az látszik, amit a **szignifikanciateszt** mond: a p-érték és a csillag. A jobb oldalon ugyanezek a minták az átlag becslésével és 95%-os konfidenciaintervallumával. A fekete függőleges vonal a populáció valódi átlaga, a pontozott vonal a nulla. A színek a csillagok számát jelölik mindkét panelen, hogy össze tudjuk olvasni a sorokat.</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a><span class="in">```{r fig-dance}</span></span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>band_cols <span class="ot">=</span> <span class="fu">c</span>(<span class="st">'n.s.'</span> <span class="ot">=</span> <span class="st">'grey65'</span>, <span class="st">'*'</span> <span class="ot">=</span> <span class="st">'#7AD151'</span>, <span class="st">'**'</span> <span class="ot">=</span> <span class="st">'#2A788E'</span>, <span class="st">'***'</span> <span class="ot">=</span> <span class="st">'#440154'</span>) <span class="co"># sorrendi skála: világostól sötétig, viridis</span></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">=</span> d <span class="sc">|&gt;</span> <span class="co"># bal panel: amit a szignifikanciateszt mond</span></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> p, <span class="at">y =</span> draw_lab, <span class="at">colour =</span> stars)) <span class="sc">+</span> <span class="co"># egy sor húzásonként</span></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(.<span class="dv">05</span>, .<span class="dv">01</span>, .<span class="dv">001</span>), <span class="at">linetype =</span> <span class="st">'dashed'</span>, <span class="at">colour =</span> <span class="st">'grey60'</span>) <span class="sc">+</span> <span class="co"># csillaghatárok</span></span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="co"># húzásonkénti p-érték</span></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> stars), <span class="at">nudge_y =</span> .<span class="dv">45</span>, <span class="at">size =</span> <span class="dv">3</span>, <span class="at">show.legend =</span> F) <span class="sc">+</span> <span class="co"># csillag a pont fölött</span></span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(.<span class="dv">0001</span>, .<span class="dv">001</span>, .<span class="dv">01</span>, .<span class="dv">05</span>, .<span class="dv">5</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">'0,0001'</span>, <span class="st">'0,001'</span>, <span class="st">'0,01'</span>, <span class="st">'0,05'</span>, <span class="st">'0,5'</span>)) <span class="sc">+</span> <span class="co"># logaritmikus skála, hogy a kis p-k szétváljanak</span></span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> band_cols, <span class="at">drop =</span> F) <span class="sc">+</span> <span class="co"># csillagsáv-színek</span></span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(.<span class="dv">6</span>, <span class="dv">1</span>))) <span class="sc">+</span> <span class="co"># hely a legfelső csillagnak, a jobb panellel azonosan</span></span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi téma</span></span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">'Amit a p-értékek mondanak'</span>, <span class="at">x =</span> <span class="st">'p-érték (logaritmikus skála)'</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="st">'csillagsáv'</span>) <span class="co"># feliratok</span></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">=</span> d <span class="sc">|&gt;</span> <span class="co"># jobb panel: amit a KI mond</span></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> draw_lab, <span class="at">colour =</span> stars)) <span class="sc">+</span> <span class="co"># egy sor húzásonként</span></span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">'dotted'</span>, <span class="at">colour =</span> <span class="st">'grey40'</span>) <span class="sc">+</span> <span class="co"># nulla</span></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> pop_mean, <span class="at">colour =</span> <span class="st">'black'</span>) <span class="sc">+</span> <span class="co"># a populáció átlaga</span></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_linerange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf_low, <span class="at">xmax =</span> conf_high), <span class="at">linewidth =</span> .<span class="dv">8</span>, <span class="at">show.legend =</span> F) <span class="sc">+</span> <span class="co"># 95%-os KI, külön jelmagyarázat nélkül</span></span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="co"># a minta átlaga</span></span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">'text'</span>, <span class="at">x =</span> pop_mean, <span class="at">y =</span> k <span class="sc">+</span> .<span class="dv">45</span>, <span class="at">label =</span> <span class="st">'populáció átlaga'</span>, <span class="at">hjust =</span> <span class="sc">-</span>.<span class="dv">05</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="co"># a valódi érték felirata, a bal oldali csillagokkal egy magasságban</span></span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_number</span>(<span class="at">decimal.mark =</span> <span class="st">','</span>)) <span class="sc">+</span> <span class="co"># tizedesvessző a tengelyen</span></span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> band_cols, <span class="at">drop =</span> F) <span class="sc">+</span> <span class="co"># ugyanazok a színek, mint a bal panelen</span></span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(.<span class="dv">6</span>, <span class="dv">1</span>))) <span class="sc">+</span> <span class="co"># ugyanaz a térköz, mint a bal panelen, így a sorok egyeznek</span></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="co"># házi téma</span></span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.y =</span> <span class="fu">element_blank</span>()) <span class="sc">+</span> <span class="co"># a sorok a bal panelen már fel vannak címkézve</span></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">'Amit a konfidenciaintervallumok mondanak'</span>, <span class="at">x =</span> <span class="st">'átlag (95%-os KI)'</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="st">'csillagsáv'</span>) <span class="co"># feliratok</span></span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>p_dance <span class="ot">=</span> p1 <span class="sc">+</span> p2 <span class="sc">+</span> <span class="co"># egymás mellett, közös sorokkal</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">'collect'</span>) <span class="sc">+</span> <span class="co"># egyetlen jelmagyarázat</span></span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_annotation</span>(</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">'Húsz minta (n = 100) egyetlen populációból, amelynek átlaga 0,2'</span>, <span class="co"># főcím</span></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">'Balra: húsz különböző „eredmény”. Jobbra: ugyanaz az eredmény hússzor.'</span> <span class="co"># tanulság</span></span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>p_dance <span class="co"># megjelenítés</span></span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">'thumbnail.png'</span>, p_dance, <span class="at">width =</span> <span class="dv">10</span>, <span class="at">height =</span> <span class="dv">6</span>, <span class="at">dpi =</span> <span class="dv">150</span>) <span class="co"># előnézeti kép a bloglistához</span></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a><span class="in">```{r dance-numbers}</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>band_counts <span class="ot">=</span> <span class="fu">count</span>(d, stars, <span class="at">.drop =</span> F) <span class="co"># húzások száma csillagsávonként</span></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>n_cover <span class="ot">=</span> <span class="fu">sum</span>(d<span class="sc">$</span>conf_low <span class="sc">&lt;=</span> pop_mean <span class="sc">&amp;</span> d<span class="sc">$</span>conf_high <span class="sc">&gt;=</span> pop_mean) <span class="co"># a populáció átlagát lefedő KI-k száma</span></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>next_hit <span class="ot">=</span> <span class="fu">mean</span>(d<span class="sc">$</span>estimate[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">&gt;=</span> d<span class="sc">$</span>conf_low[<span class="sc">-</span>k] <span class="sc">&amp;</span> d<span class="sc">$</span>estimate[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">&lt;=</span> d<span class="sc">$</span>conf_high[<span class="sc">-</span>k]) <span class="co"># hányszor esik a következő minta átlaga az előző KI-jébe</span></span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## Mit látunk?</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>**A szignifikanciateszt húsz különböző eredményt ad.** A p-értékek `r hu(min(d$p), 4)` és `r hu(max(d$p), 2)` között szóródnak: `r band_counts$n[band_counts$stars == '***']` minta kap három csillagot, `r band_counts$n[band_counts$stars == '**']` kettőt, `r band_counts$n[band_counts$stars == '*']` egyet, `r band_counts$n[band_counts$stars == 'n.s.']` pedig nem szignifikáns. Ha húsz kutatócsoport végezné el ugyanazt a vizsgálatot, egy részük „erős hatásról”, egy részük „gyenge hatásról”, a többi „null hatásról” számolna be. Pedig a populáció tök ugyanaz, és az átlaga ugye végig `r hu(pop_mean)`. **Ezt hívja Cumming a p-értékek táncának.**</span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>**A konfidenciaintervallum hússzor ugyanazt mondja.** Az intervallumok nagyrészt átfedik egymást, és a húszból <span class="in">`r n_cover`</span> tartalmazza a populáció átlagát. A várható érték 19 (hiszen az a 95% a húsz esetből 19), de a 20 sem ritka: nagyjából az esetek harmadában mind a húsz intervallum lefedi a valódi értéket. Mindegyik nagyjából ugyanazt mondja: az átlag kicsi és inkább pozitív, de a nullához közeli és a 0,4 körüli értékek is beleférnek. A háromcsillagos és a nem szignifikáns minta között nincs érdemi különbség, csak a szokásos mintavételi ingadozás: a becsült átlag kicsit odébb van, és ettől az intervallum vagy átlépi a nullát, vagy nem.</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>Persze a teszt itt azért ingadozik ennyire, mert a valódi átlag közel van a nullához, a mintaméret pedig közepes. Ha a populáció átlaga sokkal nagyobb lenne, vagy a minta sokkal nagyobb, szinte minden minta három csillagot kapna. A p-tánc tehát a gyenge és közepes hatásoknál a legdinamikusabb, vagyis éppen ott, ahol a legtöbb társadalomtudományi eredmény lenni szokott (Richard, Bond és Stokes-Zoota, 2003; Szucs és Ioannidis, 2017).</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a><span class="fu">## Mi ez a p-érték dolog?</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>A p-érték és a konfidenciaintervallum mást csinál. A szignifikanciateszt azt kérdezi, összefér-e az adat a nulla átlaggal, és a küszöb segítségével erre igen-nem választ ad, amely mintáról mintára változik. A konfidenciaintervallum azt kérdezi, mekkora az átlag, és erre egy tartománnyal válaszol, amelynek a szélessége alig változik, a helyzete pedig olyan keveset, hogy az intervallumok nagyrészt átfedik egymást.</span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a>Ez a p-érték egy ilyen popperiánus ötlet, hogy előre kitűzöm azt, hogy milyen határon túl tekintem szignifikánsnak az eredményeket, és ha szignifikánsak, akkor elvetem a null hipotézist. Ez szuper, de valójában nagyon nem így szokták értelmezni a dolgot, és a viselkedéstudományban ez különösen igaz.</span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Mit tesz hozzá a konfidenciaintervallum egyetlen mintánál?</span></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>Egy kutatás általában egyetlen mintát lát, nem húszat. Mit nyer ilyenkor az olvasó a konfidenciaintervallummal?</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>**A becslés nagyságát és a pontosságot együtt.** A p-érték ezt a kettőt egyetlen számba sűríti, és utána nem lehet szétválasztani őket. A konfidenciaintervallumból a p-érték nagyjából kiolvasható (milyen messze van a nullától a szélességéhez képest), visszafelé ez nem megy, ha csillagozunk, akkor pedig végképp nem.</span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>**A konfidenciaintervallum előrevetíti a táncot.** Ez a legerősebb érv. Egyetlen 95%-os konfidenciaintervallum átlagosan kb. 83%-ban tartalmazza a következő, független, ugyanakkora mintán végzett ismétlés becslését (Cumming és Maillardet, 2006). Egyetlen minta konfidenciaintervalluma tehát előre megmutatja, nagyjából hova eshet a következő minta átlaga. Egyetlen p-érték a következő p-értéket csak nagyon homályosan jelzi előre (Cumming, 2008). A mi húsz mintánkban a következő minta átlaga az esetek <span class="in">`r round(next_hit * 100)`</span>%-ában esett az előző minta konfidenciaintervallumába; húsz minta persze kevés, ez csak szemléltetés.</span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a>Persze a konfidenciaintervallumoknak is vannak értelmezési korlátai.</span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Az intervallumok is mozognak mintáról mintára.** A konfidenciaintervallum nem szünteti meg a mintavételi zajt, csak becsületesen megmutatja. Egy naiv olvasó egyetlen minta intervallumát az igazságnak tekintheti.</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Egy konkrét intervallum nem azt mondja, hogy itt 95%-os a valószínűsége valaminek.** A 95% az eljárásra vonatkozik: hosszú távon az intervallumok 95%-a fedi le a valódi értéket. Kicsi, de fontos dolog.</span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A „nem tartalmazza a nullát” megint a p-érték, álruhában.** Ha az olvasó csak azt nézi, kihagyja az intervallum a nullát vagy nem, akkor az azért mindegy.</span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a><span class="fu">## Mit írjunk helyette?</span></span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>„Az átlag szignifikánsan nagyobb nullánál (p &lt; 0,05)” helyett, például az 1. minta alapján:</span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; Az átlag </span><span class="in">`r hu(d$estimate[1])`</span><span class="at"> volt (95%-os KI: </span><span class="co">[</span><span class="ot">`r hu(d$conf_low[1])`; `r hu(d$conf_high[1])`</span><span class="co">]</span><span class="at">).</span></span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>Ebből az olvasó látja az irányt, a nagyságot a mérési skálán és a bizonytalanságot. A pontos p-érték maradhat, ha a folyóirat kéri, de nem az az érdekes.</span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; tl;dr: **A konfidenciaintervallumot használd, ne a p-értéket, mert a p-érték reduktív, nem erre való, és félreértik az emberek.**</span></span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a><span class="fu">## Hivatkozások</span></span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Cumming, G. (2008). Replication and *p* intervals: *p* values predict the future only vaguely, but confidence intervals do much better. *Perspectives on Psychological Science*, 3(4), 286–300.</span>
+<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Cumming, G. és Maillardet, R. (2006). Confidence intervals and replication: Where will the next mean fall? *Psychological Methods*, 11(3), 217–238.</span>
+<span id="cb5-172"><a href="#cb5-172" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Richard, F. D., Bond, C. F., Jr. és Stokes-Zoota, J. J. (2003). One hundred years of social psychology quantitatively described. *Review of General Psychology*, 7(4), 331–363.</span>
+<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Szucs, D. és Ioannidis, J. P. A. (2017). Empirical assessment of published effect sizes and power in the recent cognitive neuroscience and psychology literature. *PLoS Biology*, 15(3), e2000797.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© Péter Rácz</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

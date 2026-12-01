@@ -5,13 +5,13 @@ title: "Software"
 ::: {.sw-grid}
 
 ::: {.sw-card}
-### Hungarian webcorpus frequency list
+### Hungarian webcorpus frequency list (searchable + source)
 
 [Open](https://hungarian-word-frequencies-production.up.railway.app/frequencies){.pub}
 :::
 
 ::: {.sw-card}
-### JANET: off-the-shelf word aligner
+### JANET: off-the-shelf word aligner to calculate phonological word distance
 
 [GitHub](https://github.com/petyaracz/JANET/){.pub}
 :::
@@ -20,6 +20,13 @@ title: "Software"
 ### Hungarian pseudoword generator
 
 [GitHub](https://github.com/petyaracz/Racz2024){.pub}
+:::
+
+::: {.sw-card}
+### Ridge regression on kernel distance based on similarity across word forms (pairs nicely with JANET)
+
+[GitHub](https://github.com/petyaracz/KRR
+){.pub}
 :::
 
 :::
