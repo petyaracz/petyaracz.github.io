@@ -1,0 +1,158 @@
+---
+title: "Pusztába kiáltott szó II. A dinamitábra."
+description: "A boxplot a barátunk."
+date: 2026-12-03
+categories: [statisztika, ábrák, szimuláció, R]
+image: thumbnail.png
+lang: hu
+---
+
+[tl;dr: Az oszlopdiagram mennyiségeket ábrázol. Ha standard hibát akarsz ábrázolni az oszlopdiagramodon, az már régen baj..]{.mark}
+
+## Bumm
+
+A pszichológusok kedvence a *dinamitábra* (dynamite plot): egy csoport egy oszlop, az oszlop teteje az átlag, rajta egy kis T, ami a standard hibát (szórást, konfidenciaintervallumot, amit akarsz) jelöli.
+
+Az ábra két számot kommunikál: az adott csoport átlagát és azt, hogy a csoport mennyire szór. Ez a két szám keveset mond el egy folytonos eloszlásról. **Az oszlop ráadásul ráviszi a figyelmünket a nulla és az átlag közötti területre, pedig a megfigyelések nagy része nem ott van.**
+
+Csináljunk mindenféle furi eloszlásokat, és nézzük meg, mennyire torzítja őket a dinamitábra. Öt csoport, mindegyikben ötven megfigyelés.
+
+- **normáleloszlás**: a tankönyvi eset;
+- **jobbra ferde**: a legtöbb érték alacsony, néhány nagyon magas (pl. reakcióidő, jövedelem);
+- **balra ferde**: a legtöbb érték magas, néhány nagyon alacsony (pl. egy könnyű teszt pontszámai);
+- **kétcsúcsú (bimodális)**: két különböző alcsoport egy csoportba keverve;
+- **kiugró értékek**: a legtöbb érték szinte ugyanaz, néhány nagyon messze van a többitől.
+
+Aztán mindegyik csoportot átskálázzuk úgy, hogy az átlaga pontosan 10, a szórása pontosan 2 legyen.
+
+```{r setup}
+#| message: false
+# csomagok, véletlenszámgenerátor
+
+library(tidyverse) # adatkezelés és ábrák
+library(patchwork) # ábrapanelek összefűzése
+
+set.seed(1337) # reprodukálható véletlen számok
+```
+
+## Öt eloszlás
+
+```{r data}
+n = 50 # megfigyelések száma csoportonként
+target_mean = 10 # közös átlag
+target_sd = 2 # közös szórás
+skew = rlnorm(n, 0, .8) # lognormális minta: hosszú jobb farok
+
+rescale = function(x, m, s){ # átskálázás pontosan m átlagra és s szórásra
+  return((x - mean(x)) / sd(x) * s + m) # standardizálás, aztán nyújtás és eltolás
+}
+
+d = tibble(
+  dist = c('normális', 'jobbra ferde', 'balra ferde', 'kétcsúcsú', 'kiugró értékek'), # csoportnevek, kevésbé fura furább sorrendben
+  raw = list( # nyers minták, a skála itt még mindegy
+    rnorm(n), # normális
+    skew, # jobbra ferde
+    -skew, # ugyanez tükrözve: balra ferde
+    c(rnorm(n / 2, -1.5, .3), rnorm(n / 2, 1.5, .3)), # két jól elváló csúcs, középen semmi
+    c(rnorm(n - 3, 0, .1), 4, 5, 6) # 47 szinte azonos érték és három nagyon nagy
+  )
+) |>
+  mutate(
+    value = map(raw, \(x) rescale(x, target_mean, target_sd)) # mind pontosan 10 átlag, 2 szórás
+  ) |>
+  select(dist, value) |> # a nyers minta már nem kell
+  unnest(value) |> # egy sor megfigyelésenként
+  mutate(dist = fct_inorder(dist)) # az ábrán is ebben a sorrendben
+
+s = d |> # a dinamitábra két száma csoportonként
+  summarise(
+    .by = dist,
+    mean = mean(value), # átlag
+    sd = sd(value), # szórás
+    se = sd / sqrt(n()) # standard hiba
+  )
+
+s # ellenőrzés: mind ugyanaz
+```
+
+Az összefoglaló táblázatban öt egyforma sor van. 
+
+## Na nézzük
+
+Bal oldalon a szokásos ábra: oszlop az átlagig, pálcika a standard hibáig. Jobb oldalon ugyanazok az adatok, de úgy, hogy minden megfigyelés látszik: egy pont egy megfigyelés (kicsit széthúzva, hogy ne takarják egymást), mögötte halványan az eloszlás alakja, a fekete pont az átlag.
+
+```{r fig-dynamite}
+#| fig-width: 10
+#| fig-height: 5
+y_lim = range(c(0, d$value)) # közös függőleges tartomány: a nulla és minden megfigyelés
+
+p1 = s |> # bal panel: dinamitábra
+  ggplot(aes(x = dist, y = mean)) + # egy oszlop csoportonként
+  geom_col(fill = 'grey70', width = .6) + # oszlop az átlagig
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = .2) + # a T alakú pálcika; itt szándékosan a dinamitábra megszokott alakja
+  scale_y_continuous(labels = scales::label_number(decimal.mark = ',')) + # tizedesvessző a tengelyen
+  coord_cartesian(ylim = y_lim) + # ugyanaz a tartomány, mint a jobb panelen
+  theme_bw() + # házi téma
+  theme(axis.text.x = element_text(angle = 30, hjust = 1)) + # hosszú csoportnevek
+  labs(title = 'Átlag ± standard hiba', x = NULL, y = 'érték') # feliratok
+
+p2 = d |> # jobb panel: az adat
+  ggplot(aes(x = dist, y = value)) + # egy oszlop csoportonként
+  geom_violin(fill = 'grey90', colour = NA, scale = 'width', width = .8) + # az eloszlás alakja, halványan
+  geom_jitter(width = .12, height = 0, alpha = .5, size = 1.5) + # minden megfigyelés, vízszintesen széthúzva
+  stat_summary(fun = mean, geom = 'point', size = 3, colour = 'black', shape = 18) + # az átlag, ugyanaz mind az ötnél
+  scale_y_continuous(labels = scales::label_number(decimal.mark = ',')) + # tizedesvessző a tengelyen
+  coord_cartesian(ylim = y_lim) + # ugyanaz a tartomány, mint a bal panelen
+  theme_bw() + # házi téma
+  theme(axis.text.x = element_text(angle = 30, hjust = 1)) + # hosszú csoportnevek
+  labs(title = 'Az adat', x = NULL, y = NULL) # feliratok
+
+p_dyn = p1 + p2 + # egymás mellett
+  plot_annotation(
+    title = 'Öt csoport, n = 50, átlag = 10, szórás = 2 mindegyikben', # főcím
+    subtitle = 'Balra: öt egyforma oszlop. Jobbra: öt teljesen különböző adathalmaz.' # tanulság
+  )
+
+p_dyn # megjelenítés
+
+ggsave('thumbnail.png', p_dyn, width = 10, height = 5, dpi = 150) # előnézeti kép a bloglistához
+```
+
+```{r numbers}
+n_below = d |> # hány megfigyelés van az oszlop belsejében, vagyis az átlag alatt
+  summarise(.by = dist, below = sum(value < mean(value))) # csoportonként
+bimodal_mid = d |> # a kétcsúcsú csoportban hány megfigyelés esik az átlag ± 1 közé
+  filter(dist == 'kétcsúcsú') |>
+  summarise(mid = sum(abs(value - mean(value)) < 1)) |> # az átlag körüli sáv
+  pull(mid)
+```
+
+## Mit látunk?
+
+**A bal oldali ábra öt egyforma oszlopot mutat.** Ez itt by design ilyen: az átlag és a szórás pontosan ugyanaz, a pálcikák is pontosan ugyanakkorák. Aki csak ezt az ábrát látja, joggal gondolja azt, hogy az öt csoport ugyanúgy viselkedik.
+
+**A jobb oldali ábra öt teljesen különböző dolgot mutat.**
+
+- A **jobbra ferde** csoportban a megfigyelések `r n_below$below[n_below$dist == 'jobbra ferde']` / 50-e van az átlag alatt. Az átlagot a néhány nagy érték húzza fel, a tipikus érték ennél kisebb.
+- A **balra ferde** csoportban fordítva: a többség az átlag fölött ül, és néhány alacsony érték húzza le.
+- A **kétcsúcsú** csoportban az átlag ± 1 közé `r bimodal_mid` megfigyelés esik. Az átlag egy olyan értéket jelöl, amilyet senki nem produkált. Ha ez egy kísérleti feltétel, akkor valószínűleg két különböző stratégiájú résztvevőcsoportot látunk, ami önmagában érdekesebb eredmény, mint az átlag.
+- A **kiugró értékek** csoportban 47 megfigyelés gyakorlatilag ugyanaz, és három van nagyon messze. Az átlag és a szórás itt szinte csak a három kiugró értéket írja le.
+
+## Ez nem új
+
+Az érvet Weissgerber és munkatársai (2015) tették közismertté: a fiziológiai szakirodalomban a folytonos adatok többségét oszlopdiagramon közölték, és megmutatták, hogy nagyon különböző adathalmazokból ugyanaz az oszlopdiagram jön ki. A mi ábránk az ő 1. ábrájuk egyszerűsített változata. Drummond és Vowler (2011) ugyanezt mondta. Az általános tanulság (az összefoglaló statisztika nem az adat) Anscombe (1973) kvartettjáig megy vissza, a népszerű modern változata ennek a Datasaurus (Matejka és Fitzmaurice, 2017).
+
+## Mit rajzoljunk helyette?
+
+- **Kis mintánál** (mondjuk csoportonként 100 alatt) minden pontot: `geom_jitter()` vagy méhkasábra (*beeswarm*), rá az átlag vagy a medián és a konfidenciaintervallum.
+- **Nagyobb mintánál** hegedűábra (`geom_violin()`) vagy dobozábra (`geom_boxplot()`), lehetőleg a kettő együtt. A dobozábra a kétcsúcsúságot elrejti, a hegedűábra nem.
+- **Ha csak a becslés érdekes**, akkor pont és konfidenciaintervallum (`geom_pointrange()`), oszlop nélkül. Ez legalább nem tesz úgy, mintha a nulla és az átlag közötti tartomány jelentene valamit, de az eloszlást ez is eltakarja.
+
+Az oszlopdiagram maradjon a darabszámoknak és az arányoknak.
+
+## Hivatkozások
+
+- Anscombe, F. J. (1973). Graphs in statistical analysis. *The American Statistician*, 27(1), 17–21.
+- Drummond, G. B. és Vowler, S. L. (2011). Show the data, don't conceal them. *The Journal of Physiology*, 589(8), 1861–1863.
+- Matejka, J. és Fitzmaurice, G. (2017). Same stats, different graphs: Generating datasets with varied appearance and identical statistics through simulated annealing. *Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems*, 1290–1294.
+- Weissgerber, T. L., Milic, N. M., Winham, S. J. és Garovic, V. D. (2015). Beyond bar and line graphs: Time for a new data presentation paradigm. *PLoS Biology*, 13(4), e1002128.

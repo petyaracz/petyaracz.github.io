@@ -7,6 +7,8 @@ image: thumbnail.png
 lang: hu
 ---
 
+[tl;dr: A konfidenciaintervallumot használd, ne a p-értéket, mert a p-érték reduktív, nem erre való, és félreértik az emberek.]{.mark}
+
 ## Szignifikáns-e?
 
 Gyakran látott mondat: „A szignifikánsan hat B-re (p < 0,05).” Sőt: „C hatása még erősebb (p < 0,01).”
@@ -162,8 +164,6 @@ Persze a konfidenciaintervallumoknak is vannak értelmezési korlátai.
 > Az átlag `r hu(d$estimate[1])` volt (95%-os KI: [`r hu(d$conf_low[1])`; `r hu(d$conf_high[1])`]).
 
 Ebből az olvasó látja az irányt, a nagyságot a mérési skálán és a bizonytalanságot. A pontos p-érték maradhat, ha a folyóirat kéri, de nem az az érdekes.
-
-> tl;dr: **A konfidenciaintervallumot használd, ne a p-értéket, mert a p-érték reduktív, nem erre való, és félreértik az emberek.**
 
 ## Hivatkozások
 
