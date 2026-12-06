@@ -1,0 +1,90 @@
+---
+title: "A ggplot örömei I. Budaiak hazamennek."
+description: "A budai tömegközlekedés egy hétköznap este öttől hajnali egyig, a BKK menetrendjét leanimálva."
+date: 2026-12-06
+categories: [térkép, tömegközlekedés, animáció, R]
+image: thumbnail.png
+lang: hu
+resources:
+  - script/*.R
+---
+
+A [ggplot](https://ggplot2.tidyverse.org/) nagyon jó mindenfélére, lehet vele például piteábrát rajzolni. Vagy Budapest térképet domborzattal, és rátenni, hogy merre megy a busz. Ezt látjuk a videóban:
+
+```{=html}
+<iframe src="https://player.vimeo.com/video/1253018804?h=13190a464c" style="display: block; width: 100%; max-width: 480px; aspect-ratio: 960 / 2040; margin: 0 auto; border: 0;" allow="fullscreen; picture-in-picture" allowfullscreen title="Buda kiürül"></iframe>
+```
+
+Buszok (kék), villamosok (sárga), trolik (piros), a metró (nagy pontok) és a szentendrei HÉV (világoszöld) a menetrend szerint, 2026. december 9-én, szerdán, 17:00 és 01:00 között. Éjfél után az éjszakai buszok szürkék. A videó egy másodperce hat perc.
+
+## Logika
+
+Egy ilyen animációhoz három dolog kell: a menetrend, a vonalak nyomvonala, és a háttér, vagyis a Duna és a dombok.
+
+Az első kettőt a BKK odaadja, GTFS formátumban. A [GTFS](https://gtfs.org/) (General Transit Feed Specification) egy nyílt standard menetrendi és térképi adatok közzétételére: megállók, vonalak, nyomvonalak, indulási és érkezési idők. A járművek helyzetét ebből számoltam: a nyomvonalon haladnak, két megálló között egyenletes sebességgel. Ezek nem valós adatok, főleg, mert, miközben a posztot írom, ez a szerda csak három nap múlva esedékes.
+
+A Duna körvonala az [OpenStreetMapből](https://www.openstreetmap.org/) származik, a domborzat az [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) magassági adataiból. Pestet most kidobtuk.
+
+Egy ggplot ábrát a [gganimate](https://gganimate.com/) csomaggal lehet animálni: minden képkocka egy külön ábra. Itt 1921 frame van, ami GIF-ként túl nagy lenne, ezért az [av](https://docs.ropensci.org/av/) csomaggal mp4-videót csináltunk belőle.
+
+## Kód
+
+Hat szkript, a projekt gyökérmappájából futtatva, ebben a sorrendben. Az adatok nincsenek itt, a `fetch_` szkriptek letöltik őket. A letöltés pár perc, a videó renderelése kb. negyedóra. A BKK menetrendje folyamatosan frissül.
+
+### Menetrend
+
+[fetch_gtfs.R](script/fetch_gtfs.R)
+
+```{r}
+#| eval: false
+#| file: script/fetch_gtfs.R
+```
+
+### Duna
+
+[fetch_danube.R](script/fetch_danube.R)
+
+```{r}
+#| eval: false
+#| file: script/fetch_danube.R
+```
+
+### Domborzat
+
+[fetch_dem.R](script/fetch_dem.R)
+
+```{r}
+#| eval: false
+#| file: script/fetch_dem.R
+```
+
+[build_hillshade.R](script/build_hillshade.R)
+
+```{r}
+#| eval: false
+#| file: script/build_hillshade.R
+```
+
+### Pest kitakarása
+
+[build_mask.R](script/build_mask.R)
+
+```{r}
+#| eval: false
+#| file: script/build_mask.R
+```
+
+### Animáció
+
+[animate.R](script/animate.R)
+
+```{r}
+#| eval: false
+#| file: script/animate.R
+```
+
+## Források
+
+- Menetrend: [BKK nyílt adatok](https://opendata.bkk.hu/), GTFS.
+- Duna: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-közreműködők, ODbL.
+- Domborzat: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen), [forrásaik](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) többek között SRTM és EU-DEM.
