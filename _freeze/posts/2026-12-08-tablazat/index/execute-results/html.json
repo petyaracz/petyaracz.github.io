@@ -1,0 +1,17 @@
+{
+  "hash": "76b7274fb977f2d214d5622c8c1950cd",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Pusztába kiáltott szó III. Minden táblázat ábra.\"\ndescription: \"Ugyanaz a harminc szám táblázatban és ábrán. Melyikből jön ki gyorsabban, hol a legnagyobb?\"\ndate: 2026-12-08\ncategories: [statisztika, ábrák, R]\nimage: thumbnail.png\nlang: hu\n---\n\n[tl;dr: A táblázatból kinézni lehet, összehasonlítgatni nem annyira. Ha az olvasónak számokat kell összehasonlítania, rajzolj.]{.mark}\n\nHányan nem válaszoltak a népszámlálás vallási kérdésére, korsávonként, 2001-ben, 2011-ben és 2022-ben ([innen](../2026-11-30-nemvalaszolt-kor/index.qmd)):\n\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(tidyverse) # adatkezelés és ábrák\n\nd = read_tsv('dat/nem_valaszolt_age.tsv', show_col_types = F) |> # korsávonként a nem válaszolók száma\n  transmute(\n    kor = TARSJELL1 |> # korsáv\n      str_remove('^Y_?') |> # Y előtag ki\n      str_replace('-', '–') |> # nagykötőjel\n      str_replace('LT10', '0–9') |> # 10 alatt\n      str_replace('GE90', '90+') |> # 90 fölött\n      fct_relevel('0–9'), # a legfiatalabbak elöl\n    ev = factor(TIME_PERIOD), # népszámlálás éve\n    n = NEM_VALASZOLT # nem válaszolók száma\n  )\n\nd |>\n  pivot_wider(names_from = ev, values_from = n) |> # egy sor korsávonként, egy oszlop évenként\n  arrange(kor) |> # korsáv szerint sorba\n  knitr::kable(format.args = list(big.mark = ' '), col.names = c('korsáv', '2001', '2011', '2022')) # ezres tagolás szóközzel\n```\n\n::: {.cell-output-display}\n\n\n|korsáv |    2001|    2011|    2022|\n|:------|-------:|-------:|-------:|\n|0–9    | 137 761| 286 090| 393 043|\n|10–19  | 155 929| 324 663| 391 674|\n|20–29  | 209 641| 370 450| 501 108|\n|30–39  | 161 664| 483 127| 555 912|\n|40–49  | 177 841| 380 297| 676 210|\n|50–59  | 126 700| 380 615| 523 804|\n|60–69  |  69 582| 266 874| 428 955|\n|70–79  |  47 870| 136 154| 266 008|\n|80–89  |  14 636|  62 455|  99 843|\n|90+    |   2 709|   8 119|  15 976|\n\n\n:::\n:::\n\n\nMelyik korsávban volt a legtöbb nem válaszoló 2022-ben? És 2001-ben? Hol volt a legkevesebb 2011-ben? őőőőőőőő.\n\n\n::: {.cell}\n\n```{.r .cell-code}\np_bars = d |>\n  mutate(kor = fct_rev(kor)) |>\n  ggplot(aes(y = kor, x = n, fill = ev)) + # korsáv, darabszám, év\n  geom_col(position = position_dodge(width = .8), width = .75) + # évek egymás mellett\n  scale_x_continuous(labels = scales::label_number(big.mark = ' ')) + # ezres tagolás szóközzel\n  scale_fill_viridis_d(end = .85) + # sorrendi skála, a sárga túl világos lenne\n  theme_bw() + # házi téma\n  labs(y = 'korsáv', x = 'nem válaszolók száma', fill = 'népszámlálás') # feliratok\n\np_bars # megjelenítés\n\nggsave('thumbnail.png', p_bars, width = 8, height = 4, dpi = 150) # előnézeti kép a bloglistához\n```\n\n::: {.cell-output-display}\n![](index_files/figure-html/fig-bars-1.png){#fig-bars width=2400}\n:::\n:::\n\n\n40–49, 20–29, 90+. Két másodperc alatt megvan.\n\nA pontos számok kellenek? Mehetnek a függelékbe. Lásd még: Gelman, A., Pasarica, C. és Dodhia, R. (2002). Let's practice what we preach: Turning tables into graphs. *The American Statistician*, 56(2), 121–130.\n",
+    "supporting": [
+      "index_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

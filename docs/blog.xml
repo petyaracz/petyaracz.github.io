@@ -10,7 +10,395 @@
 <atom:link href="https://peterracz.science/blog.xml" rel="self" type="application/rss+xml"/>
 <description>Linguist with a quantitative focus. Papers, software, and a blog about statistics.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sat, 05 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 07 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>Pusztába kiáltott szó III. Minden táblázat ábra.</title>
+  <dc:creator>Péter Rácz</dc:creator>
+  <link>https://peterracz.science/posts/2026-12-08-tablazat/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><mark>tl;dr: A táblázatból kinézni lehet, összehasonlítgatni nem annyira. Ha az olvasónak számokat kell összehasonlítania, rajzolj.</mark></p>
+<p>Hányan nem válaszoltak a népszámlálás vallási kérdésére, korsávonként, 2001-ben, 2011-ben és 2022-ben (<a href="../../posts/2026-11-30-nemvalaszolt-kor/index.html">innen</a>):</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># adatkezelés és ábrák</span></span>
+<span id="cb1-2"></span>
+<span id="cb1-3">d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_tsv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'dat/nem_valaszolt_age.tsv'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show_col_types =</span> F) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># korsávonként a nem válaszolók száma</span></span>
+<span id="cb1-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">transmute</span>(</span>
+<span id="cb1-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">kor =</span> TARSJELL1 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># korsáv</span></span>
+<span id="cb1-6">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_remove</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'^Y_?'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Y előtag ki</span></span>
+<span id="cb1-7">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_replace</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'-'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'–'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># nagykötőjel</span></span>
+<span id="cb1-8">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_replace</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'LT10'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0–9'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 10 alatt</span></span>
+<span id="cb1-9">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_replace</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'GE90'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'90+'</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 90 fölött</span></span>
+<span id="cb1-10">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_relevel</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'0–9'</span>), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># a legfiatalabbak elöl</span></span>
+<span id="cb1-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ev =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(TIME_PERIOD), <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># népszámlálás éve</span></span>
+<span id="cb1-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> NEM_VALASZOLT <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># nem válaszolók száma</span></span>
+<span id="cb1-13">  )</span>
+<span id="cb1-14"></span>
+<span id="cb1-15">d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_wider</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_from =</span> ev, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_from =</span> n) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># egy sor korsávonként, egy oszlop évenként</span></span>
+<span id="cb1-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">arrange</span>(kor) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># korsáv szerint sorba</span></span>
+<span id="cb1-18">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">big.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">' '</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'korsáv'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'2001'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'2011'</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'2022'</span>)) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ezres tagolás szóközzel</span></span></code></pre></div></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">korsáv</th>
+<th style="text-align: right;">2001</th>
+<th style="text-align: right;">2011</th>
+<th style="text-align: right;">2022</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0–9</td>
+<td style="text-align: right;">137 761</td>
+<td style="text-align: right;">286 090</td>
+<td style="text-align: right;">393 043</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10–19</td>
+<td style="text-align: right;">155 929</td>
+<td style="text-align: right;">324 663</td>
+<td style="text-align: right;">391 674</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">20–29</td>
+<td style="text-align: right;">209 641</td>
+<td style="text-align: right;">370 450</td>
+<td style="text-align: right;">501 108</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">30–39</td>
+<td style="text-align: right;">161 664</td>
+<td style="text-align: right;">483 127</td>
+<td style="text-align: right;">555 912</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">40–49</td>
+<td style="text-align: right;">177 841</td>
+<td style="text-align: right;">380 297</td>
+<td style="text-align: right;">676 210</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50–59</td>
+<td style="text-align: right;">126 700</td>
+<td style="text-align: right;">380 615</td>
+<td style="text-align: right;">523 804</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">60–69</td>
+<td style="text-align: right;">69 582</td>
+<td style="text-align: right;">266 874</td>
+<td style="text-align: right;">428 955</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">70–79</td>
+<td style="text-align: right;">47 870</td>
+<td style="text-align: right;">136 154</td>
+<td style="text-align: right;">266 008</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">80–89</td>
+<td style="text-align: right;">14 636</td>
+<td style="text-align: right;">62 455</td>
+<td style="text-align: right;">99 843</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">90+</td>
+<td style="text-align: right;">2 709</td>
+<td style="text-align: right;">8 119</td>
+<td style="text-align: right;">15 976</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Melyik korsávban volt a legtöbb nem válaszoló 2022-ben? És 2001-ben? Hol volt a legkevesebb 2011-ben? őőőőőőőő.</p>
+<div class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">p_bars <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">kor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_rev</span>(kor)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> kor, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> n, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> ev)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># korsáv, darabszám, év</span></span>
+<span id="cb2-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_col</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">position =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">position_dodge</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">75</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># évek egymás mellett</span></span>
+<span id="cb2-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> scales<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">label_number</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">big.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">' '</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ezres tagolás szóközzel</span></span>
+<span id="cb2-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_fill_viridis_d</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">end =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">85</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># sorrendi skála, a sárga túl világos lenne</span></span>
+<span id="cb2-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_bw</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># házi téma</span></span>
+<span id="cb2-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'korsáv'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'nem válaszolók száma'</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'népszámlálás'</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># feliratok</span></span>
+<span id="cb2-9"></span>
+<span id="cb2-10">p_bars <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># megjelenítés</span></span>
+<span id="cb2-11"></span>
+<span id="cb2-12"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggsave</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'thumbnail.png'</span>, p_bars, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">dpi =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">150</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># előnézeti kép a bloglistához</span></span></code></pre></div></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-bars" class="quarto-float quarto-figure quarto-figure-center anchored" width="2400">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bars-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://peterracz.science/posts/2026-12-08-tablazat/index_files/figure-html/fig-bars-1.png" id="fig-bars" class="img-fluid figure-img" width="2400">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-bars-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>40–49, 20–29, 90+. Két másodperc alatt megvan.</p>
+<p>A pontos számok kellenek? Mehetnek a függelékbe. Lásd még: Gelman, A., Pasarica, C. és Dodhia, R. (2002). Let’s practice what we preach: Turning tables into graphs. <em>The American Statistician</em>, 56(2), 121–130.</p>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>statisztika</category>
+  <category>ábrák</category>
+  <category>R</category>
+  <guid>https://peterracz.science/posts/2026-12-08-tablazat/</guid>
+  <pubDate>Mon, 07 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://peterracz.science/posts/2026-12-08-tablazat/thumbnail.png" medium="image" type="image/png" height="72" width="144"/>
+</item>
 <item>
   <title>A ggplot örömei I. Budaiak hazamennek.</title>
   <dc:creator>Péter Rácz</dc:creator>

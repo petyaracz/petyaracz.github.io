@@ -1,0 +1,57 @@
+---
+title: "Pusztába kiáltott szó III. Minden táblázat ábra."
+description: "Ugyanaz a harminc szám táblázatban és ábrán. Melyikből jön ki gyorsabban, hol a legnagyobb?"
+date: 2026-12-08
+categories: [statisztika, ábrák, R]
+image: thumbnail.png
+lang: hu
+---
+
+[tl;dr: A táblázatból kinézni lehet, összehasonlítgatni nem annyira. Ha az olvasónak számokat kell összehasonlítania, rajzolj.]{.mark}
+
+Hányan nem válaszoltak a népszámlálás vallási kérdésére, korsávonként, 2001-ben, 2011-ben és 2022-ben ([innen](../2026-11-30-nemvalaszolt-kor/index.qmd)):
+
+```{r setup}
+#| message: false
+library(tidyverse) # adatkezelés és ábrák
+
+d = read_tsv('dat/nem_valaszolt_age.tsv', show_col_types = F) |> # korsávonként a nem válaszolók száma
+  transmute(
+    kor = TARSJELL1 |> # korsáv
+      str_remove('^Y_?') |> # Y előtag ki
+      str_replace('-', '–') |> # nagykötőjel
+      str_replace('LT10', '0–9') |> # 10 alatt
+      str_replace('GE90', '90+') |> # 90 fölött
+      fct_relevel('0–9'), # a legfiatalabbak elöl
+    ev = factor(TIME_PERIOD), # népszámlálás éve
+    n = NEM_VALASZOLT # nem válaszolók száma
+  )
+
+d |>
+  pivot_wider(names_from = ev, values_from = n) |> # egy sor korsávonként, egy oszlop évenként
+  arrange(kor) |> # korsáv szerint sorba
+  knitr::kable(format.args = list(big.mark = ' '), col.names = c('korsáv', '2001', '2011', '2022')) # ezres tagolás szóközzel
+```
+
+Melyik korsávban volt a legtöbb nem válaszoló 2022-ben? És 2001-ben? Hol volt a legkevesebb 2011-ben? őőőőőőőő.
+
+```{r fig-bars}
+#| fig-width: 8
+#| fig-height: 4
+p_bars = d |>
+  mutate(kor = fct_rev(kor)) |>
+  ggplot(aes(y = kor, x = n, fill = ev)) + # korsáv, darabszám, év
+  geom_col(position = position_dodge(width = .8), width = .75) + # évek egymás mellett
+  scale_x_continuous(labels = scales::label_number(big.mark = ' ')) + # ezres tagolás szóközzel
+  scale_fill_viridis_d(end = .85) + # sorrendi skála, a sárga túl világos lenne
+  theme_bw() + # házi téma
+  labs(y = 'korsáv', x = 'nem válaszolók száma', fill = 'népszámlálás') # feliratok
+
+p_bars # megjelenítés
+
+ggsave('thumbnail.png', p_bars, width = 8, height = 4, dpi = 150) # előnézeti kép a bloglistához
+```
+
+40–49, 20–29, 90+. Két másodperc alatt megvan.
+
+A pontos számok kellenek? Mehetnek a függelékbe. Lásd még: Gelman, A., Pasarica, C. és Dodhia, R. (2002). Let's practice what we preach: Turning tables into graphs. *The American Statistician*, 56(2), 121–130.
