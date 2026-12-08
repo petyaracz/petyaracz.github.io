@@ -12,6 +12,8 @@ See also my [Google Scholar profile](https://scholar.google.com/citations?user=E
 
 ### 2026
 
+- Krisztina Sára Lukics, Dorka Dobó, [Péter Rácz]{.me} & Ágnes Lukács. (2026). “Re-evaluating the role of statistical learning: Domain-general predictors of language in typical and atypical development.” Cognitive Science 50(9): e70261. [link](https://onlinelibrary.wiley.com/doi/10.1111/cogs.70261){.pub}
+- Ágnes Lukács, [Péter Rácz]{.me}, Péter Varga & Krisztina Sára Lukics. (2026). “The effect of dynamic motion and simultaneous presentation on the statistical learning of nonadjacent dependencies in manual gesture sequences.” Scientific Reports. [link](https://www.nature.com/articles/s41598-026-61361-5){.pub}
 - [Rácz, Péter]{.me} & Péter Rebrus. (2026). “A magyar kvázianalitikus igei toldalékok ingadozó kötőhangzójának kvantitatív elemzése. [A quantitative analysis of the variable linking vowel in Hungarian quasi-analytic verbal suffixes]” [link](https://ojs.elte.hu/magyarnyelv/article/view/13404/11112){.pub} [github](https://github.com/petyaracz/Racz2026mondasz){.pub}
 - [Rácz, Péter]{.me}. (2026). “The communicative role of adjectives: Evidence from Hungarian”. Linguistics Vanguard. [link](https://www.degruyterbrill.com/document/doi/10.1515/lingvan-2025-0202/html){.pub} [preprint](files/lingvan_proof_racz.pdf){.pub} [github](https://github.com/petyaracz/Racz2026adjectivenoun){.pub}
 - [Rácz, Péter]{.me}. (2026). “Morphological variation and priming in Hungarian spontaneous dialogue”. Glossa Psycholinguistics. [link](https://escholarship.org/uc/item/0jp5z651){.pub} [github](https://github.com/petyaracz/Racz2026varjal){.pub}
