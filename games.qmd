@@ -1,0 +1,17 @@
+---
+title: "Games"
+---
+
+<!-- one card per game; each game lives in its own folder under games/ and is copied to the site untouched -->
+
+::: {.sw-grid}
+
+::: {.sw-card}
+### Pigs for the Ancestors: the video game
+
+Ritual, pigs and ecological collapse in a New Guinea valley, after Rappaport (1968). Ruin the ecosystem as fast as you can, or run three published models in the simulator.
+
+[Play](games/kaiko/){.pub} [Source](https://github.com/petyaracz/petyaracz.github.io/tree/master/games/kaiko){.pub}
+:::
+
+:::

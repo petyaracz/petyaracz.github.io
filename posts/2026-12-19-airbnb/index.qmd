@@ -1,0 +1,162 @@
+---
+title: "A ggplot örömei II. Rövid- és hosszútávú lakások Budapesten."
+description: "Hány Airbnb-lakás jut száz albérlő háztartásra a belső kerületekben? Interaktív térkép."
+date: 2026-12-19
+categories: [térkép, ábrák, R]
+image: thumbnail.png
+lang: hu
+resources:
+  - script/*.R
+execute:
+  warning: false
+  message: false
+---
+
+Az Airbnb egy oldal, ahol kibérelhetsz egy lakást pár éjszakára kevés pénzért. Főleg turisták használják. Volt egy olyan eredeti koncepció, hogy az emberek egyfajta gig economy keretein belül odaadogatják a kisszobát kedves ismeretleneknek, de mára lényegében a tömeges szálláskiadás bújtatott formájává vált, és komoly viták folynak róla minden olyan városban, ahol sok a turista, így Budapesten is.
+
+Ez remek alkalom arra, hogy ismét adatokat ábrázoljunk. Képzeljük el, hogy amellett szeretnénk érvelni, hogy ha nagyon drága az albi, és sok az airbnb, akkor gyanús, hogy egy csomó lakás eltűnt a hosszú távú lakáskiadásból. Hogyan tudjuk ezt egy ábrával alátámasztani?
+
+## Adatok
+
+Az Airbnb diskurzust egyik oldalról az oldalra feltett szállások száma és ára, másrészt a városra demográfiai jellemzői határozzák meg. Ezeket részint az **Inside Airbnb** projektből, részint pedig különféle magyar statisztikai adatokból tudjuk összelegózni. Ezek a források különböző évekből valók, ezért több évre szétkenve, de Budapesti kerületeket fogunk összevetni egymással.
+
+| Forrás | Tartalom | Időpont |
+|---|---|---|
+| [KSH Népszámlálás 2022](https://nepszamlalas2022.ksh.hu/) | népesség, bérlő és tulajdonos háztartások | 2022. október 1. |
+| KSH, a [HVG](https://hvg.hu/gazdasag/20260516_median-ber-jaras-kerulet-kulonbsegek) közlésében | nettó mediánbér | 2025 |
+| [Inside Airbnb](https://insideairbnb.com/budapest/) | hirdetések, árak, kerülethatárok | 2026. szeptember |
+
+Az **Inside Airbnb** egy borzasztóan hasznos független projekt: rendszeresen letölti az Airbnb nyilvános hirdetéseit, és városonként közzéteszi őket. Egy letöltés egyetlen nap állapotát mutatja. Az oldal jól kereshető és nagyon szép vizualizációk is vannak, ezeket mindenki csodálja meg.
+
+```{r}
+#| label: setup
+library(tidyverse) # wrangling
+library(sf) # polygons
+library(ggiraph) # interactive ggplot layers
+```
+
+[build_districts.R](script/build_districts.R)
+
+```{r}
+#| label: build
+#| eval: false
+#| file: script/build_districts.R
+```
+
+## Mérőszám
+
+Annak, hogy mekkora terhelést jelent az Airbnb a lakáspiacon, több mérőszáma is lehet. Többféleképpen lehet megmérhetővé tenni. Mi ezt használjuk: Hány Airbnb hirdetés jut egy albérlő háztartásra. (Aktív, egész lakást ajánló Airbnb-hirdetések száma 100 albérlős háztartásra. Aktív az a hirdetés, amely az elmúlt 12 hónapban legalább egy értékelést kapott. A szobakiadás nem számít, azt vesszük, hogy az nem versenyez az albérlettel.)
+
+```{r}
+#| label: geo
+central = c(1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14) # inner six plus the ring around them
+
+# Hungarian number format: space for thousands, comma for decimals
+numHu = function(x, accuracy = 1) {
+  scales::number(x, accuracy = accuracy, big.mark = ' ', decimal.mark = ',') # 33 454; 2,2
+}
+
+# Hungarian percentage
+pctHu = function(x) {
+  scales::percent(x, accuracy = 1, big.mark = ' ', decimal.mark = ',') # 31%
+}
+
+d = read_tsv('dat/districts.tsv', show_col_types = F) |> # one row per district
+  filter(district %in% central) |> # the twelve shown
+  mutate(
+    renting_households = rent_share * households, # the census RENT count
+    flats_per_100 = 100 * active_entire / renting_households, # active whole-flat listings per 100 renting households
+    wage_days = median_price / (median_wage / 30), # one night at the median listing in days of median net wage
+    tooltip = str_glue(
+      '<b>{label}</b><br>', # heading
+      'egy éjszaka: {numHu(wage_days, .1)} napi bér<br>', # median price over a day's median wage
+      '<b>{numHu(flats_per_100, .1)}</b> Airbnb-lakás 100 bérlő háztartásra<br>', # the fill
+      'népesség (2022): {numHu(population)}<br>', # census
+      'nettó mediánbér (2025): {numHu(median_wage)} Ft/hó<br>', # KSH via HVG
+      'bérlő / tulajdonos háztartás (2022): {pctHu(rent_share)} / {pctHu(own_share)}<br>', # census tenure
+      'Airbnb-hirdetés: {numHu(listings)}, ebből aktív egész lakás: {numHu(active_entire)}<br>', # Inside Airbnb
+      'medián ár: {numHu(median_price)} Ft/éj<br>', # Inside Airbnb
+      'több lakást kiadó vendéglátóktól: {pctHu(multi_host_share)}' # commercial operators
+    )
+  )
+
+geo = st_read('dat/neighbourhoods.geojson', quiet = T) |> # Inside Airbnb district polygons, WGS84
+  mutate(district = as.integer(as.roman(str_extract(neighbourhood, '^[IVX]+')))) |> # "VII. kerület" -> 7
+  filter(district %in% central) |> # the twelve central districts
+  inner_join(d, by = 'district') |> # attach the district table
+  st_transform(23700) # EOV, metres
+
+stopifnot(nrow(geo) == length(central)) # every central district has a polygon
+```
+
+```{r}
+#| label: flats
+d |> # the twelve central districts
+  arrange(desc(flats_per_100)) |> # most flats on Airbnb first
+  transmute(
+    kerület = label, # display name
+    `bérlő háztartás (2022)` = numHu(renting_households), # census
+    `aktív Airbnb-lakás` = numHu(active_entire), # Inside Airbnb
+    `100 bérlő háztartásra` = numHu(flats_per_100, .1), # the fill
+    `több lakást kiadó vendéglátóktól` = pctHu(multi_host_share) # commercial operators
+  ) |>
+  knitr::kable(align = 'lrrrr') # numbers right-aligned
+```
+
+## Térkép
+
+Ha egy számunk van, abban az a jó, hogy rá lehet tenni egy térképre. A térkép itt megint adja magát: a kerületek alakja és elhelyezkedése egy csomó más információt is bevonz a nézőben. Mivel csak tizenkét adatpont van (a belső kerületek), ezért egy adatpontra sok idő marad. A térkép ennek is jól megfelel azzal, hogy az adatpontok (a kerületek) baromi nagyok. Mivel a néző el fog időzni a térképen, rápakolhatunk mindenféle másodlagos adatot is. (Az egérrel egy kerületre mutatva megjelennek az adatai; kattintásra rögzül.)
+
+```{r}
+#| label: map
+drawMap = function(geo) {
+  ggplot(geo) + # one polygon per district
+    geom_sf_interactive(aes(fill = flats_per_100, tooltip = tooltip, data_id = district), colour = 'white', linewidth = .6) + # districts filled by the measure
+    geom_sf_text_interactive(aes(label = roman, colour = flats_per_100 > 10, tooltip = tooltip, data_id = district), size = 3.5, fontface = 'bold', fun.geometry = st_point_on_surface, show.legend = F) + # numerals inside each district
+    scale_fill_fermenter(palette = 'OrRd', direction = 1, breaks = c(2.5, 5, 10, 20), labels = c('2,5', '5', '10', '20'), limits = c(0, 40), name = 'Airbnb-lakás\n100 bérlő\nháztartásra') + # five bins, each roughly double the last; one warm ramp
+    scale_colour_manual(values = c(`FALSE` = 'grey15', `TRUE` = 'white'), guide = 'none') + # white numerals on the darkest districts
+    coord_sf(datum = NA) + # no graticule
+    theme_void() + # map, not chart
+    theme(legend.position = 'inside', legend.position.inside = c(.9, .85)) # legend in the empty top-right corner
+}
+
+hover_css = girafe_css(css = '', area = 'stroke:black;stroke-width:2px;') # outline the district under the pointer, keep its fill
+girafe(
+  ggobj = drawMap(geo), # the map
+  width_svg = 7, # inches
+  height_svg = 7, # inches
+  options = list(
+    opts_hover(css = hover_css), # the hovered district
+    opts_selection(type = 'single', css = hover_css), # click or tap to pin a district
+    opts_tooltip(css = 'background:#fff;color:#000;padding:6px 8px;border:1px solid #bbb;border-radius:3px;font-size:12px;', opacity = 1, use_fill = F) # plain white box
+  )
+)
+```
+
+```{r}
+#| label: thumbnail
+#| include: false
+ggsave('thumbnail.png', drawMap(geo), width = 7, height = 7, dpi = 150, bg = 'white') # preview image for the blog listing; theme_void has no background
+```
+
+## Mintázatok
+
+Az ábrán jól látszik, hogy az overtourism más hatásaitól is szenvedő hetedik kerület van a legrosszabb helyzetben minden mérőszám szerint. Érdekes lehet viszont, hogy a hatodik kerület nem marad el tőle sokban -- pedig itt elvileg már az Airbnb tiltás hatásait kellene látnunk valamennyire. Érdekes, hogy az első kerületet mennyire érinti a jelenség. Nincs olyan kerület, ahol ötven százalék alatt lenne a több lakást kiadó tulajdonosok által vitt szállások aránya, ami azt mutatja, hogy a cselédszobát mellékesért aranyos holland diáklányoknak kiadó idős néni koncepciója rosszul fedi a valós viszonyokat. 
+
+## Korlátok
+
+Fontos elmondani, hogy itt nem pálcát törünk az Airbnb felett, meg ez nem adatvezérelt feltárómunka, hanem egy ujjgyakorlat. El lehet képzelni egy másfajta térképet, amely az olcsón lakó turisták által becsatornázott gazdasági hasznot mutatja meg. Viszonylag triviális példa, bár itt nem támasztjuk alá adatokkal, hogy az utóbbi években kiderült, milyen sok budapesti éttermet tartanak el a turisták. Bár ezek egy része kizárólag rájuk épít, mások viszont a helyieknek is hiányoznának alighanem. A hangsúly itt azon van, hogyan tudunk adatokat egymás mellé pakolni úgy, hogy a végeredmény a néző, a befogadó számára érthető és érvényes legyen, és egy tiszta, általunk jól artikulált narratívát közvetítsen.
+
+- **Felső becslés:** nem minden Airbnb-lakást adnának ki bérlőknek; egy csomó lehet, hogy amúgy üresen állna.
+- **Alsó becslés:** az új és az értékelés nélküli hirdetések kimaradnak az aktívak közül.
+- **Évek:** a bérlő háztartások 2022-esek, a hirdetések 2026-osak. Ha két kerület nagyon más irányba mozgott ez alatt az idő alatt, az itt torzít.
+- **Háztartás, nem lakos:** a bérlő és tulajdonos arány háztartásokra vonatkozik; a maradék 1–2% egyéb jogcímen lakik.
+- **Bér:** a HVG a KSH-tól kérte el; nem derül ki, hogy csak a teljes munkaidősökre vonatkozik-e, és hogy lakóhely vagy munkahely szerinti-e. Napi bér: havi bér / 30.
+- **Ár:** a letöltés napján kért éjszakai ár, ebben a takarítás meg ezek nincsenek benne.
+
+## Források
+
+- KSH Népszámlálás 2022, WBH002 és WBS003 tábla: <https://nepszamlalas2022.ksh.hu/>
+- KSH, keresetek kerületenként: <https://www.ksh.hu/ksh-monitor/keresetek.html>
+- HVG, mediánbérek járásonként és kerületenként (KSH-adat): <https://hvg.hu/gazdasag/20260516_median-ber-jaras-kerulet-kulonbsegek>
+- Inside Airbnb, Budapest: <https://insideairbnb.com/budapest/>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Kaiko simulator</title>
+<meta name="claude:search" content="A retro arcade game and simulation about the pig festival cycle of the Tsembaga Maring, after Rappaport's Pigs for the Ancestors. Players enter a name and try to ruin the ecosystem in the fewest years, for a negative score on an upside-down high score table. A free simulator mode runs three published models with charts and outcome maps. Dusk forest title screen with a worried pig and a pleased ancestor. Also: system dynamics, human ecology, kaiko.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@450;600;750&family=Special+Elite&family=Young+Serif&display=swap">
+<style>
+/* Crimson is the rumbim plant, whose planting makes the truce. Violet = people, orange = pigs, green = soil, everywhere. */
+:root{color-scheme:light dark;--rum:light-dark(#8c1440,#5e0d2c);--rumi:#ffe4ea;--ink:light-dark(#23201a,#f3eee2);--bg:light-dark(#fff,#1b1a17);--soft:light-dark(#68614f,#b9b09b);--line:light-dark(#e5e0d3,#3b382f);--axis:light-dark(#b3ab98,#6b6454);--band:light-dark(#e9f1e4,#22291f);
+--ppl:light-dark(#6a4ce2,#9887ef);--pig:light-dark(#f47230,#e76624);--soil:light-dark(#2f8a3c,#4da95a);--hot:light-dark(#c2185b,#f0608f);--night:#12392c;--on:#eef7e6;--lit:#ffc845}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 16px/1.48 "Hanken Grotesk","Segoe UI",Helvetica,sans-serif;overflow-x:clip}
+h1,h2,legend{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:17px;font-weight:750;line-height:1.25;margin:0}p{margin:0}
+button,select{font:600 15.5px/1.1 "Hanken Grotesk","Segoe UI",Helvetica,sans-serif;color:inherit;min-height:44px;border-radius:22px;border:2px solid var(--axis);background:none;padding:0 15px;cursor:pointer}
+select{background:var(--bg);width:100%;font-weight:450;border-radius:8px;padding:0 10px;font-size:16px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{padding-inline:max(16px,calc((100vw - 1320px)/2))}
+svg text{font-family:"Hanken Grotesk","Segoe UI",Helvetica,sans-serif;font-size:13px;fill:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="title">
+<style>
+#front{position:fixed;inset:0;z-index:20;overflow:auto;background:#0a1f1c;color:#ffeeda;color-scheme:dark;display:grid;--hot:#ff9ab8}
+#front>svg.back{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:relative;min-height:100%;padding:clamp(16px,4vh,44px) 16px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.tw{font:400 clamp(22px,4.2vw,42px)/1.15 "Special Elite","Courier New",Courier,monospace}
+.vec{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.4vh,14px) clamp(18px,3.4vw,44px);margin:clamp(10px,2.4vh,24px) 0 clamp(8px,1.6vh,14px)}
+.vec svg{height:var(--h,clamp(54px,min(13vw,15vh),124px));width:auto;display:block;overflow:visible}
+.ks{font-size:clamp(17px,2.1vw,22px);color:#e7c3b4}
+#front button{border-color:#ffeeda88}
+#go{position:relative;background:#ffc845;border:0;color:#23201a;font:400 21px/1 "Special Elite","Courier New",monospace;min-height:58px;padding:4px 34px 0;border-radius:6px;box-shadow:0 5px 0 #a3601a}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #a3601a}
+#go span{animation:bl 1.3s steps(2,jump-none) infinite}@keyframes bl{0%{opacity:1}100%{opacity:.5}}
+.menu{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:clamp(10px,3vh,30px)}.menu div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.menu div button{background:#0a1f1ccc}
+.cast{margin-top:auto;width:min(1080px,100%);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.cast svg{display:block;overflow:visible}.cast .hg{width:clamp(150px,min(36vw,46vh),390px)}.cast .an{width:clamp(130px,min(29vw,42vh),320px)}
+.float{animation:fl 4.5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-12px)}}
+.drop{animation:dr 2.6s ease-in infinite}@keyframes dr{0%{transform:translateY(-6px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+.card{background:#0a1f1ceb;border:2px solid #ffeeda55;border-radius:10px;padding:clamp(16px,3vw,28px);width:min(680px,100%);text-align:left}
+.card p+p,.card form{margin-top:12px}.card h2{font-size:24px;margin-bottom:10px}
+.who{display:flex;gap:8px}.who input{flex:1;font:450 17px/1 "Hanken Grotesk",sans-serif;min-height:48px;padding:0 14px;border-radius:8px;border:2px solid #ffeeda88;background:#ffeeda;color:#23201a}
+#plist{display:grid;gap:6px;margin:8px 0 18px;max-height:34vh;overflow:auto}#plist>div{display:flex;gap:6px}#plist button{border-radius:8px}#plist .pk{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-weight:600}#plist .pk span:last-child{font-weight:450;color:#e7c3b4;white-space:nowrap}
+.tb{display:grid;grid-template-columns:46px minmax(0,1fr) auto;font-size:16px}.tb>*{padding:8px 10px 8px 0;border-bottom:1px solid #ffeeda2e}.tb b{font:400 22px/1.2 "Special Elite","Courier New",monospace;text-align:right;color:#ffc845}.tb .n{color:#e7c3b4;font-variant-numeric:tabular-nums}.tb .me{background:#8c1440;}.tb .n{padding-left:8px}.tb small{display:block;color:#cdb3a6;font-size:14px}
+.fine{font-size:14px;color:#e7c3b4}
+#over{position:fixed;inset:0;z-index:15;display:grid;place-items:center;overflow:auto;background:#0a1f1cb8;padding:16px;color:#ffeeda;color-scheme:dark}
+#over .card{text-align:center;background:#0a1f1cf5}#over .vec{--h:clamp(44px,9vw,72px);margin:4px 0 14px}#over .big{font:400 clamp(44px,9vw,68px)/1 "Special Elite","Courier New",monospace;color:#ffc845;margin:10px 0}#over .tb{text-align:left;margin:16px 0}#over button{border-color:#ffeeda88}
+#over .go2,.who button{background:#ffc845;color:#23201a;border-color:#ffc845!important}
+body[data-mode=title],body[data-mode=who],body[data-mode=table]{overflow:hidden}
+body[data-mode=game] :is(.sub,#exps,.band,#modelbox,#sh1,#sh2){display:none}
+body:not([data-mode=game]) .gameonly{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}.bar button{border-color:#ffe4ea88}
+</style>
+<section id="front" aria-label="Title screen">
+  <svg class="back" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="scr" id="s-title">
+    <p class="tw">Pigs for the ancestors</p>
+    <h1 class="vec" data-v="THE VIDEO GAME" aria-label="The video game" style="line-height:0"></h1>
+    <p class="ks">Kaiko simulator</p>
+    <div class="menu"><button id="go"><span>Press start</span></button><div><button id="t-table">High scores</button><button id="t-sim">Just the simulator</button></div></div>
+    <div class="cast" aria-hidden="true"><svg class="hg" viewBox="0 0 350 270"></svg><svg class="an" viewBox="0 0 320 350"></svg></div>
+  </div>
+  <div class="scr" id="s-who" hidden>
+    <h2 class="vec" data-v="WHO ARE YOU" aria-label="Who are you" style="--h:clamp(38px,8vw,66px)"></h2>
+    <div class="card">
+      <div id="oldp"><h2>Play again as</h2><div id="plist"></div></div>
+      <h2>New player</h2>
+      <form class="who" id="newp"><input id="pname" maxlength="24" autocomplete="off" placeholder="Your name" aria-label="Your name"><button>Play</button></form>
+      <p class="fine" id="pmsg" role="status"></p>
+      <p class="fine" id="where"></p>
+    </div>
+    <div class="menu"><div><button data-back>Back</button></div></div>
+  </div>
+  <div class="scr" id="s-table" hidden>
+    <h2 class="vec" data-v="HALL OF SHAME" aria-label="Hall of shame" style="--h:clamp(38px,8vw,66px)"></h2>
+    <div class="card"><p>Lowest score wins. The valley should last 500 years: your score is how many of those you cost it.</p><div class="tb" id="tb1" style="margin-top:14px"></div><p class="fine">Names with a note beside them are made up, but their scores are real runs of the model.</p></div>
+    <div class="menu"><div><button data-back>Back</button><button id="tb-play">Press start</button></div></div>
+  </div>
+</section>
+<div id="over" hidden role="dialog" aria-modal="true" aria-labelledby="ov-t"><div class="card"><h2 class="vec" id="ov-v"></h2><p id="ov-t" style="font-size:19px"></p><p class="big" id="ov-s"></p><p id="ov-r"></p><div class="tb" id="tb2"></div><div class="bt" style="justify-content:center"><button class="go2" id="ov-again">Play again</button><button id="ov-table">High scores</button><button id="ov-watch">Keep watching</button></div></div></div>
+<style>
+header{background:var(--rum);color:var(--rumi);padding-block:20px 16px}
+h1{font-size:clamp(32px,4.4vw,46px)}
+.sub{max-width:76ch;margin:8px 0 14px}
+#exps{display:flex;flex-wrap:wrap;gap:6px}#exps button{border-color:#ffe4ea88}#exps [aria-pressed=true]{background:var(--rumi);color:#6d0f32;border-color:var(--rumi)}
+#note{margin-top:12px;max-width:88ch;min-height:3em;font-size:17px}
+header :focus-visible{outline-color:var(--lit)}
+</style>
+<header class="w">
+  <div class="bar"><h1>Kaiko simulator</h1><button id="quit">Title screen</button></div>
+  <p class="sub">Roy Rappaport argued that the Tsembaga of New Guinea kept their numbers within what the land could bear through a ritual cycle: raise pigs, hold a year-long pig festival (the kaiko), go to war, make a truce, start again. These are three published models of that claim, for you to strain.</p>
+  <div id="exps" role="group" aria-label="Experiments"></div>
+  <p id="note" role="status"></p>
+</header>
+
+<style>
+#lab{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.scene{background:var(--night);color:var(--on);display:flex;flex-direction:column;padding:0 0 12px}
+#hill{width:100%;height:auto;display:block}
+#hill text{fill:#23201a;font-weight:600;font-size:14px}
+.pl{transition:fill .25s}.tr{transition:opacity .3s}
+#rum{transition:opacity .4s}
+.ic{transition:opacity .25s}
+.run{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 16px 0 max(16px,calc((100vw - 1320px)/2))}
+.run button{border-color:#5f8a74}.run select{width:auto;background:var(--night);border-color:#5f8a74}
+#play{background:var(--lit);border-color:var(--lit);color:#23201a;min-width:88px}
+#clock{font:400 24px/1 "Young Serif",Georgia,serif;margin-left:auto;white-space:nowrap}
+.charts{padding:14px max(16px,calc((100vw - 1320px)/2)) 14px 20px;display:flex;flex-direction:column;gap:12px}
+.now{display:flex;gap:6px 24px;flex-wrap:wrap}.now div{line-height:1.2}.now b{display:block;font:400 30px/1.05 "Young Serif",Georgia,serif}.now span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px}
+.fig svg{display:block;width:100%;touch-action:pan-y}.cap{color:var(--soft);font-size:14px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:260px;display:none;white-space:pre-line}
+@media(max-width:640px){#lab{grid-template-columns:1fr}.charts{padding-inline:16px}}
+</style>
+<main>
+<div id="lab">
+  <section class="scene" aria-label="The territory">
+    <svg id="hill" viewBox="0 0 600 560" role="img" aria-label="Hillside with garden plots and regrowing forest above a village of people and pigs"></svg>
+    <div class="run"><button id="play">Run</button><button id="step">Ten years</button><button id="again">Restart</button><select id="speed" aria-label="Speed"><option value="1">Slow</option><option value="3">Normal</option><option value="10">Fast</option></select><span id="clock"></span></div>
+  </section>
+  <section class="charts" aria-label="Results">
+    <div class="now"><div><b id="n-h"></b><span style="--c:var(--ppl)">people</span></div><div><b id="n-p"></b><span style="--c:var(--pig)">pigs</span></div><div><b id="n-s"></b><span style="--c:var(--soil)">soil fertility</span></div><div><b id="n-g"></b>years between festivals</div></div>
+    <div class="fig"><h3>People and pigs</h3><svg id="c-n" height="214"></svg><p class="cap" id="capn"></p></div>
+    <div class="fig"><h3>Soil fertility, share of untouched forest</h3><svg id="c-s" height="112"></svg></div>
+    <div class="fig" id="f-t"><h3>What sets off the next festival</h3><svg id="c-t" height="112"></svg><p class="cap">Each line is trouble as a share of what people will put up with. Whichever reaches 100% first starts a festival.</p></div>
+  </section>
+</div>
+
+<style>
+#set{border-top:1px solid var(--line);padding-block:22px 28px}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 30px;margin-bottom:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px 30px}
+.f{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-content:start}.f>input,.f>select,.f>small{grid-column:1/-1}.f label{font-weight:600}.f output{font-weight:750;font-variant-numeric:tabular-nums}.f small{color:var(--soft);font-size:13.5px;line-height:1.3}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--hot);cursor:pointer}
+.bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+</style>
+<section id="set" class="w">
+  <div class="top"><div class="f" id="modelbox"><label for="model">Model</label><span></span><select id="model"><option value="91">Kampmann 1991, the repaired model</option><option value="73">Shantzis and Behrens 1973, the original</option><option value="98">Anderies 1998, the simpler one</option></select><small>Changing the model restarts the run. Everything else changes it as it goes.</small></div>
+  <div class="f"><label for="rule">What keeps numbers down</label><span></span><select id="rule"></select><small id="rulehelp"></small></div></div>
+  <div class="cols" id="sl"></div>
+  <div class="bt"><button id="sh1">Half the people die</button><button id="sh2">Blight takes a third of the soil</button><button id="dflt">Reset settings</button></div>
+</section>
+
+<style>
+.band{background:var(--band);padding-block:28px 32px}
+.band>p{max-width:80ch;margin-top:8px}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 26px;margin-top:18px}
+.maps svg{display:block;width:100%;cursor:crosshair}.maps b{font-weight:750}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:15px}.lg span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-2px;box-shadow:0 0 0 1px light-dark(#0003,#fff4)}
+:root{--o-hold:light-dark(#0b6b3a,#35b36a);--o-crash:light-dark(#f5a35c,#b4561c);--o-fade:light-dark(#fff,#0f0e0c);--o-shrink:light-dark(#bcb5a4,#57513f);--o-grow:light-dark(#a996f5,#7d68dd)}
+</style>
+<section class="band w"><h2 id="mh">The ritual works only if it can feel the crowd</h2>
+  <p id="mp"></p>
+  <div class="lg"><span style="--c:var(--o-hold)">Holds steady</span><span style="--c:var(--o-crash)">Soil collapses</span><span style="--c:var(--o-shrink)">Slowly shrinks</span><span style="--c:var(--o-fade)">Dies out</span><span style="--c:var(--o-grow)">Still growing</span></div>
+  <div class="maps" id="maps"></div>
+  <p class="cap" id="mc"></p>
+</section>
+
+<style>
+.notes{padding-block:32px 44px}.ng{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 46px;margin-top:18px}
+.notes h3{font-size:19px;margin-bottom:6px}.notes p{max-width:66ch;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead th{font-weight:600;color:var(--soft);font-size:14px}
+details{margin-top:18px}summary{min-height:44px;font-weight:750;cursor:pointer;padding-top:10px}.scroll{overflow:auto;max-height:360px;margin-top:8px}a{color:inherit}
+</style>
+<section class="notes w"><h2>How far to trust it</h2><div class="ng">
+  <div><h3>The models run as published</h3>
+    <table><thead><tr><th></th><th>Published</th><th>Here</th></tr></thead><tbody>
+    <tr><td>1973, people in the cycle</td><td>221 to 241</td><td>219 to 240</td></tr><tr><td>1973, better health: peak</td><td>425, year 119</td><td>423, year 120</td></tr><tr><td>1991, people in the cycle</td><td>193 to 211</td><td>192 to 212</td></tr><tr><td>1991, better health: peak</td><td>367, year 275</td><td>369, year 276</td></tr><tr><td>1998, people per hectare</td><td>.41 to .49</td><td>.40 to .47</td></tr></tbody></table>
+    <p class="cap" style="margin-top:8px">Published values for 1973 and 1991 are read off Kampmann's graphs, so they are good to a few people either way.</p></div>
+  <div><h3>The 1973 cycle was an artefact of its clock</h3>
+    <p>Kampmann found this. The 1973 model computes one step a year. Compute it eight times a year and the neat eleven-year festivals turn into one nearly every year, while both populations drift down. Festivals stopped the moment pigs dipped under the limit, so only the coarse step let enough pigs die.</p>
+    <p>His 1991 version commits each festival to finishing the job. The cycle then survives a fine clock.</p></div>
+  <div><h3>What regulates is crowding, not ritual</h3>
+    <p>Garden raids rise with people times pigs, so they come sooner when the valley is full. That is the one absolute ceiling in the model, as Kampmann notes. Workload depends only on pigs per person, and a calendar on nothing at all, so neither can tell 200 people from 400.</p>
+    <p>Anderies reached the matching result in 1998: war steadies his model only if its death rate climbs with density.</p>
+    <p>The disease rule is my addition. It spreads the same deaths evenly over the years, scaled by crowding, and copes with more settings than the ritual does. So the ritual could do the job, but nothing here shows that it was needed.</p></div>
+  <div><h3>What I filled in</h3>
+    <p>The paper by Anderies leaves out several constants and the exact shape of his festival and war functions. I took the shapes from code posted by Arizona State University, and fitted the birth rate, work response and war strength to his Figure 14. Other values might fit as well. His ritual-free runs use a birth rate of 2%, not the 3.5% set here.</p>
+    <p>Growth between and beyond the published health levels is interpolated. The calendar and disease rules are in none of the papers.</p></div>
+  <div><h3>What this cannot tell you</h3>
+    <p>All three models are tuned to one community, seen around one festival. They show whether Rappaport's argument hangs together. They are no evidence that it is true, and the modelled cycle is tuned to look like the one he described.</p></div>
+  <div><h3>Sources</h3>
+    <p>R. A. Rappaport (1968), Pigs for the Ancestors, Yale University Press.</p>
+    <p>S. B. Shantzis and W. W. Behrens (1973), Population control mechanisms in a primitive agricultural society, in Toward Global Equilibrium, 257–288. Run from Kampmann's listing.</p>
+    <p>C. Kampmann (1991), <a href="https://doi.org/10.1002/sdr.4260070205">Replication and revision of a classic system dynamics model</a>, System Dynamics Review 7(2), 159–198.</p>
+    <p>J. M. Anderies (1998), <a href="https://doi.org/10.1006/jtbi.1998.0681">Culture and human agro-ecosystem dynamics</a>, Journal of Theoretical Biology 192, 515–530; <a href="https://seslibrary.asu.edu/node/784">code by J. Yu and M. Bozicevic</a>.</p></div>
+</div>
+<details><summary>Numbers for this run</summary><button id="csv">Copy as CSV</button><div class="scroll"><table id="tab"></table></div></details>
+</section>
+</main>
+<style>
+#dock{position:fixed;inset:auto 0 0;z-index:5;background:var(--night);color:var(--on);display:none;align-items:center;gap:6px 18px;padding-block:8px max(8px,env(safe-area-inset-bottom,0px));font-weight:600}
+#dock.on{display:flex}#dock svg{flex:1;height:44px;max-width:560px}#dock span{white-space:nowrap;line-height:1.25}#dock button{border-color:#5f8a74}
+</style>
+<div id="dock" class="w" aria-hidden="true"><button id="play2" tabindex="-1">Run</button><span id="dk"></span><svg id="ds"></svg></div>
+<div id="tip"></div>
+
+<script id="models">
+// Three published models of the Tsembaga Maring, stepped with settings that can change mid-run. No DOM access.
+//  '73  Shantzis & Behrens (1973) and '91  Kampmann (1991): from the DYNAMO listings in System Dynamics Review 7(2), 159-198.
+//  '98  Anderies (1998), J. theor. Biol. 192, 515-530: equations from the paper; the two piecewise ritual functions and the soil cut-off from the code
+//       posted by Yu & Bozicevic (ASU SES Library, node 784); birth rate, work response and war scale fitted here to his Figure 14.
+const tab = (T, x, lo, hi) => { const n = T.length - 1, p = Math.max(0, Math.min(n, (x - lo) / (hi - lo) * n)), i = Math.min(n - 1, Math.floor(p)); return T[i] + (T[i + 1] - T[i]) * (p - i); };
+const DFPC = 742e3, DFPP = 590e3, Y0 = 4.4e6, INC = 1.8e-4; // calories a person and a pig want in a year; calories per acre at full fertility; incidents per pig per person
+const YRT = [400, 140, 105, 80, 60, 45, 34, 25, 20, 17, 16];
+const IT73 = [1, .25, .125, .0834, .0625, .05, .0417], DR73 = [.5, .15, .06, .02, 0, 0, 0], PIG73 = [-.15, .11, .13, .14], H73 = [[-.3, -.07, .011, .013], [-.3, -.007, .013, .015], [-.3, 0, .02, .02]];
+const IT91 = [0, .25, .5, .7, .8, .9, .95, .99, 1], DR91 = [0, .05, .15, .3, .45, .49, .5], PIG91 = [-.15, -.1, -.046, 0, .058, .11, .114, .118, .122, .126, .13, .132, .134, .136, .138, .14];
+const H91 = [[-.3, -.25, -.21, -.16, -.12, -.07, -.054, -.038, -.02, 0, .011, .0114, .0118, .0122, .0126, .013], [-.3, -.241, -.183, -.124, -.066, -.007, -.003, .001, .005, .009, .013, .0134, .0138, .0142, .0146, .015], [-.3, -.24, -.18, -.12, -.06, 0, .004, .008, .012, .016, .02, .02, .02, .02, .02, .02]];
+// The health tables differ mostly by growth when fed. h runs through them continuously: 0, 1 and 2 are the published runs.
+const health = (H, h, x, hi) => { if (h <= 0) { const v = tab(H[0], x, 0, hi); return v > 0 ? v * (1 + h) : v; } if (h <= 1) return tab(H[0], x, 0, hi) * (1 - h) + tab(H[1], x, 0, hi) * h; if (h <= 2) return tab(H[1], x, 0, hi) * (2 - h) + tab(H[2], x, 0, hi) * (h - 1); const v = tab(H[2], x, 0, hi); return v > 0 ? v * h / 2 : v; };
+
+const M73 = {
+  init: () => ({ t: 0, hp: 196, pp: 40, y: Y0, py: Y0, dl: 0 }),
+  P: { rule: 'pigs', health: 0, toll: .12, inc: 6, land: 972, dt: 1, every: 10 },
+  step(s, P) { // one time step; returns the state at its start
+    const dt = P.dt, { hp, pp, y } = s, fnh = hp * DFPC, fn = fnh + pp * DFPP, I = tab(IT73, s.py * P.land / fn, 0, 24), f = P.land * y * I, fpc = f >= fnh ? DFPC : f / hp, fpp = (f - fpc * hp) / Math.max(pp, 1e-6);
+    const cull = 1 - .2 * hp / Math.max(pp, 1e-6), on = P.rule === 'clock' ? cull > 0 && Math.floor((s.t + dt) / P.every) > Math.floor(s.t / P.every) : INC * pp * hp >= P.inc || pp / hp >= 1, cpf = on ? cull : 0, hdw = cpf >= 1e-5 && P.rule !== 'peace' ? P.toll : 0, out = s.dl / 1.5;
+    const r = { t: s.t, hp, pp, soil: y / Y0, work: I, inc: INC * pp * hp / P.inc, lab: pp / hp, fest: cpf > 0 ? 1 : 0, food: fpc / DFPC };
+    s.dl += dt * (hdw - out); s.hp = Math.max(0, hp + dt * hp * (health(H73, P.health, fpc, 1113e3) - out)); s.pp = Math.max(0, pp + dt * pp * (tab(PIG73, fpp, 0, 885e3) - INC * hp - cpf));
+    s.y += dt * ((Y0 - y) / tab(YRT, y / Y0, 0, 1) - tab(DR73, 1 / I, 0, 24) * y); s.py += dt * (y - s.py) / 5; s.t += dt; return r;
+  }
+};
+const M91 = {
+  init: () => ({ t: 0, hn: 196, hw: 0, pn: 40, ps: 0, y: Y0, py: Y0 }),
+  P: { rule: 'pigs', health: 0, toll: .1, inc: 6, lab: 5, land: 972, every: 9, dt: .125 },
+  step(s, P) {
+    const dt = P.dt, hp = s.hn + s.hw, pp = s.pn + s.ps, y = s.y, fnh = hp * DFPC, fn = fnh + pp * DFPP, I = tab(IT91, fn / (s.py * P.land), 0, 2), f = P.land * y * I, fpc = Math.min(DFPC, f / Math.max(hp, 1e-6)), fpp = (f - fpc * hp) / Math.max(pp, 1e-6);
+    const keep = .2 * hp, lab = s.pn / Math.max(keep, 1e-6) / P.lab, inc = INC * s.pn * s.hn / P.inc;
+    const fest = P.rule === 'clock' ? Math.floor((s.t + dt) / P.every + 1e-9) > Math.floor(s.t / P.every + 1e-9) : lab >= 1 || P.rule !== 'labour' && inc >= 1;
+    const war = fest && P.rule !== 'peace' && P.rule !== 'steady', thw = war ? hp * P.toll : 0, pts = fest ? Math.max(0, pp - keep) : 0;
+    const sick = P.rule === 'steady' ? P.toll / 9.35 * hp / 200 : 0; // same toll spread evenly over the years, rising with crowding; 9.35 years is the base run's cycle
+    const r = { t: s.t, hp, pp, soil: y / Y0, work: I, inc, lab, fest: fest ? 1 : 0, food: fpc / DFPC };
+    const nb = hp * (health(H91, P.health, fpc / DFPC, 1.5) - sick), npb = pp * tab(PIG91, fpp / DFPP, 0, 1.5);
+    s.hn = Math.max(0, s.hn + dt * nb - thw); s.hw += thw - dt * s.hw / .3; s.pn = Math.max(0, s.pn + dt * npb - pts); s.ps += pts - dt * s.ps / .3;
+    s.y += dt * ((Y0 - y) / tab(YRT, y / Y0, 0, 1) - tab(DR91, I, 0, 1.2) * y); s.py += dt * (y - s.py) / 5; s.t += dt; return r;
+  }
+};
+const K98 = 1.219 / (Math.pow(.8, .3) * Math.pow(18.15, .7)), AC = 364;
+const gK = x => x < .030816312 ? -562.5 * x * x + 33.75 * x + .7 : x < .96918369 ? -.918350703 * x + 1.234175351 : 562.5 * x * x - 1091.25 * x + 529.6, dK = x => x < .030816312 ? 33.75 - 1125 * x : x < .96918369 ? -.918350703 : 1125 * x - 1091.25;
+const gW = x => x < .050139 ? 120 * x - 1200 * x * x : x < .94986 ? 3.01678 - .333436 * x : 1200 * (x - .9) ** 2 - 120 * (x - .9) + 5.7, dW = x => x < .050139 ? 120 - 2400 * x : x < .94986 ? -.333436 : 2400 * (x - .9) - 120;
+const M98 = {
+  init: () => ({ t: 0, x: .56, y: .8, p: .2, h: 0, w: 0, c: .09 }),
+  P: { rule: 'crowd', birth: .035, war: .25, plastic: 1, cmax: .25, regrow: .2, pigs: .2, dt: .01 },
+  step(s, P) {
+    const dt = P.dt, rit = P.rule !== 'none', { x, y, p, c } = s, soil = y <= 0 ? 0 : y < .05 ? Math.pow(.05, .3) * y / .05 : Math.pow(y, .3), e = K98 * Math.pow(Math.max(0, c * x * AC), .7) * soil;
+    const need = rit ? x + p : x * 444 / 204, q = e / need, kill = rit ? P.war * Math.max(0, s.w) ** 3 * (P.rule === 'crowd' ? x : .45) : 0;
+    const r = { t: s.t, hp: x * AC, pp: (rit ? p : x * 240 / 204) * AC, soil: y, work: c, inc: rit ? p / x / 1.21 : 0, lab: 0, fest: rit && s.h > .5 ? 1 : 0, war: s.w > .5 ? 1 : 0, food: q };
+    s.x = Math.max(1e-6, x * Math.exp(dt * (P.birth - 4.9 * Math.exp(-5.7 * q) - kill))); s.y = Math.max(1e-5, y + dt * (P.regrow * y * (1 - y) - .03 * e));
+    s.c = Math.max(0, c + dt * P.plastic * (1 - q) * (P.cmax - c));
+    if (rit) { const fh = 5 * (p / x - gK(s.h)), fw = 5 * (x / p - gW(s.w) - 1); s.h += dt * fh / (1 + dt * 5 * Math.max(0, dK(s.h))); s.w += dt * fw / (1 + dt * 5 * Math.max(0, dW(s.w))); s.p = Math.max(1e-7, p * Math.exp(dt * (P.pigs - 3 * s.h ** 3))); }
+    s.t += dt; return r;
+  }
+};
+const MODELS = { 73: M73, 91: M91, 98: M98 };
+function advance(m, s, P, yrs, rows, every = .25) { // run on, storing a row each quarter-year; festivals between rows are kept
+  const M = MODELS[m], n = Math.max(1, Math.round(yrs / P.dt)), k = Math.max(1, Math.round(every / P.dt)); let f = 0, w = 0;
+  for (let i = 0; i < n; i++) { const r = M.step(s, P); f |= r.fest; w |= r.war || 0; if (i % k === k - 1 || k === 1) { r.fest = f; r.war = w; rows.push(r); f = 0; w = 0; } }
+  return rows;
+}
+// What became of the run: judged on its last 100 years.
+function verdict(rows) {
+  const T = rows[rows.length - 1].t, e = rows.filter(r => r.t > T - 100), a = k => e.reduce((s, r) => s + r[k], 0) / e.length, soil = a('soil'), hp = a('hp'), mn = Math.min(...rows.map(r => r.soil));
+  if (mn < .35) return 'crash'; if (hp < 60) return 'fade'; const h = rows.filter(r => r.t > T - 200 && r.t <= T - 100), b = h.reduce((s, r) => s + r.hp, 0) / h.length, d = hp / b - 1; return d > .03 ? 'grow' : d < -.03 ? 'shrink' : 'hold';
+}
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), KEY = 'kaiko-sim-1', still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// growth when fed, per year, to the models' health setting (published runs: 1.1%, 1.3%, 2%)
+const H = g => g <= .011 ? g / .011 - 1 : g <= .013 ? (g - .011) / .002 : g <= .02 ? 1 + (g - .013) / .007 : 2 * g / .02;
+const pc = (v, d = 0) => (v * 100).toFixed(d) + '%';
+const G = { k: 'g', n: 'Growth when well fed, a year', min: .004, max: .024, step: .001, f: v => pc(v, 1), h: 'Births less deaths. Published runs: 1.1%, then 1.3% and 2% for better health.' };
+const DEF = {
+  91: { rule: 'pigs', g: .011, toll: .1, inc: 6, ppl: 1, every: 9, land: 972, dt: .125 }, 73: { rule: 'pigs', g: .011, toll: .12, inc: 6, every: 11, land: 972, dt: 1 }, 98: { rule: 'crowd', birth: .035, war: .25, plastic: 1, cmax: .25, regrow: .2, pigs: .2, dt: .005 }
+};
+const toP = (m, q) => m === '98' ? { ...q } : { ...q, health: H(q.g), lab: (q.ppl || 1) / .2 };
+const RULES = {
+  91: { pigs: ['Festival and war when pigs cause trouble', 'Garden raids or workload start a festival. As Kampmann modelled it.'], labour: ['The same, but only workload counts', 'Garden raids are ignored. Only pigs per person matter.'], clock: ['Festival and war on a fixed calendar', 'The pigs have no say. War takes the same share each time.'], steady: ['Festivals, but crowding disease instead of war', 'The same deaths, spread over the years and rising with density.'], peace: ['Festivals, but nobody dies in war', 'Pigs are culled, people are not.'] },
+  73: { pigs: ['Festival and war when pigs cause trouble', 'As Shantzis and Behrens modelled it.'], clock: ['Festival and war on a fixed calendar', 'The pigs have no say.'], peace: ['Festivals, but nobody dies in war', 'Pigs are culled, people are not.'] },
+  98: { crowd: ['War kills a larger share when crowded', 'The assumption Anderies shows is needed.'], share: ['War kills a fixed share', 'The assumption he shows is not enough.'], none: ['No pig festivals and no war', 'Only hunger limits numbers.'] }
+};
+const SL = {
+  91: [G, { k: 'toll', n: 'Share killed in each war', min: 0, max: .3, step: .005, f: v => pc(v, 1), if: q => !['steady', 'peace'].includes(q.rule) }, { k: 'toll', n: 'Share lost to disease per nine years', min: 0, max: .3, step: .005, f: v => pc(v, 1), h: 'At 200 people. Higher when more crowded.', if: q => q.rule === 'steady' }, { k: 'inc', n: 'Garden raids put up with, a year', min: 2, max: 14, step: .5, f: v => v, if: q => q.rule !== 'clock' && q.rule !== 'labour' }, { k: 'ppl', n: 'Pigs put up with, per person', min: .4, max: 2, step: .05, f: v => (+v).toFixed(2), if: q => q.rule !== 'clock' }, { k: 'every', n: 'Years between festivals', min: 4, max: 25, step: .5, f: v => v, if: q => q.rule === 'clock' }, { k: 'land', n: 'Land they can farm, acres', min: 500, max: 3000, step: 4, f: v => v }],
+  73: [G, { k: 'toll', n: 'Share killed in each war', min: 0, max: .3, step: .005, f: v => pc(v, 1), if: q => q.rule !== 'peace' }, { k: 'inc', n: 'Garden raids put up with, a year', min: 2, max: 14, step: .5, f: v => v, if: q => q.rule !== 'clock' }, { k: 'every', n: 'Years between festivals', min: 4, max: 25, step: 1, f: v => v, if: q => q.rule === 'clock' }, { k: 'land', n: 'Land they can farm, acres', min: 500, max: 3000, step: 4, f: v => v }, { k: 'dt', n: 'Calculations per year', opts: [[1, '1, as published'], [.5, '2'], [.25, '4'], [.125, '8']], h: 'More is more accurate. It should make no difference.' }],
+  98: [{ k: 'birth', n: 'Births less ordinary deaths, a year', min: .016, max: .064, step: .001, f: v => pc(v, 1), h: 'Before deaths from hunger.' }, { k: 'war', n: 'War strength', min: 0, max: .5, step: .01, f: v => (+v).toFixed(2), if: q => q.rule !== 'none' }, { k: 'plastic', n: 'How fast hunger makes people work more', min: 0, max: 3, step: .1, f: v => '×' + (+v).toFixed(1) }, { k: 'cmax', n: 'Most of the population who can farm full-time', min: .08, max: .4, step: .01, f: v => pc(v) }, { k: 'regrow', n: 'Soil recovery, a year', min: .05, max: .4, step: .01, f: v => pc(v) }, { k: 'pigs', n: 'Pig herd growth, a year', min: .08, max: .35, step: .01, f: v => pc(v), if: q => q.rule !== 'none' }]
+};
+const EXPS = [
+  ['The cycle', '91', {}, 140, 'Pigs multiply for about nine years. When they raid too many gardens, a festival and a war follow, and both populations drop. Soil settles near 70% and the cycle repeats. Now press the blight button: one bad year is enough to bring it all down, though it takes nearly two centuries.'],
+  ['1973, finer clock', '73', { dt: .125 }, 200, 'The original model, worked out eight times a year instead of once. The eleven-year cycle it was published with is gone: there is a festival most years, and both populations dwindle. Set Calculations per year back to 1 to see the published cycle return.'],
+  ['Workload only', '91', { rule: 'labour' }, 200, 'War still kills a tenth of the people each time, but garden raids no longer count. Nothing now registers how many people there are, only pigs per person. Numbers creep up for a century and a half, and then the soil goes.'],
+  ['Fixed calendar', '91', { rule: 'clock', every: 10 }, 300, 'The same festival and war, every ten years whatever the pigs are doing. People outgrow the land. Set it to eight years and they dwindle instead. Only a setting close to nine and a third holds, and only by luck.'],
+  ['Disease, not war', '91', { rule: 'steady', toll: .12 }, 300, 'No war at all. Slightly more deaths than before, spread evenly and worse when crowded. Numbers settle without any help from the ritual, and this rule works over a much wider range of settings. See the maps below.'],
+  ['Better health', '91', {}, 300, 'The published cycle for 100 years, then better health lifts growth from 1.1% to 2% a year. Wars come more often but cannot keep up. Kampmann\'s Figure 12 shows the same peak, near 370 people around year 275.', [100, { g: .02 }]],
+  ['Anderies 1998', '98', {}, 250, 'A different model with the same question. Hungry people work harder, which postpones famine and makes it worse. War that kills a larger share when crowded keeps them out of trouble. Switch What keeps numbers down to a fixed share, then raise births to 4% and run on.'],
+];
+var GM = null;
+let S = { m: '91', q: { 91: { ...DEF[91] }, 73: { ...DEF[73] }, 98: { ...DEF[98] } }, exp: 0, speed: 1 }, Z, rows = [], prev = null, marks = [], timer = 0, until = 0, plan = null, plots, ptr = 0, uproot = 0;
+const Q = () => S.q[S.m], P = () => ({ ...MODELS[S.m].P, ...toP(S.m, Q()) });
+
+// ---------- hillside ----------
+const hill = $('hill'), NP = 96, PX = [];
+{
+  const ridge = (y, a, c, s) => { let d = `M0 ${y}`; for (let x = 0; x <= 600; x += 60) d += `Q${x + 30} ${y - a * (1 + Math.sin(x * s))} ${x + 60} ${y - a * .4 * Math.cos(x * s * 1.7)}`; return `<path d="${d}V560H0z" fill="${c}"/>`; };
+  let o = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6d9b8"/><stop offset="1" stop-color="#f3ede0"/></linearGradient>
+  <symbol id="tree" viewBox="0 0 30 40" overflow="visible"><path d="M13.5 28h3v12h-3z" fill="#4b3524"/><path d="M15 0C22 4 26 10 25 16 31 20 29 30 20 30H10C1 30-1 20 5 16 4 10 8 4 15 0z" fill="#1f6b3e"/><path d="M15 0C22 4 26 10 25 16 31 20 29 30 20 30H17C23 22 21 8 15 0z" fill="#124d2c"/></symbol>
+  <symbol id="man" viewBox="0 0 12 22" overflow="visible"><circle cx="6" cy="4" r="3.6"/><path d="M1.5 9.5q4.5-3 9 0l-1 6.5-1 6H6.6L6 17l-.6 5H3.500l-1-6z"/></symbol>
+  <symbol id="hog" viewBox="0 0 26 16" overflow="visible"><path d="M3 6q4-5 11-4 5-1 7 2l3 1.500 1 3-3 1.500q-1 3-4 3l-.5 3h-2l-.5-3H9l-.5 3h-2L6 11Q1 10 3 6z"/><path d="M18 2l2-2 1 3zM3 6Q0 5 1 2" /></symbol></defs>
+  <rect width="600" height="200" fill="url(#sky)"/><circle cx="470" cy="62" r="26" fill="#fff6dc"/>` + ridge(112, 34, '#b9c7b4', .021) + ridge(136, 26, '#86a88c', .034) + ridge(158, 18, '#4d7f62', .027) + `<path d="M0 176Q150 138 300 152T600 168V560H0z" fill="#2c5c40"/>`;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 12; c++) { const y = 176 + r * 29 + Math.sin(c * .62 + r * .5) * 9 - Math.sin(c / 11 * Math.PI) * 16, w = 47, x = 8 + c * 48.8 + (r % 2) * 5; PX.push([x, y, r]); }
+  const order = [...PX.keys()].sort((a, b) => PX[a][2] - PX[b][2]);
+  for (const i of order) { const [x, y] = PX[i]; o += `<path class="pl" data-i="${i}" d="M${x.toFixed(1)} ${(y + 4).toFixed(1)}q23-9 46 0v22q-23 7-46 0z"/><path class="rw" data-i="${i}" d="M${(x + 8).toFixed(1)} ${(y + 8).toFixed(1)}v14m8-16v17m8-17v17m8-17v17m8-16v14" stroke="#7fc25a" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5" fill="none"/><g transform="translate(${(x + 23).toFixed(1)} ${(y + 21).toFixed(1)})"><g class="tr" data-i="${i}"><use href="#tree" x="-14.5" y="-39" width="29" height="39"/></g></g>`; }
+  o += `<path d="M0 424Q150 400 300 414T600 408V560H0z" fill="#d9b98a"/><path d="M0 424Q150 400 300 414T600 408v8Q450 408 300 422T0 432z" fill="#c29c69"/>`;
+  o += [[30, 422], [92, 416], [154, 414]].map(([x, y]) => `<path d="M${x} ${y + 22}v-12h44v12z" fill="#8a6239"/><path d="M${x - 7} ${y + 12}Q${x + 22} ${y - 26} ${x + 51} ${y + 12}z" fill="#6a4726"/><path d="M${x + 22} ${y - 7}Q${x + 36} ${y - 2} ${x + 51} ${y + 12}H${x + 30}z" fill="#54371c"/><path d="M${x + 18} ${y + 22}v-9h8v9z" fill="#2b1b0e"/>`).join('');
+  o += '<g id="men" fill="#5a3fd0">'; for (let i = 0; i < 104; i++) { const c = i % 26, r = i / 26 | 0; o += `<use class="ic" href="#man" x="${14 + c * 16.6 + (r % 2) * 7}" y="${452 + r * 15}" width="11" height="20"/>`; } o += '</g>';
+  o += '<g id="hogs" fill="#e0662a" stroke="#7a2f0c" stroke-width=".8">'; for (let i = 0; i < 40; i++) { const c = i % 20, r = i / 20 | 0; o += `<use class="ic" href="#hog" x="${12 + c * 22 + (r % 2) * 9}" y="${523 + r * 16}" width="21" height="13"/>`; } o += '</g>';
+  const leaf = (a, l) => `<path d="M0 0Q${-9} ${-l * .5} 0 ${-l}Q9 ${-l * .5} 0 0z" transform="rotate(${a})"/>`;
+  o += `<g transform="translate(528 500)"><ellipse cx="0" cy="3" rx="34" ry="7" fill="#b48c58"/><g id="rum"><path d="M-3 2V-40h6V2z" fill="#6a4726"/><g transform="translate(0 -38)" fill="#c2185b">${[-100, -68, -38, 38, 68, 100].map(a => leaf(a, 46)).join('')}</g><g transform="translate(0 -40)" fill="#f0608f">${[-52, -18, 18, 52].map(a => leaf(a, 50)).join('')}</g></g><g id="fire" opacity="0"><path d="M-24 4l48-9M24 4l-48-9" stroke="#6a4726" stroke-width="7" stroke-linecap="round"/><path d="M0-58Q26-26 18-8 10 4 0 4T-18-8Q-22-24-9-34-6-26-3-28-8-44 0-58z" fill="#f2622b"/><path d="M0-32Q12-16 8-5 4 2 0 2T-8-5Q-9-14 0-32z" fill="#ffc845"/></g><text id="rt" y="26" text-anchor="middle"></text><text id="rt2" y="43" text-anchor="middle" style="font-weight:450"></text></g>`;
+  hill.innerHTML = o;
+}
+const pl = [...hill.querySelectorAll('.pl')].sort((a, b) => a.dataset.i - b.dataset.i), rw = [...hill.querySelectorAll('.rw')].sort((a, b) => a.dataset.i - b.dataset.i), trs = [...hill.querySelectorAll('.tr')].sort((a, b) => a.dataset.i - b.dataset.i), men = [...$('men').children], hogs = [...$('hogs').children];
+const ORD = [...Array(NP).keys()].map(i => i * 41 % NP); // gardens move round the hill in a fixed scattered order
+let debt = 0;
+function resetPlots() { plots = new Float64Array(NP); ORD.forEach((p, i) => plots[p] = 22 * i / NP + 1); ptr = 0; debt = 0; uproot = 0; }
+const land = r => S.m === '98' ? r.work * r.hp / 364 : r.work; // share of the territory under crops
+function garden(r, yrs) { for (let i = 0; i < NP; i++) plots[i] += yrs; debt += land(r) * NP * yrs; const n = Math.min(NP, Math.floor(debt)); debt = Math.min(debt - n, 1); for (let i = 0; i < n; i++) plots[ORD[ptr++ % NP]] = 0; }
+const hexmix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function scene() {
+  const r = rows[rows.length - 1] || { hp: 196, pp: 40, soil: 1, work: .05, t: 0 }, s = Math.max(0, Math.min(1, r.soil));
+  for (let i = 0; i < NP; i++) { const a = plots[i], g = a < 1.01, h = g ? 0 : Math.min(1, a / 18) * Math.pow(s, .6); pl[i].setAttribute('fill', g ? hexmix('c7985a', '5d3a1f', s) : hexmix('c08a4c', '3f8a4a', Math.pow(s, .8) * Math.min(1, .35 + a / 12))); rw[i].style.opacity = g && s > .15 ? 1 : 0; trs[i].setAttribute('transform', `scale(${(.25 + .75 * h).toFixed(2)})`); trs[i].style.opacity = h < .09 ? 0 : 1; }
+  const nm = Math.round(r.hp / 5), nh = Math.round(r.pp / 5); men.forEach((e, i) => e.style.opacity = i < nm ? 1 : 0); hogs.forEach((e, i) => e.style.opacity = i < nh ? 1 : 0);
+  const rit = !(S.m === '98' && Q().rule === 'none'), war = rit && !['peace', 'steady'].includes(Q().rule), on = rit && uproot > 0;
+  $('rum').style.opacity = !rit || on ? 0 : 1; $('fire').setAttribute('opacity', on ? 1 : 0);
+  $('rt').textContent = !rit ? 'No ritual' : on ? 'Festival' : war ? 'Truce' : 'Pigs grow'; $('rt2').textContent = !rit ? '' : on ? (war ? 'then war' : 'no war') : 'rumbim planted';
+  hill.setAttribute('aria-label', `Hillside. Year ${Math.round(r.t)}: ${Math.round(r.hp)} people, ${Math.round(r.pp)} pigs, soil ${pc(s)}.`);
+}
+
+// ---------- charts ----------
+const tip = $('tip'), hideTip = () => tip.style.display = 'none';
+function showTip(e, t) { tip.textContent = t; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, e.clientX + 14)) + 'px'; tip.style.top = (e.clientY + r.height + 24 > innerHeight ? e.clientY - r.height - 12 : e.clientY + 16) + 'px'; }
+const ticks = (n, k = 5) => { const s = [10, 20, 50, 100, 200, 500].find(s => n / s <= k) || 1000, o = []; for (let i = s; i <= n; i += s) o.push(i); return o; };
+const line = p => p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+const onsets = () => rows.filter((r, i) => r.fest && !(rows[i - 1] || {}).fest).map(r => r.t);
+let horizon = 140;
+function fr(s, mx, pad = 70, t = 16) { const W = s.clientWidth || 340, H = +s.getAttribute('height'), l = 44, b = 20; return { W, H, l, r: pad, t, X: v => l + v / horizon * (W - l - pad), Y: v => H - b - v / mx * (H - t - b) }; }
+const axes = (F, ys, f = v => v) => ys.map(v => `<path d="M${F.l} ${F.Y(v)}H${F.W - F.r}" stroke="var(--line)"/><text x="${F.l - 6}" y="${F.Y(v) + 4}" text-anchor="end">${f(v)}</text>`).join('') + `<path d="M${F.l} ${F.Y(0)}H${F.W - F.r}" stroke="var(--axis)"/>` + [0, ...ticks(horizon, 5).filter(v => v < horizon * .97 && v > horizon * .09)].map(v => `<text x="${F.X(v)}" y="${F.H - 5}" text-anchor="middle">${v || 'Year 0'}</text>`).join('');
+function ends(L, x) { L.sort((a, b) => a.y - b.y); for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 15) L[i].y = L[i - 1].y + 15; return L.map(q => `<circle cx="${x + 9}" cy="${q.y}" r="4.5" fill="${q.c}"/><text x="${x + 18}" y="${q.y + 4}">${q.t}</text>`).join(''); }
+const thin = a => { const k = Math.ceil(a.length / 1400); return k < 2 ? a : a.filter((_, i) => i % k === 0 || i === a.length - 1); };
+function charts() {
+  const R = thin(rows), z = rows[rows.length - 1], on = onsets(), xe = z ? z.t : 0, d = on.slice(-5), gap = d.length > 2 && xe - d[d.length - 1] < 3 * (d[d.length - 1] - d[0]) / (d.length - 1) ? (d[d.length - 1] - d[0]) / (d.length - 1) : 0;
+  { const s = $('c-n'), mx = Math.max(250, ...rows.map(r => Math.max(r.hp, r.pp))) * 1.06, F = fr(s, mx); let o = axes(F, ticks(mx, 5));
+    o += on.map(t => `<path d="M${F.X(t)} ${F.t - 11}v9l6-4.500z" fill="var(--hot)"/>${on.length < 40 ? `<path d="M${F.X(t)} ${F.t - 2}V${F.Y(0)}" stroke="var(--hot)" opacity=".25"/>` : ''}`).join('');
+    if (prev) o += `<path d="${line(thin(prev).filter(r => r.t <= horizon).map(r => [F.X(r.t), F.Y(Math.min(mx, r.hp))]))}" fill="none" stroke="var(--ppl)" stroke-width="1.600" stroke-dasharray="4 4" opacity=".75"/>`;
+    o += marks.map(t => `<path d="M${F.X(t)} ${F.t - 4}V${F.Y(0)}" stroke="var(--ink)"/>`).join('');
+    if (R.length > 1) o += `<path d="${line(R.map(r => [F.X(r.t), F.Y(r.pp)]))}" fill="none" stroke="var(--pig)" stroke-width="2"/><path d="${line(R.map(r => [F.X(r.t), F.Y(r.hp)]))}" fill="none" stroke="var(--ppl)" stroke-width="2.5"/>` + ends([{ y: F.Y(z.hp), c: 'var(--ppl)', t: 'People' }, { y: F.Y(z.pp), c: 'var(--pig)', t: 'Pigs' }], F.X(xe));
+    s.innerHTML = o; s._F = F; }
+  { const s = $('c-s'), F = fr(s, 1, 70, 8); let o = axes(F, [.5, 1], v => pc(v)); if (GM) o += `<path d="M${F.l} ${F.Y(RUIN)}H${F.W - F.r}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="6 4"/><text x="${F.l + 6}" y="${F.Y(RUIN) - 5}" style="fill:var(--hot);font-weight:600">Ruined below 10%</text>`; if (prev) o += `<path d="${line(thin(prev).filter(r => r.t <= horizon).map(r => [F.X(r.t), F.Y(r.soil)]))}" fill="none" stroke="var(--soil)" stroke-width="1.600" stroke-dasharray="4 4" opacity=".75"/>`; if (R.length > 1) o += `<path d="${line(R.map(r => [F.X(r.t), F.Y(r.soil)]))}L${F.X(xe)} ${F.Y(0)}H${F.l}z" fill="var(--soil)" opacity=".18"/><path d="${line(R.map(r => [F.X(r.t), F.Y(r.soil)]))}" fill="none" stroke="var(--soil)" stroke-width="2.5"/>` + ends([{ y: F.Y(z.soil), c: 'var(--soil)', t: 'Soil' }], F.X(xe)); s.innerHTML = o; s._F = F; }
+  const show = !(S.m === '98' && Q().rule === 'none') && Q().rule !== 'clock'; $('f-t').hidden = !show;
+  if (show) { const s = $('c-t'), F = fr(s, 1.12, 88, 6), two = S.m !== '98', raids = two && Q().rule !== 'labour', cl = v => Math.min(1.1, v); let o = axes(F, [.5, 1], v => pc(v)); if (R.length > 1) o += (raids ? `<path d="${line(R.map(r => [F.X(r.t), F.Y(cl(r.inc))]))}" fill="none" stroke="var(--hot)" stroke-width="2.200"/>` : '') + `<path d="${line(R.map(r => [F.X(r.t), F.Y(cl(two ? r.lab : r.inc))]))}" fill="none" stroke="var(--soft)" stroke-width="1.800"/>` + ends([...(raids ? [{ y: F.Y(cl(z.inc)), c: 'var(--hot)', t: 'Raids' }] : []), { y: F.Y(cl(two ? z.lab : z.inc)), c: 'var(--soft)', t: 'Workload' }], F.X(xe)); s.innerHTML = o; s._F = F; }
+  $('n-h').textContent = z ? Math.round(z.hp) : 196; $('n-p').textContent = z ? Math.round(z.pp) : 40; $('n-s').textContent = z ? pc(z.soil) : '100%'; $('n-g').textContent = gap ? gap.toFixed(1) : '–'; $('clock').textContent = 'Year ' + Math.round(xe);
+  $('capn').textContent = ['Crimson pennants: festivals.', prev ? 'Dashed: your previous run.' : '', marks.length ? 'Dark line: something was changed.' : '', S.m === '98' ? 'Scaled to 364 hectares; pigs count as person-equivalents by weight.' : ''].filter(Boolean).join(' ');
+  { const s = $('ds'), W = s.clientWidth || 300, mx = Math.max(250, ...rows.map(r => Math.max(r.hp, r.pp))), X = t => 2 + t / horizon * (W - 4), Y = v => 42 - v / mx * 40; $('dk').innerHTML = `Year ${Math.round(xe)}<br>${z ? Math.round(z.hp) : 196} people, soil ${z ? pc(z.soil) : '100%'}`; s.innerHTML = R.length < 2 ? '' : `<path d="${line(R.map(r => [X(r.t), Y(r.pp)]))}" fill="none" stroke="#ff9a5c" stroke-width="1.500"/><path d="${line(R.map(r => [X(r.t), Y(r.hp)]))}" fill="none" stroke="#c3b6ff" stroke-width="2"/><path d="${line(R.map(r => [X(r.t), 42 - r.soil * 40]))}" fill="none" stroke="#8fe08a" stroke-width="1.500" stroke-dasharray="3 3"/>` + marks.map(t => `<path d="M${X(t)} 0V42" stroke="#fff" opacity=".6"/>`).join(''); }
+}
+for (const id of ['c-n', 'c-s', 'c-t']) { const s = $(id); s.addEventListener('pointermove', e => { const F = s._F; if (!F || !rows.length) return; const b = s.getBoundingClientRect(), t = (e.clientX - b.left - F.l) / (F.W - F.l - F.r) * horizon, r = rows.reduce((a, q) => Math.abs(q.t - t) < Math.abs(a.t - t) ? q : a); showTip(e, `Year ${r.t.toFixed(1)}\n${r.hp.toFixed(0)} people, ${r.pp.toFixed(0)} pigs\nSoil ${pc(r.soil)}, ${pc(land(r), 1)} of land under crops`); }); s.addEventListener('pointerleave', hideTip); }
+
+// ---------- running ----------
+function fresh(keep = true) { if (keep && rows.length > 8) prev = rows; Z = MODELS[S.m].init(); rows = []; marks = []; plan = null; resetPlots(); draw(); }
+function draw() { scene(); charts(); }
+function go(yrs) { // advance by whole steps, watching for a scheduled change
+  while (yrs > 1e-9) { const n0 = rows.length, a = plan && Z.t < plan[0] - 1e-6 ? Math.min(yrs, plan[0] - Z.t) : yrs, d = Math.min(a, 1); advance(S.m, Z, P(), d, rows); yrs -= d; const r = rows[rows.length - 1]; garden(r, d); uproot = rows.slice(-4).some(q => q.fest || q.war) ? 1.2 : Math.max(0, uproot - d); if (referee(n0)) return;
+    if (plan && Z.t >= plan[0] - 1e-6) { Object.assign(Q(), plan[1]); marks.push(plan[0]); plan = null; sync(); later(); } }
+}
+function tick() { go(S.speed); if (!timer) return; if (Z.t >= horizon - 1e-6 && Z.t < until - 1e-6) horizon = Math.min(2000, Math.ceil((Z.t + 60) / 20) * 20); draw(); if (Z.t >= until - 1e-6) stop(); }
+function play(n) { until = Z.t + n; if (!GM) horizon = Math.max(horizon, Math.ceil(until / 10 - 1e-6) * 10); clearInterval(timer); timer = setInterval(tick, GM ? 150 : 90); $('play').textContent = $('play2').textContent = 'Pause'; }
+function stop() { clearInterval(timer); timer = 0; $('play').textContent = $('play2').textContent = 'Run'; table(); save(); }
+function run(n) { if (still && GM && !GM.done) { go(10); if (Z.t > horizon) horizon = Math.ceil((Z.t + 40) / 20) * 20; draw(); if (!GM.done) stop(); } else if (still) { horizon = Math.max(horizon, Z.t + n); go(n); draw(); stop(); } else play(n); }
+function table() { $('tab').innerHTML = '<thead><tr><th>Year</th><th>People</th><th>Pigs</th><th>Soil</th><th>Land cropped</th><th>Festival</th></tr></thead><tbody>' + rows.filter((r, i) => i % (S.m === '73' && Q().dt === 1 ? 1 : 4) === 0).slice(0, 600).map(r => `<tr><td>${r.t.toFixed(0)}</td><td>${r.hp.toFixed(0)}</td><td>${r.pp.toFixed(0)}</td><td>${pc(r.soil)}</td><td>${pc(land(r), 1)}</td><td>${r.fest ? 'yes' : ''}</td></tr>`).join('') + '</tbody>'; }
+
+// ---------- controls ----------
+function sync() {
+  const q = Q(), R = RULES[S.m]; $('model').value = S.m; $('speed').value = S.speed; $('rule').innerHTML = Object.entries(R).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(''); $('rule').value = q.rule; $('rulehelp').textContent = R[q.rule][1];
+  const want = SL[S.m].filter(s => !s.if || s.if(q)), sig = S.m + want.map(s => s.n);
+  if ($('sl')._sig !== sig) { $('sl')._sig = sig; $('sl').innerHTML = want.map(s => `<div class="f"><label for="s-${s.k}">${s.n}</label><output></output>${s.opts ? `<select id="s-${s.k}">${s.opts.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>` : `<input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}">`}${s.h ? `<small>${s.h}</small>` : ''}</div>`).join('');
+    want.forEach(s => { const e = $('s-' + s.k); e.oninput = () => { if (!s.opts) e.parentNode.querySelector('output').textContent = s.f(+e.value); }; e.onchange = () => { q_(s.k, +e.value); }; }); }
+  want.forEach(s => { const e = $('s-' + s.k); e.value = q[s.k]; if (!s.opts) e.parentNode.querySelector('output').textContent = s.f(+e.value); });
+  [...$('exps').children].forEach((b, i) => b.setAttribute('aria-pressed', S.exp === i)); $('note').textContent = GM ? MISSION() : S.exp >= 0 ? EXPS[S.exp][4] : 'Your own settings. The run carries on from where it was, so you can see how it responds. Restart runs them from year 0.';
+  $('sh1').textContent = 'Half the people die';
+}
+const q_ = (k, v) => { Q()[k] = v; changed(); };
+function mark() { if (Z.t > 0 && Math.abs((marks[marks.length - 1] ?? -9) - Z.t) > .5) marks.push(Z.t); }
+function changed() { S.exp = -1; plan = null; mark(); sync(); if (GM) { draw(); return; } later(); run(Math.max(120, timer ? until - Z.t : 0)); save(); }
+function runExp(i) { const [, m, o, yrs, , pl] = EXPS[i]; S.exp = i; S.m = m; S.q[m] = { ...DEF[m], ...o }; S.speed = yrs > 220 ? 3 : 1; clearInterval(timer); timer = 0; horizon = yrs; sync(); fresh(); plan = pl || null; run(yrs); later(); save(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// ---------- the game ----------
+let mode = 'title', me = null;
+const SPAN = 500, RUIN = .1, minus = y => '\u2212' + (SPAN - Math.round(y)), yrs = y => Math.round(y) + ' years';
+// Made-up players. Each score comes from a real run: the settings are in the note, from year 0.
+const CAST = [['Victor Frankenstein', 33.375, 'half the land, doubled growth, a festival every 25 years, no war deaths'], ['Captain Nemo', 41, 'half the land, a little more growth, a festival every 25 years'], ['Indiana Jones', 50, 'two-fifths of the land gone, doubled growth, no war deaths'], ['King Midas', 60.5, 'ignored garden raids, put up with twice the pigs, doubled growth'], ['The Sorcerer\u2019s Apprentice', 66.375, 'halved the land and made peace'], ['Captain Ahab', 94.375, 'waited 25 years between festivals'], ['Lady Macbeth', 113.25, 'nobody died in war'], ['Don Quixote', 137.125, 'gave away a quarter of the land'], ['Dr Pangloss', 165.125, 'ignored the garden raids'], ['Robinson Crusoe', 201.75, 'better health for everyone']];
+const MISSION = () => `Ruin the valley, ${me ? me.name : 'player'}. Get soil fertility below 10% in as few years as you can. The clock only runs when you press Run, so set your traps first, and change anything you like on the way.`;
+function setMode(m) {
+  mode = m; document.body.dataset.mode = m; const f = ['title', 'who', 'table'].includes(m); $('front').hidden = !f; document.querySelector('header').inert = document.querySelector('main').inert = f; $('over').hidden = true;
+  for (const k of ['title', 'who', 'table']) $('s-' + k).hidden = k !== m; $('front').scrollTop = 0; if (f && timer) stop();
+  if (m === 'who') { players(); if (!$('plist').children.length) $('pname').focus(); } if (m === 'table') board($('tb1'), 14); if (m === 'title') $('go').focus({ preventScroll: true });
+}
+function startGame() {
+  clearInterval(timer); timer = 0; S.m = '91'; S.q['91'] = { ...DEF['91'] }; S.exp = -1; S.speed = 1; prev = null; rows = []; horizon = 100; GM = { done: false }; setMode('game'); sync(); fresh(false); stop(); scrollTo(0, 0); $('play').focus({ preventScroll: true });
+}
+function enterSim() { GM = null; setMode('sim'); scrollTo(0, 0); runExp(0); }
+function referee(from) { // called after each stretch of years; ends the game at the first quarter-year that meets a condition
+  if (!GM || GM.done) return false;
+  for (let i = from; i < rows.length; i++) { const x = rows[i]; if (x.soil < RUIN) return finish('ruin', x); if (x.hp < 2) return finish('empty', x); if (x.t >= SPAN) return finish('saved', x); }
+  return false;
+}
+function finish(how, x) {
+  GM.done = true; stop(); draw(); const won = how === 'ruin', old = me && me.best;
+  vec($('ov-v'), won ? 'RUINED' : how === 'empty' ? 'NO ONE LEFT' : 'YOU FAILED'); $('ov-v').setAttribute('aria-label', won ? 'Ruined' : how === 'empty' ? 'No one left' : 'You failed');
+  $('ov-t').textContent = won ? `You ruined the ecosystem in ${yrs(x.t)}.` : how === 'empty' ? `Everyone was gone by year ${Math.round(x.t)}, and the forest is doing nicely. That does not count.` : 'The valley lasted all 500 years. The ancestors would be pleased.';
+  $('ov-s').textContent = won ? minus(x.t) : how === 'empty' ? '' : '0';
+  if (won) { const better = old == null || x.t < old; record(x.t); const R = ranking(), n = R.findIndex(q => q.id === me.id) + 1; $('ov-r').textContent = (better ? (old == null ? 'Your first disaster. ' : `A new low: your worst was ${minus(old)}. `) : `Your worst is still ${minus(old)}. `) + `You are number ${n} in the hall of shame.`; } else $('ov-r').textContent = how === 'empty' ? 'You need the people alive long enough to wear out the soil.' : 'Try giving the pigs more freedom.';
+  board($('tb2'), 5); $('over').hidden = false; $('ov-again').focus(); return true;
+}
+
+// ---------- players and scores: the artifact's shared store, mirrored on this device ----------
+const PK = 'kaiko-players-1', PL = new Map(); let store = null, status = 'wait';
+try { for (const p of JSON.parse(localStorage.getItem(PK)) || []) if (p && p.id && p.name) PL.set(p.id, p); } catch (e) {}
+const mirror = () => { try { localStorage.setItem(PK, JSON.stringify([...PL.values()])); } catch (e) {} };
+const clean = d => ({ name: String(d.name || '').slice(0, 24), best: typeof d.best === 'number' && d.best > 0 && d.best <= SPAN ? d.best : null, runs: Number(d.runs) || 0, at: String(d.at || '') });
+const busy = new Set();
+async function push(p) { // one write at a time for each player, newest values last
+  if (!store || busy.has(p.id)) return; busy.add(p.id);
+  try { while (p.dirty) { p.dirty = false; await store.doc('players/' + p.id).set({ name: p.name, best: p.best, runs: p.runs, at: p.at }); } } catch (e) { p.dirty = true; status = 'local'; where(); } busy.delete(p.id); mirror();
+}
+function record(t) { if (!me) return; me.runs++; me.best = me.best == null ? t : Math.min(me.best, t); me.at = new Date().toISOString(); me.dirty = true; mirror(); push(me); }
+function where() { $('where').textContent = status === 'shared' ? 'Names and scores are saved with this page. Anyone you share it with can see them.' : status === 'wait' ? 'Connecting to the saved scores.' : 'Names and scores are saved in this browser only.'; }
+function repaint() { where(); if (mode === 'who') players(); if (mode === 'table') board($('tb1'), 14); if (GM && GM.done && !$('over').hidden) board($('tb2'), 5); }
+async function connect() {
+  const late = setTimeout(() => { if (status === 'wait') { status = 'local'; repaint(); } }, 10000);
+  let db = null; try { db = window.claude && claude.use ? await claude.use('db') : null; } catch (e) {}
+  if (!db) { clearTimeout(late); status = 'local'; return repaint(); }
+  store = db;
+  db.collection('players').onSnapshot(q => {
+    const seen = new Set(); for (const d of q.docs) { seen.add(d.id); const n = clean(d.data() || {}), o = PL.get(d.id); if (!n.name) continue; if (o) { if (!o.dirty) Object.assign(o, n); else if (n.best != null && (o.best == null || n.best < o.best)) o.best = n.best; o.known = true; } else PL.set(d.id, { id: d.id, ...n, known: true }); }
+    if (q.metadata.fromCache) return repaint();
+    clearTimeout(late); status = 'shared'; for (const p of [...PL.values()]) if (!seen.has(p.id)) { if (p.known && !p.dirty) PL.delete(p.id); else { p.dirty = true; push(p); } } else if (p.dirty) push(p); mirror(); repaint();
+  }, () => { clearTimeout(late); store = null; status = 'local'; repaint(); });
+}
+function ranking() { return [...CAST.map(([name, best, note]) => ({ name, best, note })), ...[...PL.values()].filter(p => p.best != null)].sort((a, b) => a.best - b.best); }
+function mk(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function board(box, n) {
+  const R = ranking(), mine = me ? R.findIndex(q => q.id === me.id) : -1; let show = R.map((q, i) => i).slice(0, n); if (mine >= n) show = [...show.slice(0, n - 1), mine];
+  box.replaceChildren(...show.flatMap(i => { const q = R[i], c = i === mine ? 'me' : '', a = mk('span', i + 1 + '.', 'n ' + c), b = mk('span', `${q.name} ruined the ecosystem in ${yrs(q.best)}`, c), s = mk('b', minus(q.best), c); if (q.note) b.append(mk('small', q.note)); return [a, b, s]; }));
+}
+function players() {
+  const L = [...PL.values()].sort((a, b) => a.at < b.at ? 1 : -1); $('oldp').hidden = !L.length;
+  $('plist').replaceChildren(...L.map(p => { const w = mk('div', ''), k = mk('button', '', 'pk'), x = mk('button', 'Remove'); k.append(mk('span', p.name), mk('span', p.best == null ? 'no disasters yet' : minus(p.best))); k.onclick = () => { me = p; startGame(); }; x.setAttribute('aria-label', 'Remove ' + p.name);
+    x.onclick = async () => { if (x.textContent !== 'Sure?') { x.textContent = 'Sure?'; setTimeout(() => { if (x.isConnected) x.textContent = 'Remove'; }, 3000); return; } PL.delete(p.id); if (me === p) me = null; mirror(); players(); if (store) try { await store.doc('players/' + p.id).delete(); } catch (e) { $('pmsg').textContent = 'Removed here, but the saved copy could not be deleted.'; } }; w.append(k, x); return w; }));
+}
+$('newp').onsubmit = e => { e.preventDefault(); const n = $('pname').value.trim().replace(/\s+/g, ' ').slice(0, 24); if (!n) { $('pmsg').textContent = 'Type a name first.'; return $('pname').focus(); } let p = [...PL.values()].find(q => q.name.toLowerCase() === n.toLowerCase()); if (!p) { p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), name: n, best: null, runs: 0, at: new Date().toISOString(), dirty: true }; PL.set(p.id, p); mirror(); push(p); } me = p; $('pname').value = ''; $('pmsg').textContent = ''; startGame(); };
+$('go').onclick = $('tb-play').onclick = () => setMode('who'); $('t-table').onclick = $('ov-table').onclick = () => setMode('table'); $('t-sim').onclick = enterSim; document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => setMode('title')); $('quit').onclick = () => setMode('title');
+$('ov-again').onclick = startGame; $('ov-watch').onclick = () => { $('over').hidden = true; run(80); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('over').hidden) $('over').hidden = true; else if (mode === 'who' || mode === 'table') setMode('title'); } });
+
+// ---------- vector lettering and title art ----------
+const VL = { T: ['0 0 4 0', '2 0 2 6'], H: ['0 0 0 6', '4 0 4 6', '0 3 4 3'], E: ['4 0 0 0 0 6 4 6', '0 3 3 3'], V: ['0 0 2 6 4 0'], I: ['2 0 2 6', '.8 0 3.2 0', '.8 6 3.2 6'], D: ['0 0 2.6 0 4 1.4 4 4.6 2.6 6 0 6 0 0'], O: ['1.2 0 2.8 0 4 1.2 4 4.8 2.8 6 1.2 6 0 4.8 0 1.2 1.2 0'], G: ['4 1.2 2.8 0 1.2 0 0 1.2 0 4.8 1.2 6 2.8 6 4 4.8 4 3.2 2.3 3.2'], A: ['0 6 0 1.8 2 0 4 1.8 4 6', '0 3.6 4 3.6'], M: ['0 6 0 0 2 2.8 4 0 4 6'], R: ['0 6 0 0 2.8 0 4 1 4 2.4 2.8 3.4 0 3.4', '2 3.4 4 6'], S: ['4 1 3 0 1 0 0 1 0 2 1 3 3 3 4 4 4 5 3 6 1 6 0 5'], L: ['0 0 0 6 4 6'], F: ['4 0 0 0 0 6', '0 3 3 3'], W: ['0 0 1 6 2 2.6 3 6 4 0'], U: ['0 0 0 4.8 1.2 6 2.8 6 4 4.8 4 0'], Y: ['0 0 2 3 4 0', '2 3 2 6'], N: ['0 6 0 0 4 6 4 0'] };
+function vec(box, text) { // wireframe letters with a drawn depth, one svg per word so that long titles wrap
+  box.innerHTML = text.split(' ').map(w => { let f = '', b = '', j = ''; [...w].forEach((c, i) => VL[c].forEach(l => { const p = l.split(' ').map(Number), q = []; for (let k = 0; k < p.length; k += 2) q.push([p[k] + i * 5.7, p[k + 1]]); const d = o => q.map((v, k) => (k ? 'L' : 'M') + (v[0] + o).toFixed(2) + ' ' + (v[1] - o).toFixed(2)).join(''); f += d(0); b += d(.75); q.forEach(v => j += `M${v[0].toFixed(2)} ${v[1].toFixed(2)}l.75-.75`); }));
+    return `<svg viewBox="-.4 -1.1 ${(w.length * 5.7 - .55).toFixed(2)} 7.6" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${b}${j}" stroke="#ff4f86" stroke-width=".13"/><path d="${f}" stroke="#5ff5dc" stroke-width=".9" opacity=".2"/><path d="${f}" stroke="#d9fff6" stroke-width=".3"/></svg>`; }).join('');
+}
+{
+  const rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(4711), hillY = (x, y, a, f, p) => y - a * Math.sin(x * f + p) - a * .45 * Math.sin(x * f * 2.3 + p * 2);
+  let o = '<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0a1f2c"/><stop offset=".42" stop-color="#4a1740"/><stop offset=".68" stop-color="#c23a55"/><stop offset=".82" stop-color="#ffb06a"/></linearGradient></defs><rect width="1200" height="800" fill="url(#dusk)"/>';
+  for (let i = 0; i < 60; i++) o += `<circle cx="${(rnd() * 1200).toFixed(0)}" cy="${(rnd() * 300).toFixed(0)}" r="${(rnd() * 1.3 + .5).toFixed(1)}" fill="#fff" opacity="${(.3 + rnd() * .6).toFixed(2)}"/>`;
+  o += '<circle cx="600" cy="520" r="92" fill="#ffd489"/>';
+  [[500, 46, .0062, .4, '#7a2a52', 0], [548, 40, .0078, 2.1, '#41305a', 13], [600, 34, .0069, 4.2, '#1d4a48', 20], [662, 26, .0084, 1.2, '#12392f', 30]].forEach(([y, a, f, p, c, t]) => { // each ridge carries its own trees, bigger as it comes nearer
+    let d = 'M-20 800'; for (let x = -20; x <= 1220; x += 20) d += `L${x} ${hillY(x, y, a, f, p).toFixed(1)}`; o += `<path d="${d}L1220 800z" fill="${c}"/>`;
+    if (t) { let k = ''; for (let row = 0; row < (t > 25 ? 3 : 2); row++) for (let x = -20 + row * t * .4; x < 1220; x += t * (.75 + rnd() * .5)) { const b = hillY(x, y, a, f, p) + 6 + row * t * .9, h = t * (1.5 + rnd() * .8), w = t * (.42 + rnd() * .16); k += `M${x.toFixed(1)} ${(b - h).toFixed(1)}q${w.toFixed(1)} ${(h * .3).toFixed(1)} ${w.toFixed(1)} ${(h * .62).toFixed(1)}q0 ${(h * .38).toFixed(1)}-${w.toFixed(1)} ${(h * .38).toFixed(1)}q-${w.toFixed(1)} 0-${w.toFixed(1)}-${(h * .38).toFixed(1)}q0-${(h * .32).toFixed(1)} ${w.toFixed(1)}-${(h * .62).toFixed(1)}z`; } o += `<path d="${k}" fill="${c}"/>`; }
+  });
+  o += '<path d="M-20 742Q300 704 620 728T1220 716V800H-20z" fill="#0a231d"/>'; document.querySelector('.back').innerHTML = o;
+  document.querySelector('.hg').innerHTML = `<ellipse cx="165" cy="252" rx="138" ry="13" fill="#04110e" opacity=".6"/><path d="M42 148q-26-6-22-26 4-14 16-6 8 8-4 14" fill="none" stroke="#8a4526" stroke-width="7" stroke-linecap="round"/><g fill="#5a2a18"><path d="M66 196h28l-3 54H72zM196 200h28l-3 50h-19z"/></g><path d="M38 150C36 88 104 60 176 68 238 74 272 108 268 160 264 208 218 224 150 224 78 224 40 206 38 150z" fill="#a4542e"/><path d="M38 150C40 206 78 224 150 224 218 224 264 208 268 160 240 196 190 200 140 196 92 192 56 180 38 150z" fill="#7d3c20"/><path d="M62 98l4-20 10 12 6-20 11 13 8-20 11 14 10-19 10 15 12-17 9 16 13-14 7 17 14-10 4 18C160 62 100 68 62 98z" fill="#33170d"/><g fill="#7d3c20"><path d="M96 204h30l-4 48h-21zM164 206h30l-4 46h-21z"/></g><g fill="#2a130a"><path d="M72 242h20l2 10H70zM101 244h22l2 10H99zM169 244h22l2 10h-26zM201 242h21l2 10h-25z"/></g><path d="M196 84Q184 48 206 38 226 46 232 74zM276 72q4-34 26-34 14 20-4 52z" fill="#7d3c20"/><path d="M204 78q-6-20 4-28 10 8 14 22zM284 72q4-18 14-20 4 12-6 28z" fill="#d98a6a"/><path d="M184 126C184 84 216 64 252 66 292 68 318 94 318 132 318 174 290 196 250 196 210 196 184 172 184 126z" fill="#b8623a"/><path d="M184 126c4 46 34 60 70 58 30-2 52-16 62-38-6 34-32 50-66 50-40 0-66-24-66-70z" fill="#8f4a28"/><ellipse cx="226" cy="116" rx="17" ry="20" fill="#fff8ec"/><ellipse cx="274" cy="112" rx="17" ry="20" fill="#fff8ec"/><circle cx="234" cy="112" r="7.500" fill="#1c0d07"/><circle cx="282" cy="108" r="7.500" fill="#1c0d07"/><circle cx="236.500" cy="109" r="2.400" fill="#fff"/><circle cx="284.500" cy="105" r="2.400" fill="#fff"/><path d="M204 98Q216 84 240 80M262 78Q286 78 298 90" fill="none" stroke="#33170d" stroke-width="7" stroke-linecap="round"/><ellipse cx="262" cy="154" rx="33" ry="22" fill="#e39a78"/><ellipse cx="262" cy="150" rx="30" ry="16" fill="#f0b090"/><ellipse cx="251" cy="152" rx="5" ry="7.500" fill="#6b2f1c"/><ellipse cx="275" cy="152" rx="5" ry="7.500" fill="#6b2f1c"/><path d="M240 188q8-9 16-3t16-2 14 1" fill="none" stroke="#33170d" stroke-width="4.500" stroke-linecap="round"/><g class="drop"><path d="M192 70q10 15 0 22-12-5 0-22z" fill="#8fe6ff"/></g><g class="drop" style="animation-delay:1.200s"><path d="M318 80q9 14 0 20-11-5 0-20z" fill="#8fe6ff"/></g>`;
+  const lf = (a, l, c) => `<path d="M0 0Q-9-${l * .5} 0-${l} 9-${l * .5} 0 0z" transform="rotate(${a})" fill="${c}"/>`;
+  document.querySelector('.an').innerHTML = `<defs><radialGradient id="gl"><stop stop-color="#ffcf8a" stop-opacity=".75"/><stop offset="1" stop-color="#ff5c6c" stop-opacity="0"/></radialGradient><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8703f"/><stop offset=".5" stop-color="#c22f45"/><stop offset="1" stop-color="#8c1440" stop-opacity=".15"/></linearGradient></defs><ellipse cx="160" cy="190" rx="210" ry="190" fill="url(#gl)"/><g class="float"><g transform="translate(160 62)">${[-72, -48, -24, 0, 24, 48, 72].map((a, i) => lf(a, i % 2 ? 58 : 68, i % 2 ? '#ff6f9a' : '#c2185b')).join('')}</g><path d="M160 44C214 44 242 82 242 130 242 168 276 196 270 258 267 298 242 304 226 338 206 310 190 340 164 324 138 342 120 312 98 334 84 306 54 298 50 258 44 196 78 168 78 130 78 82 106 44 160 44z" fill="url(#sp)"/><path d="M94 88Q160 56 226 88L222 72Q160 42 98 72z" fill="#8c1440"/><path d="M104 79l8 8 8-11 9 8 9-11 10 9 12-11 12 11 10-9 9 11 9-8 8 11 8-8" fill="none" stroke="#ffd9a0" stroke-width="4" stroke-linejoin="round"/><path d="M112 112q16-11 32-3M176 109q16-8 32 3" fill="none" stroke="#fff6e8" stroke-width="8" stroke-linecap="round"/><path d="M114 134q14-17 29 0M177 134q14-17 29 0" fill="none" stroke="#2d0716" stroke-width="6" stroke-linecap="round"/><ellipse cx="112" cy="154" rx="14" ry="9" fill="#ffb066" opacity=".6"/><ellipse cx="208" cy="154" rx="14" ry="9" fill="#ffb066" opacity=".6"/><path d="M160 130q-14 22-12 27 12 8 24 0 2-5-12-27z" fill="#9c2238"/><path d="M88 150C88 214 124 246 160 250 196 246 232 214 232 150 222 172 206 178 190 172 176 166 168 168 160 172 152 168 144 166 130 172 114 178 98 172 88 150z" fill="#fff6e8"/><path d="M98 184q12 34 34 46M160 200v42M222 184q-12 34-34 46M128 196q4 22 14 36M192 196q-4 22-14 36" stroke="#e8cfc0" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M126 176Q160 214 194 176 160 188 126 176z" fill="#7a1a36"/><path d="M134 180Q160 192 186 180L183 186Q160 196 137 186z" fill="#fff"/><path d="M62 232Q96 284 152 276M258 232Q224 284 168 276" fill="none" stroke="#d9553f" stroke-width="21" stroke-linecap="round"/><path d="M62 232Q96 284 152 276M258 232Q224 284 168 276" fill="none" stroke="#94203a" stroke-width="3" stroke-linecap="round" transform="translate(0 11)"/><circle cx="154" cy="274" r="14" fill="#e8703f"/><circle cx="168" cy="276" r="14" fill="#d9553f"/></g>`;
+  document.querySelectorAll('.vec[data-v]').forEach(b => vec(b, b.dataset.v));
+}
+$('exps').innerHTML = EXPS.map(e => `<button>${e[0]}</button>`).join(''); [...$('exps').children].forEach((b, i) => b.onclick = () => runExp(i));
+$('model').onchange = () => { S.m = $('model').value; S.q[S.m] = { ...DEF[S.m] }; S.exp = -1; prev = null; rows = []; horizon = 140; sync(); fresh(false); run(140); later(); save(); };
+$('rule').onchange = () => q_('rule', $('rule').value);
+$('speed').onchange = () => { S.speed = +$('speed').value; save(); };
+$('play').onclick = () => timer ? stop() : run(GM && !GM.done ? SPAN + 10 : 100); $('play2').onclick = () => $('play').click();
+$('step').onclick = () => { if (timer) stop(); go(10); if (GM && GM.done && !$('over').hidden) return; if (Z.t > horizon) horizon = Math.ceil((Z.t + 40) / 20) * 20; draw(); table(); };
+$('again').onclick = () => { if (GM) return startGame(); if (S.exp >= 0) return runExp(S.exp); const n = Math.max(140, Math.min(400, Math.round(Z.t))); horizon = n; fresh(); run(n); };
+$('dflt').onclick = () => { S.q[S.m] = { ...DEF[S.m] }; changed(); };
+$('sh1').onclick = () => { mark(); if (S.m === '98') Z.x /= 2; else if (S.m === '73') Z.hp /= 2; else { Z.hn /= 2; Z.hw /= 2; } S.exp = -1; S.speed = Math.max(3, S.speed); sync(); run(220); };
+$('sh2').onclick = () => { mark(); Z.y *= .67; S.exp = -1; S.speed = Math.max(3, S.speed); sync(); run(220); };
+$('csv').onclick = async () => { const t = ['year,people,pigs,soil,cropped,festival', ...rows.map(r => [r.t.toFixed(3), r.hp.toFixed(2), r.pp.toFixed(2), r.soil.toFixed(4), land(r).toFixed(4), r.fest ? 1 : 0].join(','))].join('\n'); try { await navigator.clipboard.writeText(t); $('csv').textContent = 'Copied'; } catch (e) { $('csv').textContent = 'Copying is blocked here'; } setTimeout(() => $('csv').textContent = 'Copy as CSV', 1800); };
+
+// ---------- outcome maps ----------
+const seq = (a, b, n) => Array.from({ length: n }, (_, i) => +(a + (b - a) * i / (n - 1)).toFixed(4));
+const MAP = {
+  91: { x: 'g', xs: seq(.004, .024, 21), xn: 'Growth when well fed, % a year', y: 'toll', ys: seq(0, .3, 13), yn: 'Killed per war, %', sc: 100, rules: ['pigs', 'labour', 'clock', 'steady'], t: ['Pig trouble, as modelled', 'Workload only', 'Fixed calendar', 'Crowding disease, no war'] },
+  73: { x: 'g', xs: seq(.004, .024, 21), xn: 'Growth when well fed, % a year', y: 'toll', ys: seq(0, .3, 13), yn: 'Killed per war, %', sc: 100, rules: ['pigs', 'clock'], t: ['Pig trouble, as modelled', 'Fixed calendar'] },
+  98: { x: 'birth', xs: seq(.016, .064, 13), xn: 'Births less ordinary deaths, % a year', y: 'war', ys: seq(0, .5, 11), yn: 'War strength', sc: 1, rules: ['crowd', 'share'], t: ['War kills more when crowded', 'War kills a fixed share'] }
+};
+const WORD = { hold: 'Holds steady', crash: 'Soil collapses', fade: 'Dies out', shrink: 'Slowly shrinks', grow: 'Still growing' };
+let job = 0, lt = 0, M = null; const later = () => { clearTimeout(lt); job++; if (GM) return; lt = setTimeout(maps, 900); }, rest = () => new Promise(r => setTimeout(r));
+async function maps() {
+  const me = ++job, m = S.m, C = MAP[m], base = { ...Q() }; let t = performance.now(), n = 0; const out = C.rules.map(() => []), tot = C.rules.length * C.xs.length * C.ys.length;
+  $('mc').textContent = 'Working out the maps.';
+  for (let a = 0; a < C.rules.length; a++) for (const y of C.ys) for (const x of C.xs) {
+    const p = { ...MODELS[m].P, ...toP(m, { ...base, rule: C.rules[a], [C.x]: x, [C.y]: y }) }; if (m === '98') p.dt = .02; const s = MODELS[m].init(), r = []; advance(m, s, p, 500, r, 1); out[a].push(verdict(r)); n++;
+    if (performance.now() - t > 22) { $('mc').textContent = `Working out the maps: ${Math.round(n / tot * 100)}%`; await rest(); if (me !== job) return; t = performance.now(); }
+  }
+  M = { m, C, out }; const share = out.map(o => o.filter(v => v === 'hold').length), N = C.xs.length * C.ys.length;
+  $('mh').textContent = m === '98' ? 'War steadies things only if crowding makes it deadlier' : 'The ritual works only if it can feel the crowd';
+  $('mp').textContent = m === '98' ? 'Each square is a 500-year run with its own birth rate and war strength. The two maps differ only in whether war takes a larger share when people are packed together.' : 'Each square is a 500-year run with its own growth rate and war toll. The maps differ only in what triggers the deaths. Dark green means people and land both last.';
+  $('maps').innerHTML = C.t.map((n, i) => `<div><b>${n}</b><br>Holds in ${share[i]} of ${N} runs<svg data-a="${i}" height="212" role="img" aria-label="${n}: holds steady in ${share[i]} of ${N} combinations"></svg></div>`).join('');
+  $('mc').textContent = 'Other settings are as you have them above. The ring marks your current values. Click a square to run it.' + (m === '91' ? ' For disease, the toll is the share lost per nine years at 200 people.' : ''); drawMaps();
+}
+function drawMaps() {
+  if (!M) return; const { C, out } = M, nx = C.xs.length, ny = C.ys.length;
+  document.querySelectorAll('#maps svg').forEach(s => { const W = s.clientWidth || 280, H = 212, l = 34, b = 38, t = 22, cw = (W - l - 2) / nx, ch = (H - t - b) / ny, a = +s.dataset.a, q = Q(), f = v => +(v * C.sc).toFixed(2), f2 = v => C.x === 'birth' || C.x === 'g' ? +(v * 100).toFixed(1) : v;
+    let o = `<text x="0" y="13">${C.yn}</text>`; out[a].forEach((v, i) => { const x = i % nx, y = i / nx | 0; o += `<rect data-k="${i}" x="${(l + x * cw).toFixed(1)}" y="${(t + (ny - 1 - y) * ch).toFixed(1)}" width="${(cw + .3).toFixed(1)}" height="${(ch + .3).toFixed(1)}" fill="var(--o-${v})"/>`; });
+    o += [0, ny >> 1, ny - 1].map(i => `<text x="${l - 5}" y="${t + (ny - 1 - i + .5) * ch + 4}" text-anchor="end">${f(C.ys[i])}</text>`).join('') + [0, nx >> 1, nx - 1].map((i, k) => `<text x="${l + (i + .5) * cw}" y="${H - b + 15}" text-anchor="${k === 2 ? 'end' : k ? 'middle' : 'start'}">${f2(C.xs[i])}</text>`).join('') + `<text x="${l}" y="${H - 5}">${C.xn}</text><rect x="${l}" y="${t}" width="${W - l - 2}" height="${H - t - b}" fill="none" stroke="var(--axis)"/>`;
+    const px = (q[C.x] - C.xs[0]) / (C.xs[nx - 1] - C.xs[0]) * (nx - 1), py = (q[C.y] - C.ys[0]) / (C.ys[ny - 1] - C.ys[0]) * (ny - 1); if (px >= 0 && px <= nx - 1) o += `<circle cx="${l + (px + .5) * cw}" cy="${t + (ny - 1 - py + .5) * ch}" r="8" fill="none" stroke="#fff" stroke-width="5"/><circle cx="${l + (px + .5) * cw}" cy="${t + (ny - 1 - py + .5) * ch}" r="8" fill="none" stroke="#c2185b" stroke-width="2.500"/>`;
+    s.innerHTML = o; });
+}
+const cell = e => { const r = e.target.closest('#maps rect[data-k]'); if (!r) return null; const a = +r.closest('svg').dataset.a, k = +r.dataset.k, nx = M.C.xs.length; return { a, v: M.out[a][k], x: M.C.xs[k % nx], y: M.C.ys[k / nx | 0] }; };
+$('maps').addEventListener('pointermove', e => { const c = M && cell(e); if (!c) return hideTip(); showTip(e, `${WORD[c.v]}\n${M.C.xn.replace(', % a year', '')}: ${(c.x * 100).toFixed(1)}%\n${M.C.yn.replace(', %', '')}: ${M.C.sc === 100 ? (c.y * 100).toFixed(1) + '%' : c.y}`); });
+$('maps').addEventListener('pointerleave', hideTip);
+$('maps').addEventListener('click', e => { const c = M && cell(e); if (!c) return; hideTip(); Object.assign(Q(), { rule: M.C.rules[c.a], [M.C.x]: c.x, [M.C.y]: c.y }); S.exp = -1; S.speed = 3; sync(); horizon = 300; fresh(); run(300); later(); save(); $('lab').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
+
+// ---------- dock and start ----------
+{ const vis = {}, io = new IntersectionObserver(es => { es.forEach(e => vis[e.target.id] = e.isIntersecting); const on = !!vis.set && !vis['c-n']; if (on !== $('dock').classList.contains('on')) { $('dock').classList.toggle('on', on); if (on && Z) charts(); } }, { threshold: .15 }); io.observe($('set')); io.observe($('c-n')); }
+function start(d) {
+  let o = d && d.q ? d : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (o && o.q && MODELS[o.m]) { S = { ...S, ...o }; for (const m in DEF) S.q[m] = { ...DEF[m], ...(o.q[m] || {}) }; }
+  const sim = location.hash === '#simulator' || d && d.mode === 'sim'; sync(); fresh(false); where(); connect();
+  if (!sim) setMode('title'); else if (S.exp >= 0 && EXPS[S.exp]) { setMode('sim'); runExp(S.exp); } else { setMode('sim'); run(140); later(); }
+  let w = $('c-n').clientWidth; const ro = new ResizeObserver(() => { if ($('c-n').clientWidth !== w) { w = $('c-n').clientWidth; charts(); drawMaps(); } }); ro.observe($('c-n'));
+}
+const h = window.claude?.hot; h?.snapshot?.(() => ({ ...S, mode })); h?.ready ? h.ready(start) : start(h?.data);
+}
+</script>
+</body>
+</html>

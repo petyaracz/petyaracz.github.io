@@ -4,7 +4,8 @@ project:
   resources:
     - files/                  # preprint PDFs, copied as-is
     - img/
-    - CNAME                   # custom domain for GitHub Pages; copied into docs/ on every render
+    - games/                  # self-contained HTML games, copied as-is (not rendered; READMEs inside are skipped)
+    - CNAME                  # custom domain for GitHub Pages; copied into docs/ on every render
 
 website:
   title: "Péter Rácz"
@@ -22,6 +23,8 @@ website:
         text: Software
       - href: blog.qmd
         text: Blog
+      - href: games.qmd         # card list; the games themselves are in games/<slug>/
+        text: Games
       - href: other.qmd
         text: Other
       - href: https://www.overleaf.com/read/bcnwcgftzzqg
