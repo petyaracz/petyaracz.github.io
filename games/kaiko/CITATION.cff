@@ -1,0 +1,73 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, along with the models it implements."
+type: software
+title: "Pigs for the Ancestors: the video game (Kaiko simulator)"
+abstract: >-
+  A browser game and simulator of the ritual cycle of the Tsembaga Maring,
+  after Rappaport (1968). It implements three published models
+  (Shantzis and Behrens 1973, Kampmann 1991, Anderies 1998) and compares the
+  pig-triggered festival with null models of population regulation.
+authors:
+  - family-names: "Rácz"
+    given-names: "Péter"
+    affiliation: "Department of Cognitive Science, Budapest University of Technology and Economics"
+version: 1.0.0
+date-released: "2026-12-19"
+license: MIT
+keywords:
+  - human ecology
+  - system dynamics
+  - simulation
+  - cultural evolution
+  - Tsembaga Maring
+references:
+  - type: article
+    title: "Culture and human agro-ecosystem dynamics: the Tsembaga of New Guinea"
+    authors:
+      - family-names: "Anderies"
+        given-names: "John M."
+    journal: "Journal of Theoretical Biology"
+    year: 1998
+    volume: 192
+    start: 515
+    end: 530
+    doi: 10.1006/jtbi.1998.0681
+  - type: article
+    title: "Replication and revision of a classic system dynamics model: critique of \"Population control mechanisms in a primitive agricultural society\""
+    authors:
+      - family-names: "Kampmann"
+        given-names: "Christian"
+    journal: "System Dynamics Review"
+    year: 1991
+    volume: 7
+    issue: 2
+    start: 159
+    end: 198
+    doi: 10.1002/sdr.4260070205
+  - type: book
+    title: "Pigs for the Ancestors: Ritual in the Ecology of a New Guinea People"
+    authors:
+      - family-names: "Rappaport"
+        given-names: "Roy A."
+    year: 1968
+    publisher:
+      name: "Yale University Press"
+  - type: generic
+    title: "Population control mechanisms in a primitive agricultural society"
+    authors:
+      - family-names: "Shantzis"
+        given-names: "Steven B."
+      - family-names: "Behrens"
+        given-names: "William W."
+        name-suffix: "III"
+    collection-title: "Toward Global Equilibrium: Collected Papers"
+    editors:
+      - family-names: "Meadows"
+        given-names: "Dennis L."
+      - family-names: "Meadows"
+        given-names: "Donella H."
+    year: 1973
+    start: 257
+    end: 288
+    publisher:
+      name: "Wright-Allen Press"

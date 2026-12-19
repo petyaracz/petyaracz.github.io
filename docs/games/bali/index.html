@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Water temple simulator</title>
+<meta name="claude:search" content="An interactive agent-based model of Balinese rice irrigation, after Lansing and Kremer 1993. 172 farming groups on two rivers choose planting calendars by copying neighbours, while pests spread and water runs short. The reader changes ecological and learning settings, runs the years, and watches a map and charts respond, with parameter sweeps. Dark map with coloured dots, coral header. Also: NetLogo-style simulation, cultural evolution, coupled human and natural system.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Federo&display=swap">
+<!--
+SPDX-License-Identifier: GPL-2.0-or-later
+
+Water temple simulator
+Copyright (C) 1993 J. S. Lansing and J. N. Kremer (original model)
+Copyright (C) 2006 M. A. Janssen (NetLogo replication)
+Copyright (C) 2026 Péter Rácz (JavaScript port, changes to the model, this page)
+Neighbour links as corrected by Marshall Abrams.
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the file LICENSE for details.
+
+Changed from the NetLogo version, December 2026: rewritten in JavaScript; water routed downstream; source and return
+weirs exchanged; four-nearest-neighbour copying and the other learning rules added. The model code below marks each source.
+-->
+<style>
+/* Coral sky, black volcanic soil, turquoise water. Green = harvest, orange = pests, blue = water shortage, everywhere. */
+:root{color-scheme:light dark;--sky:light-dark(#f79a77,#5a2f4c);--ink:light-dark(#2a1526,#fff1dc);--bg:light-dark(#fff,#221622);--soft:light-dark(#6b5566,#c7b3bd);--line:light-dark(#e6dbe0,#443040);--axis:light-dark(#b9a7b1,#6d5565);
+--soil:#2a1526;--on:#fff1dc;--river:#20b2c0;--lit:#ffd84a;--red:light-dark(#b81d2b,#ff8f86);--yield:light-dark(#00b894,#00a888);--water:light-dark(#257de0,#338ced);--pest:light-dark(#f47230,#e76624);--best:light-dark(#6a4ce2,#9887ef);--rand:light-dark(#ee7fac,#e24d8b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Alegreya Sans",Candara,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2{font-family:Federo,"Alegreya Sans",Candara,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:17px;font-weight:800;margin:0;line-height:1.25}p{margin:0}
+button,select{font:700 16px/1.1 "Alegreya Sans",Candara,sans-serif;color:inherit;min-height:44px;border-radius:4px;border:2px solid var(--axis);background:none;padding:0 12px;cursor:pointer}
+select{background:var(--bg);width:100%;font-weight:500}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{padding-inline:max(16px,calc((100vw - 1340px)/2))}
+svg text{font-family:"Alegreya Sans",Candara,sans-serif;font-size:13px;fill:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sky);padding-block:18px 14px}
+h1{font-size:clamp(32px,4.4vw,46px)}
+.sub{max-width:74ch;margin:6px 0 12px}
+#exps{display:flex;flex-wrap:wrap;gap:6px}
+#exps button{border-color:var(--ink)}
+#exps [aria-pressed=true]{background:var(--ink);color:var(--sky)}
+#note{margin-top:10px;max-width:92ch;min-height:2.9em;font-size:17px}
+</style>
+<header class="w">
+  <h1>Water temple simulator</h1>
+  <p class="sub">172 farming groups (subaks) on the Oos and Petanu rivers in Bali. Each picks a planting calendar, sees its harvest, and may copy a neighbour. Nobody is in charge.</p>
+  <div id="exps" role="group" aria-label="Experiments"></div>
+  <p id="note" role="status"></p>
+</header>
+
+<style>
+#lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.mapbox{background:var(--soil);color:var(--on);display:flex;flex-direction:column;padding:10px 14px 12px max(16px,calc((100vw - 1340px)/2))}
+.views{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.views button{font-size:15.5px;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 clamp(4px,.7vw,9px);font-weight:500}
+.views button[aria-pressed=true]{border-color:var(--lit);font-weight:800}
+.views label{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:#c8202f;flex:none;margin:0}
+#map{width:100%;height:auto;max-height:560px;display:block;flex:1}
+#map circle{transition:fill .25s;stroke:var(--soil);stroke-width:1.2}
+#map circle.hot{stroke:#fff;stroke-width:2.5}
+#map text{fill:var(--on);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--soil);stroke-width:4px}
+#legend{height:66px;font-size:13px}
+#legend svg{width:100%;height:66px;display:block}#legend svg text{fill:var(--on)}
+.ramp{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding-top:8px}.ramp i{height:14px;border-radius:2px}.ramp span:last-child{grid-column:1/-1}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;padding-top:8px}.keys i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.run{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.run button{border-color:#86617a}
+#play{background:var(--lit);border-color:var(--lit);color:#2a1526;min-width:92px}
+#clock{font:400 24px/1 Federo,Candara,sans-serif;margin-left:auto;white-space:nowrap}
+.charts{padding:12px max(16px,calc((100vw - 1340px)/2)) 12px 18px;display:flex;flex-direction:column;gap:12px}
+.now{display:flex;gap:6px 22px;flex-wrap:wrap}.now div{line-height:1.15}.now b{display:block;font:400 30px/1.05 Federo,Candara,sans-serif}.now span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px}
+.fig{position:relative}.fig svg{display:block;width:100%;touch-action:pan-y}
+.cap{color:var(--soft);font-size:14px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:4px;font-size:14px;line-height:1.35;max-width:250px;display:none;white-space:pre-line}
+@media(max-width:640px){#lab{grid-template-columns:1fr}.mapbox{padding-inline:16px}.charts{padding-inline:16px}.views label{margin-left:0}}
+</style>
+<main>
+<div id="lab">
+  <section class="mapbox" aria-label="Map">
+    <div class="views" role="group" aria-label="Colour the map by"><span id="views"></span><label><input type="checkbox" id="hulls"> Temple groups</label></div>
+    <svg id="map" viewBox="-262 -300 560 630" role="img" aria-label="Map of 172 subaks, twelve weirs and two rivers, north at the top"></svg>
+    <div id="legend"></div>
+    <div class="run">
+      <button id="play">Run</button><button id="step">One year</button><button id="again">Restart</button>
+      <select id="speed" aria-label="Speed" style="width:auto;background:var(--soil);border-color:#86617a"><option value="y">Year by year</option><option value="m">Month by month</option></select>
+      <span id="clock"></span>
+    </div>
+  </section>
+  <section class="charts" aria-label="Results">
+    <div class="now"><div><b id="n-y"></b><span style="--c:var(--yield)">harvested</span></div><div><b id="n-p"></b><span style="--c:var(--pest)">lost to pests</span></div><div><b id="n-w"></b><span style="--c:var(--water)">lost to dry fields</span></div></div>
+    <div class="fig"><h3>Where the rice goes, tonnes per hectare a year</h3><svg id="c-y" height="232"></svg><p class="cap" id="capy"></p></div>
+    <div class="fig"><h3>Subaks that changed calendar, of 172</h3><svg id="c-c" height="104"></svg></div>
+    <div class="fig"><h3>Order on the map</h3><svg id="c-m" height="132"></svg><p class="cap">In step: pest-linked pairs sharing a calendar. Temple match: agreement between same-calendar patches and the real temple groups (adjusted Rand index, 0 is chance).</p></div>
+  </section>
+</div>
+
+<style>
+#set{border-top:1px solid var(--line);padding-block:20px 26px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr));gap:18px 30px}
+@media(min-width:520px) and (max-width:980px){#set .cols{grid-template-columns:1fr 1fr}}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:12px;align-content:start}
+legend{font:400 22px/1.1 Federo,Candara,sans-serif;padding:0;margin-bottom:10px}
+.f{display:grid;grid-template-columns:1fr auto;gap:0 8px}.f>input,.f>select,.f>small{grid-column:1/-1}.f output{font-weight:800;font-variant-numeric:tabular-nums}.f small{color:var(--soft);font-size:13.5px;line-height:1.3}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:#c8202f;cursor:pointer}
+.ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.ck small{display:block;color:var(--soft);font-size:13.5px;line-height:1.3}
+.bt{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<section id="set" class="w"><div class="cols">
+  <fieldset><legend>Farming</legend>
+    <div class="f"><label for="crops">What they grow</label><span></span><select id="crops"><option value="kerta">Traditional rice, two crops</option><option value="high">High-yield rice, two crops</option><option value="all">Any of 21 calendars</option></select></div>
+    <div class="f"><label for="start">First year's calendars</label><span></span><select id="start"><option value="random">Random for every subak</option><option value="temple">One per temple group</option><option value="dam">One per weir</option><option value="one">One for the whole watershed</option></select><small>Changing either of these restarts the run.</small></div>
+  </fieldset>
+  <fieldset><legend>Learning</legend>
+    <div class="f"><label for="copy">Who they copy</label><span></span><select id="copy"><option value="best">The best harvest in view</option><option value="random">Anyone in view, at random</option><option value="major">The most common calendar in view</option><option value="none">Nobody</option></select></div>
+    <div class="f"><label for="who">How far they look</label><span></span><select id="who"><option value="near4">Four nearest subaks</option><option value="pest">Subaks they share pests with</option><option value="near12">Twelve nearest subaks</option><option value="all">The whole watershed</option></select></div>
+    <div class="f"><label for="inertia">Skip copying this year</label><output></output><input type="range" id="inertia" min="0" max="0.95" step="0.05"></div>
+    <div class="f"><label for="trial">Try a random calendar</label><output></output><input type="range" id="trial" min="0" max="0.5" step="0.01"></div>
+  </fieldset>
+  <fieldset><legend>Pests</legend>
+    <div class="f"><label for="growth">Monthly growth on rice</label><output></output><input type="range" id="growth" min="1.6" max="2.8" step="0.02"></div>
+    <div class="f"><label for="disperse">Spread between fields</label><output></output><input type="range" id="disperse" min="0" max="2" step="0.05"></div>
+    <div class="f"><label for="harm">Damage done</label><output></output><input type="range" id="harm" min="0" max="2" step="0.05"></div>
+    <label class="ck"><input type="checkbox" id="reset"><span>Pests die back every January<small>Janssen's assumption, not the paper's. The results lean on it heavily.</small></span></label>
+  </fieldset>
+  <fieldset><legend>Water</legend>
+    <div class="f"><label for="rain">Rain, share of normal</label><output></output><input type="range" id="rain" min="0.1" max="1.6" step="0.05"></div>
+    <div class="f"><label for="base">Springs and base flow</label><output></output><input type="range" id="base" min="0.1" max="1.6" step="0.05"></div>
+    <div class="bt"><button id="shock">Plague and drought now</button><button id="dflt">Reset settings</button></div>
+  </fieldset>
+</div></section>
+
+<style>
+.band{background:light-dark(#fde9df,#31202f);padding-block:26px 30px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 48px;margin-top:14px}
+.two .fig{display:flex;flex-direction:column;gap:6px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick select{background:light-dark(#fff,#221622)}
+.bar{display:grid;grid-template-columns:112px 1fr 44px;gap:10px;align-items:center;min-height:38px}.bar b{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.bar div{display:flex;gap:2px;height:24px}.bar i{border-radius:2px}
+.lg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px}.lg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+</style>
+<section class="band w"><h2>Many runs at once</h2><p class="cap" style="font-size:16px">Both panels use the settings above and update when you change them.</p>
+<div class="two">
+  <div class="fig"><h3>Sweep one setting</h3>
+    <div class="pick"><select id="sx" aria-label="Setting to sweep"><option value="growth">Pest growth</option><option value="disperse">Pest spread</option><option value="harm">Pest damage</option><option value="rain">Rain</option><option value="base">Base flow</option><option value="inertia">Skip copying</option><option value="trial">Random trials</option></select>
+    <select id="sm" aria-label="Outcome"><option value="yield">Harvest, t/ha</option><option value="match">Temple match</option><option value="sync">Pairs in step</option></select></div>
+    <div class="lg"><span style="--c:var(--best)">Copy the best</span><span style="--c:var(--rand)">Copy at random</span><span style="--c:var(--soft)">Copy nobody</span></div>
+    <svg id="c-s" height="250"></svg><p class="cap" id="caps"></p></div>
+  <div class="fig"><h3>How wide should coordination reach?</h3>
+    <p>No copying here. Calendars are dealt out at random to groups of different sizes, as a loose counterpart to the paper's Figure 6.</p>
+    <div class="lg"><span style="--c:var(--yield)">Harvested</span><span style="--c:var(--pest)">Lost to pests</span><span style="--c:var(--water)">Lost to dry fields</span></div>
+    <div id="scale"></div><p class="cap" id="capb"></p></div>
+</div></section>
+
+<style>
+.notes{padding-block:30px 44px}.notes .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 44px}
+.notes h3{margin-bottom:6px;font-size:19px}.notes p{max-width:66ch;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead th{font-weight:700;color:var(--soft);font-size:14px}
+details{margin-top:18px}summary{min-height:44px;font-weight:800;cursor:pointer;padding-top:10px}.scroll{overflow-x:auto;max-height:360px}a{color:inherit}
+</style>
+<section class="notes w"><h2 style="margin-bottom:16px">How far to trust it</h2><div class="cols">
+  <div><h3>It reproduces the paper's averages</h3>
+    <table><thead><tr><th>First year to last, t/ha</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Traditional</td><td>4.9 to 8.57</td><td>4.92 to 8.56</td></tr><tr><td>High-yield</td><td>15.91 to 18.08</td><td>16.20 to 18.49</td></tr><tr><td>High-yield, low rain, high pests</td><td>13.67 to 17.66</td><td>13.58 to 17.70</td></tr></tbody></table>
+    <p style="margin-top:10px" class="cap">Here: means of 20 runs, year 1 and year 30 (year 8 for traditional). The paper gives no pest rates for the third row; these runs use growth 2.4 and spread 1.5, the top of the range Janssen reports, with rain at 80%.</p></div>
+  <div><h3>The result depends on January</h3>
+    <p>The replication sets pests back to a trace level each New Year, because without that it gets stuck at low harvests. The paper does not describe this step.</p>
+    <p>Switch it off and the traditional calendar yields nothing, even with every subak in step, since two single fallow months cannot undo ten months of growth. With it on, the winning planting months are those whose long crop straddles the New Year.</p></div>
+  <div><h3>Patches are weak evidence of adaptation</h3>
+    <p>The paper reads the likeness between its final map and the temple map as support. Copying a random neighbour, blind to harvests, also makes patches: temple match averages 0.48 after 30 years, against 0.34 for copying the best.</p>
+    <p>What sets the two apart is the harvest: 5.6 against 8.6 tonnes. The temple match is coarse, though, and random copying never settles.</p></div>
+  <div><h3>What differs from the replication</h3>
+    <p>The data (172 subaks, 12 weirs, rainfall, temple membership) and equations come from Marco Janssen's NetLogo replication, which builds on Kremer's original code. As its code reads, that program updates one random weir a month and never passes water downstream, and it swaps each subak's source and return weirs. This version routes water downstream and swaps them back.</p>
+    <p>Subaks copy from their four nearest, as the paper says. One vegetable crop is placed last in the high-yield calendar, which is a guess.</p></div>
+  <div><h3>Sources</h3>
+    <p>J. S. Lansing and J. N. Kremer (1993), <a href="https://www.jstor.org/stable/681181">Emergent properties of Balinese water temple networks</a>, American Anthropologist 95(1), 97–114.</p>
+    <p>M. A. Janssen (2007), <a href="https://doi.org/10.1016/j.agsy.2006.05.004">Coordination in irrigation systems</a>, Agricultural Systems 93, 170–190; <a href="https://www.comses.net/codebases/2221/">NetLogo model</a>. Neighbour links as corrected by <a href="https://github.com/mars0i/bali">Marshall Abrams</a>.</p>
+    <p>This page is free software under the GNU General Public License, version 2 or later. Comments in its source mark where each part of the model comes from.</p></div>
+</div>
+<details><summary>Numbers for this run, year by year</summary><button id="csv">Copy as CSV</button><div class="scroll"><table id="tab"></table></div></details>
+</section>
+</main>
+<style>
+#dock{position:fixed;inset:auto 0 0;z-index:5;background:var(--soil);color:var(--on);display:none;align-items:center;gap:6px 20px;padding-block:8px max(8px,env(safe-area-inset-bottom,0px));font-weight:700}
+#dock.on{display:flex}#dock svg{flex:1;height:44px;max-width:520px}#dock span{white-space:nowrap;line-height:1.2}#dock b{font:400 24px/1 Federo,Candara,sans-serif}
+#dock button{border-color:#86617a}
+</style>
+<div id="dock" class="w" aria-hidden="true"><button id="play2" tabindex="-1">Run</button><span id="dk"></span><svg id="ds"></svg></div>
+<div id="tip"></div>
+
+<script>
+// DATA SOURCE: files distributed with Janssen's NetLogo model, read from https://github.com/mars0i/bali (src/LKJv3).
+//   subaks: [x, y, hectares, masceti temple group, first weir, second weir]   subakdata.txt, subakdamdata.txt (Janssen)
+//   dams:   [x, y, base flow m3/s, elevation m, watershed ha, rainfall zone]  damdata.txt (Janssen)
+//   links:  pairs of subaks that share pests                                  subaksubakdata.txt (Janssen, corrected by Abrams)
+const DATA = {"subaks":[[-19,8,32,3,2,2],[-17,8,15,3,2,2],[-17,6,16,3,2,2],[-19,6,24,3,2,2],[-15,1,18,10,2,10],[-17,-1,38,10,2,10],[-15,-1,19,10,2,10],[-17,-3,10,10,2,10],[-15,-3,36,10,2,10],[-15,-5,22,10,2,10],[-17,-5,18,10,2,10],[-17,-7,24,10,2,10],[-15,-7,14,10,2,10],[-17,-9,28,10,2,10],[-17,-11,29,10,2,10],[-17,20,31,3,3,3],[-15,20,37,3,3,3],[-13,20,26,3,3,3],[-17,18,78,3,3,3],[8,15,20,3,1,1],[-15,18,33,3,3,3],[-15,16,39,3,3,3],[-13,18,58,3,3,3],[-15,16,40,3,3,3],[-13,16,38,3,3,3],[-15,14,26,3,3,3],[-17,12,90,3,3,3],[-15,12,38,3,3,3],[-13,12,13,3,3,3],[-17,10,12,3,3,3],[-15,10,8,3,3,3],[-13,10,100,3,3,3],[-7,3,32,4,3,9],[-5,3,40,4,3,9],[-7,1,39,4,3,9],[-5,1,27,4,3,9],[-5,-1,35,4,3,9],[-7,-1,26,4,3,9],[-7,-3,14,4,3,9],[-5,-3,20,4,3,9],[-7,-5,29,4,3,9],[-5,-5,54,4,3,9],[-13,24,11,1,4,4],[-11,24,52,1,4,4],[-9,24,41,1,4,4],[-11,-1,118,2,4,9],[-11,-3,42,2,9,9],[-9,-3,20,2,9,9],[-9,-5,18,2,9,9],[-11,-5,19,2,9,9],[-9,-7,22,2,9,9],[-11,-7,29,2,9,9],[-9,-9,13,2,9,9],[-19,-14,31,10,9,11],[-9,-22,33,13,9,11],[-23,-16,45,13,9,11],[-21,-16,56,13,9,11],[-21,-19,33,13,9,11],[-21,-22,26,13,9,11],[-14,-22,18,13,9,11],[-17,-22,25,13,9,11],[-23,-19,35,13,9,11],[-9,-20,53,13,9,11],[-5,-22,25,13,9,11],[-11,-22,97,13,9,11],[-19,-16,34,12,9,11],[-19,-19,25,12,9,11],[-19,-22,53,12,9,11],[-17,-19,33,12,9,11],[-13,-16,16,12,9,11],[-17,-16,45,12,9,11],[-11,-20,77,12,9,11],[-15,-18,5,12,9,11],[-11,-18,15,12,9,11],[-15,-16,16,12,9,11],[-11,-16,134,11,9,11],[-9,-16,19,11,9,11],[-9,-18,38,11,9,11],[-7,-18,31,11,9,11],[-7,-16,28,11,9,11],[-7,-22,32,11,9,11],[-7,-20,22,11,9,11],[-5,-26,57,11,11,11],[-7,-26,11,11,11,11],[-9,-26,24,11,11,11],[-11,-26,8,11,11,11],[-13,-26,10,14,11,11],[-15,-26,10,14,11,11],[-13,-28,10,14,11,11],[-15,-30,10,14,11,11],[-15,-28,180,14,11,11],[-19,-30,10,14,11,11],[-13,-30,14,14,11,11],[-17,-26,22,14,11,11],[-21,-28,10,14,11,11],[-21,-26,52,14,11,11],[-17,-28,10,14,11,11],[-19,-28,7,14,11,11],[-19,-26,26,14,11,11],[21,10,47,6,6,6],[19,10,8,6,6,6],[19,8,11,6,6,6],[19,6,11,6,6,6],[27,6,10,6,5,5],[25,6,21,6,5,5],[25,4,59,6,5,5],[24,28,5,5,0,0],[17,17,54,5,0,1],[18,20,30,5,0,1],[19,23,40,5,0,1],[27,2,84,6,5,5],[27,4,70,6,5,5],[25,2,84,6,5,5],[25,0,16,6,5,5],[27,0,10,6,5,5],[23,8,60,6,5,6],[23,6,90,6,5,6],[21,4,136,6,6,6],[19,4,12,6,6,6],[21,6,58,6,6,6],[18,-2,11,8,6,8],[20,-2,46,8,6,8],[18,-4,40,8,6,8],[20,-4,39,8,6,8],[18,-6,64,8,6,8],[20,-6,31,8,6,8],[20,-8,24,8,6,8],[18,-8,60,8,6,8],[18,-10,39,8,6,8],[20,-10,134,8,6,8],[18,-12,86,8,6,8],[14,-21,64,7,8,8],[14,-23,48,7,8,8],[16,-21,25,7,8,8],[16,-23,15,7,8,8],[8,23,7,3,1,1],[10,23,1,3,1,1],[8,21,11,3,1,1],[10,21,4,3,1,1],[12,21,8,3,1,1],[8,19,17,3,1,1],[10,19,13,3,1,1],[12,19,29,3,1,1],[10,17,56,3,1,1],[-1,8,41,9,1,7],[1,8,43,9,1,7],[1,14,23,9,1,7],[1,12,30,9,1,7],[3,12,42,9,1,7],[3,14,17,9,1,7],[-1,10,19,9,1,7],[1,10,25,9,1,7],[3,10,40,9,1,7],[6,-2,18,10,7,8],[6,-4,15,10,7,8],[12,-4,16,10,7,8],[12,-6,18,10,7,8],[10,-8,14,10,7,8],[12,-8,16,10,7,8],[14,-8,19,10,7,8],[10,-10,22,10,7,8],[12,-10,22,10,7,8],[14,-10,19,10,7,8],[6,-6,39,10,7,8],[8,-6,25,10,7,8],[4,-6,40,10,7,8],[6,-8,42,10,7,8],[6,-10,37,10,7,8],[6,-12,51,10,7,8],[8,-12,27,10,7,8],[6,-14,34,10,7,8],[8,-14,17,10,7,8]],"dams":[[22,27,0.5,900,1330,4],[10,25,0.4,860,2680,4],[-18,4,0.75,400,1450,2],[-15,9,0.4,590,990,4],[-12,22,0.3,825,1050,4],[25,9,0.7,525,2580,4],[22,10,0.5,575,1530,4],[2,8,0.9,475,670,3],[14,-19,1.5,200,4100,1],[-13,-5,1.25,315,2280,2],[-13,-14,1.75,250,961,2],[-13,-24,1.55,50,4000,0]],"links":[[1,2],[4,6],[5,6],[5,7],[6,8],[7,8],[7,10],[8,9],[9,10],[9,12],[10,11],[11,12],[11,13],[13,14],[14,53],[15,16],[18,20],[20,21],[20,22],[21,23],[21,25],[22,24],[23,24],[24,25],[26,27],[29,30],[32,33],[32,34],[33,35],[34,35],[34,37],[35,36],[36,37],[36,39],[37,38],[38,39],[38,40],[39,41],[40,41],[46,47],[46,49],[47,48],[48,49],[48,50],[49,51],[50,51],[50,52],[53,65],[54,62],[54,64],[54,80],[55,56],[55,61],[56,57],[57,58],[57,61],[59,60],[59,64],[60,67],[62,71],[62,77],[62,81],[63,80],[63,82],[64,71],[65,66],[65,68],[65,70],[66,67],[67,68],[68,74],[69,74],[69,75],[70,74],[71,73],[72,74],[73,75],[73,77],[75,76],[76,77],[76,79],[77,78],[78,79],[78,81],[80,81],[80,83],[82,83],[83,84],[84,85],[85,86],[86,87],[87,90],[88,90],[88,92],[89,90],[89,92],[89,96],[91,97],[93,96],[93,98],[94,95],[94,97],[95,98],[96,97],[97,98],[99,100],[102,118],[107,108],[108,109],[110,111],[112,113],[113,114],[115,116],[117,118],[120,121],[120,122],[121,123],[122,123],[122,124],[123,125],[124,125],[124,127],[125,126],[126,127],[126,129],[127,128],[128,129],[128,130],[137,138],[144,145],[144,148],[144,151],[145,150],[146,147],[146,148],[146,149],[147,152],[148,152],[150,151],[151,152],[153,154],[153,155],[154,163],[155,156],[156,157],[157,158],[157,160],[158,159],[158,161],[159,162],[160,161],[163,164],[163,165],[163,166],[164,166],[165,166],[166,167],[167,168],[167,169],[168,170],[169,170],[170,171]]};</script>
+<script id="engine">
+// Port of the Lansing-Kremer (1993) model after M. A. Janssen's NetLogo replication (GPL-2.0-or-later).
+// Source marks: [LK] in Lansing & Kremer 1993; [J] from Janssen's NetLogo code; [new] added or changed here.
+// [J] crops 0-4: fallow, 6-, 4- and 3-month rice, vegetables. Growing time, full yield t/ha, pest sensitivity, water use m/day.
+const FALLOW = 0, DEV = [0, 6, 4, 3], YLD = [0, 5, 5, 10], SENS = [0, .5, .75, 1], USE = [0, .015, .015, .015, .003];
+// [J] the first 21 calendars. [new] the last, two high-yield crops and vegetables; [LK] describes it but not the order.
+const PLANS = ['333033303330','333000333000','333033300000','333003330000','333000033300','333000003330','111111022220','111111033300','111111003330','111111000000','222200222200','222202222000','222200022220','222200333000','222203330000','222200033300','222200003330','333002222000','333000222200','333022220000','333000022220','333033304440'].map(s => [...s].map(Number));
+// growth stage already reached at the start of each month of a plan
+const STAGE = PLANS.map(p => p.map((c, m) => { if (c < 1 || c > 3) return 0; let k = 0; while (m - k > 0 && p[m - k - 1] === c) k++; return k / DEV[c]; }));
+const RAIN = [ // [J] the 'middle' rainfall scenario: mm per month in a normal year, by elevation zone
+  [252,269,167,67,96,96,110,48,64,101,150,271],[364,278,230,135,131,153,160,84,109,194,220,298],[282,274,319,181,206,141,95,138,249,265,267,327],[348,291,221,138,124,160,183,106,136,179,241,312],[418,384,372,246,208,128,114,68,77,162,268,405]];
+// [J] which weir each one drains to. [new] the order that computes upstream weirs first.
+const NEXT = [5, 7, 9, 9, 9, 6, 8, 8, -1, 10, 11, -1], ORDER = [0, 1, 2, 3, 4, 5, 7, 6, 8, 9, 10, 11];
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// [LK] kerta masa and two high-yield crops; [J] any of 21
+const CROPS = { kerta: [6], high: [21], all: PLANS.slice(0, 21).map((_, i) => i) };
+
+function network(D) {
+  const n = D.subaks.length, x = D.subaks.map(s => s[0]), y = D.subaks.map(s => s[1]), area = D.subaks.map(s => s[2]), temple = D.subaks.map(s => s[3]), src = D.subaks.map(s => s[4]), ret = D.subaks.map(s => s[5]);
+  const pest = Array.from({ length: n }, () => []); D.links.forEach(([a, b]) => { pest[a].push(b); pest[b].push(a); });
+  const near = x.map((_, i) => x.map((_, j) => j).filter(j => j !== i).sort((a, b) => Math.hypot(x[a] - x[i], y[a] - y[i]) - Math.hypot(x[b] - x[i], y[b] - y[i]) || a - b));
+  const touch = near.map((l, i) => { const s = new Set(l.slice(0, 4)); near.forEach((m, j) => { if (m.indexOf(i) < 4 && j !== i) s.add(j); }); return [...s]; });
+  const cult = D.dams.map(() => 0); ret.forEach((d, i) => cult[d] += area[i]); // fields count against the basin they lie in
+  const dams = D.dams.map((d, i) => ({ x: d[0], y: d[1], base: d[2] * 86400, elev: d[3], zone: d[5], ews: Math.max(0, d[4] - cult[i]) }));
+  return { n, x, y, area, temple, src, ret, pest, near, dams, links: D.links, touch, total: area.reduce((a, b) => a + b, 0) };
+}
+
+// [J] growth 2.2, spread 1, January reset. [LK] copying the best of the four closest neighbours. [new] everything else.
+const DEFAULTS = { growth: 2.2, disperse: 1, harm: 1, rain: 1, base: 1, crops: 'kerta', copy: 'best', who: 'near4', inertia: 0, trial: 0, start: 'random', reset: true };
+
+function create(N, P, seed) {
+  const r = rng(seed), Z = { r, year: 0, month: 0, plan: new Int8Array(N.n), sd: new Int8Array(N.n), pests: new Float64Array(N.n).fill(.01), stage: new Float64Array(N.n), crop: new Int8Array(N.n), wsd: new Float64Array(N.dams.length).fill(1), wmin: new Float64Array(N.dams.length).fill(1), y: new Float64Array(N.n), lostP: new Float64Array(N.n), lostW: new Float64Array(N.n), hist: [] };
+  assign(N, P, Z, P.start); return Z;
+}
+function assign(N, P, Z, how) {
+  const set = CROPS[P.crops], key = i => how === 'one' ? 0 : how === 'temple' ? N.temple[i] : how === 'dam' ? N.src[i] : how === 'river' ? (N.src[i] < 2 || N.src[i] > 4 && N.src[i] < 9 ? 0 : 1) : i, g = {};
+  for (let i = 0; i < N.n; i++) { const q = g[key(i)] ||= [set[Z.r() * set.length | 0], Z.r() * 12 | 0]; Z.plan[i] = q[0]; Z.sd[i] = q[1]; Z.stage[i] = STAGE[q[0]][q[1]]; }
+}
+
+// [J] demand, rice growth, pest and harvest equations. [new] downstream routing, weirs exchanged, growth capped at full, the rain, flow and damage multipliers.
+function month(N, P, Z) {
+  const { n, area, src, ret, pest, dams } = N, m = Z.month, ET = 50 / 30000, RRT = 100 / 30000;
+  const bal = new Float64Array(dams.length), dem = new Float64Array(dams.length), rain = new Float64Array(dams.length);
+  dams.forEach((d, i) => { const w = rain[i] = RAIN[d.zone][m] * P.rain / 30000; bal[i] = d.base * P.base + (w < RRT ? w * .5 : w - ET) * d.ews * 1e4; });
+  for (let i = 0; i < n; i++) {
+    const c = Z.crop[i] = PLANS[Z.plan[i]][(Z.sd[i] + m) % 12], q = (USE[c] - rain[ret[i]]) * area[i] * 1e4;
+    if (q > 0) dem[src[i]] += q; else bal[ret[i]] -= q;
+  }
+  for (const d of ORDER) { // upstream first; what a weir does not use runs on to the next one
+    const f = bal[d] - dem[d]; Z.wsd[d] = f < 0 && dem[d] > 0 ? Math.max(0, 1 + f / dem[d]) : 1;
+    Z.wmin[d] = Math.min(Z.wmin[d], Z.wsd[d]); if (f > 0 && NEXT[d] >= 0) bal[NEXT[d]] += f;
+  }
+  const G = [.1, P.growth, P.growth, P.growth, .33], np = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const c = Z.crop[i]; Z.stage[i] = c > 0 && c < 4 ? Math.min(1, Z.stage[i] + Z.wsd[src[i]] / DEV[c]) : 0;
+    let s = 0; for (const j of pest[i]) s += Z.pests[j] - Z.pests[i];
+    const dc = P.disperse * .3 * s; np[i] = Math.max(.01, G[c] * (Z.pests[i] + .5 * dc) + .5 * dc);
+  }
+  Z.pests = np;
+  for (let i = 0; i < n; i++) {
+    const c = Z.crop[i], nx = PLANS[Z.plan[i]][(Z.sd[i] + m + 1) % 12];
+    if (c > 0 && c < 4 && (nx === 0 || nx === 4)) {
+      const full = Z.stage[i] * YLD[c], keep = Math.max(0, 1 - np[i] * SENS[c] * P.harm);
+      Z.y[i] += full * keep; Z.lostP[i] += full * (1 - keep); Z.lostW[i] += YLD[c] - full;
+    }
+  }
+  Z.month++;
+}
+
+// [LK] copy the best neighbour. [new] random, majority and no copying, wider views, skipping, random trials.
+function endYear(N, P, Z) { // record the year, then farmers choose next year's calendar
+  const { n, area, total, near, pest } = N, mean = a => { let s = 0; for (let i = 0; i < n; i++) s += a[i] * area[i]; return s / total; };
+  const rec = { year: ++Z.year, yield: mean(Z.y), pest: mean(Z.lostP), water: mean(Z.lostW), changed: 0, sync: syncShare(N, Z), match: templeMatch(N, Z) };
+  const set = CROPS[P.crops], plan = Z.plan.slice(), sd = Z.sd.slice();
+  for (let i = 0; i < n; i++) {
+    if (P.trial && Z.r() < P.trial) { plan[i] = set[Z.r() * set.length | 0]; sd[i] = Z.r() * 12 | 0; continue; }
+    if (P.copy === 'none' || P.inertia && Z.r() < P.inertia) continue;
+    const nb = P.who === 'pest' ? pest[i] : P.who === 'all' ? near[i] : near[i].slice(0, P.who === 'near4' ? 4 : 12); if (!nb.length) continue;
+    let t = i;
+    if (P.copy === 'best') { for (const j of nb) if (Z.y[j] > Z.y[t] + 1e-9) t = j; }
+    else if (P.copy === 'random') t = nb[Z.r() * nb.length | 0];
+    else { const c = {}; for (const j of [i, ...nb]) { const k = Z.plan[j] * 12 + Z.sd[j]; c[k] = (c[k] || 0) + 1; } const own = Z.plan[i] * 12 + Z.sd[i]; let b = own; for (const k in c) if (c[k] > c[b]) b = +k; if (b !== own) t = nb.find(j => Z.plan[j] * 12 + Z.sd[j] === b); }
+    plan[i] = Z.plan[t]; sd[i] = Z.sd[t];
+  }
+  for (let i = 0; i < n; i++) if (plan[i] !== Z.plan[i] || sd[i] !== Z.sd[i]) { rec.changed++; Z.stage[i] = STAGE[plan[i]][sd[i]]; }
+  Z.last = { y: Z.y.slice(), lostP: Z.lostP.slice(), lostW: Z.lostW.slice(), wmin: Z.wmin.slice(), plan: Z.plan, sd: Z.sd };
+  Z.plan = plan; Z.sd = sd; Z.y.fill(0); Z.lostP.fill(0); Z.lostW.fill(0); Z.wmin.fill(1); if (P.reset) Z.pests.fill(.01); Z.month = 0; Z.hist.push(rec); return rec;
+}
+const syncShare = (N, Z) => N.links.filter(([a, b]) => Z.plan[a] === Z.plan[b] && Z.sd[a] === Z.sd[b]).length / N.links.length;
+// [new] Adjusted Rand index between touching same-calendar patches and the masceti temple groups: 0 = chance, 1 = identical.
+function templeMatch(N, Z) {
+  const p = new Int16Array(N.n).fill(-1); let g = 0;
+  for (let i = 0; i < N.n; i++) { if (p[i] >= 0) continue; const q = [i]; p[i] = g; while (q.length) { const a = q.pop(); for (const b of N.touch[a]) if (p[b] < 0 && Z.plan[a] === Z.plan[b] && Z.sd[a] === Z.sd[b]) { p[b] = g; q.push(b); } } g++; }
+  const c = {}, A = {}, B = {}, add = (o, k) => o[k] = (o[k] || 0) + 1, pairs = o => Object.values(o).reduce((s, x) => s + x * (x - 1) / 2, 0);
+  for (let i = 0; i < N.n; i++) { add(c, p[i] * 100 + N.temple[i]); add(A, p[i]); add(B, N.temple[i]); }
+  const I = pairs(c), x = pairs(A), y = pairs(B), e = x * y / (N.n * (N.n - 1) / 2); return (I - e) / ((x + y) / 2 - e);
+}
+function year(N, P, Z) { while (Z.month < 12) month(N, P, Z); return endYear(N, P, Z); }
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), N = network(DATA), MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], KEY = 'water-temple-sim-1';
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const EXPS = [
+  ['The paper\'s first run', {}, 12, 'Random calendars, traditional rice, copy the best of four neighbours. Watch patches form within about four years as pests are starved out. The rings on the chart mark the paper\'s own start and finish, 4.9 and 8.57 tonnes.'],
+  ['Plague and drought', { crops: 'high' }, 35, 'The paper\'s Figure 11. Twenty normal years, then rain falls to 80% while pests breed and spread faster. The paper reports a drop from 18.5 to 15.3 and a partial recovery. Here the drop is milder, and there is little recovery.', 20],
+  ['Copy at random', { copy: 'random' }, 30, 'The null model: farmers copy any neighbour and ignore the harvest. Patches still form, and they resemble the temple groups. Yields barely move. Clustering alone is no sign of adaptation.'],
+  ['No January reset', { reset: false }, 12, 'Pests now carry over from one year to the next. The traditional calendar collapses within two years, and copying cannot rescue it, because no calendar in the watershed works.'],
+  ['Dry years, local copying', { crops: 'high', rain: .6, base: .6 }, 20, 'Water is scarce, so planting in step has a cost. Copying four neighbours averages about 17.5 tonnes. Now set How far they look to the whole watershed and restart: everyone falls into step within a few years, and the average is about 16.7.'],
+];
+let S = { P: { ...DEFAULTS }, seed: 1, exp: 0, view: 'cal', hulls: false, speed: 'y', sx: 'growth', sm: 'yield' }, Z, prev = null, timer = 0, until = 0, marks = [], shockAt = 0;
+
+// ---------- colour ----------
+const calCol = m => `oklch(${(.76 + .1 * Math.cos((m - 2) / 6 * Math.PI)).toFixed(3)} .15 ${(m * 30 + 20) % 360})`;
+const first = (p, s) => (12 - s) % 12; // month in which a calendar's first crop goes in
+const mix = (c, t) => `color-mix(in oklab,${c} ${Math.round(Math.max(0, Math.min(1, t)) * 100)}%,#4a2f46)`;
+const top_ = () => S.P.crops === 'kerta' ? 10 : S.P.crops === 'high' ? 20 : 30;
+const VIEWS = { cal: 'Calendar', y: 'Harvest', lostP: 'Pest loss', lostW: 'Dry fields', crop: 'Crops now' };
+const VC = { y: '#4fe3b0', lostP: '#ff9a5c', lostW: '#7db8ff' }, CROP = ['#6a4630', '#7fd05a', '#4fb061', '#b9e56b', '#e79bd0'], CN = ['Fallow', '6-month rice', '4-month rice', '3-month rice', 'Vegetables'];
+
+// ---------- map ----------
+const mx = x => x * 10, my = y => -y * 10, map = $('map');
+{
+  let o = '<g id="hull" opacity="0">';
+  const g = {}; N.temple.forEach((t, i) => (g[t] ||= []).push(i));
+  for (const t in g) { let d = ''; for (const a of g[t]) { d += `M${mx(N.x[a])} ${my(N.y[a])}h.1`; for (const b of g[t]) if (a < b && Math.hypot(N.x[a] - N.x[b], N.y[a] - N.y[b]) < 5.8) d += `M${mx(N.x[a])} ${my(N.y[a])}L${mx(N.x[b])} ${my(N.y[b])}`; } o += `<path d="${d}" fill="none" stroke="#fff1dc" stroke-opacity="1" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" opacity=".2"/>`; }
+  o += '</g>';
+  for (let i = 0; i < N.n; i++) { const d = N.dams[N.src[i]]; o += `<path d="M${mx(d.x)} ${my(d.y)}L${mx(N.x[i])} ${my(N.y[i])}" stroke="var(--river)" stroke-width="1" opacity=".16"/>`; }
+  const riv = (a, b, w) => `<path d="M${a.x * 10} ${my(a.y)}C${a.x * 10} ${my((a.y + b.y) / 2)} ${b.x * 10} ${my((a.y + b.y) / 2)} ${b.x * 10} ${my(b.y)}" fill="none" stroke="var(--river)" stroke-width="${w}" stroke-linecap="round"/>`;
+  [0, 1, 2, 3, 4].forEach(i => { const d = N.dams[i]; o += riv({ x: d.x + (i === 1 ? -1 : 2), y: Math.min(29, d.y + 9) }, d, 2.5); });
+  N.dams.forEach((d, i) => { if (NEXT[i] >= 0) o += riv(d, N.dams[NEXT[i]], 5); });
+  o += riv(N.dams[8], { x: 15, y: -33 }, 6) + riv(N.dams[11], { x: -11, y: -33 }, 6);
+  for (let i = 0; i < N.n; i++) o += `<circle data-i="${i}" cx="${mx(N.x[i])}" cy="${my(N.y[i])}" r="${Math.max(5, Math.min(11, 3 + Math.sqrt(N.area[i]) * .95)).toFixed(1)}"/>`;
+  N.dams.forEach((d, i) => o += `<g transform="translate(${d.x * 10} ${my(d.y)})"><path d="M-11 5v-9l3-4 3 4 2-3h6l2 3 3-4 3 4v9z" fill="#fff1dc" stroke="#2a1526" stroke-width="1.5"/><text class="wl" data-d="${i}" y="20" text-anchor="middle"></text></g>`);
+  map.innerHTML = o + '<text x="-252" y="-284" style="font-weight:500">Upstream, north</text><text x="30" y="322" style="font-weight:500">To the sea</text>';
+}
+const dots = [...map.querySelectorAll('circle')], wl = [...map.querySelectorAll('.wl')];
+const live = () => S.speed === 'm' && Z.month > 0 || !Z.last;
+function paintMap() {
+  const L = Z.last, cur = live() || S.view === 'crop' ? Z : L, v = S.view, T = top_();
+  dots.forEach((c, i) => {
+    let f;
+    if (v === 'cal') f = calCol(first(0, cur.sd[i]));
+    else if (v === 'crop') f = CROP[Z.month ? Z.crop[i] : PLANS[Z.plan[i]][Z.sd[i]]];
+    else f = L ? mix(VC[v], L[v][i] / (v === 'lostW' ? T / 3 : v === 'lostP' ? T * .7 : T)) : '#4a2f46';
+    c.style.fill = f;
+  });
+  const w = L ? L.wmin : null; wl.forEach((t, d) => t.textContent = w && w[d] < .95 ? Math.round(w[d] * 100) + '%' : '');
+  $('hull').setAttribute('opacity', S.hulls ? 1 : 0);
+  legend(cur);
+}
+function legend(cur) {
+  const v = S.view, T = top_(), el = $('legend');
+  if (v === 'cal') {
+    const n = Array(12).fill(0); for (let i = 0; i < N.n; i++) n[first(0, cur.sd[i])]++;
+    const W = el.clientWidth || 400, w = W / 12, mxn = Math.max(...n, 1);
+    el.innerHTML = `<svg role="img" aria-label="Subaks by month of first planting: ${n.map((k, m) => MON[m] + ' ' + k).join(', ')}">` + n.map((k, m) => { const h = k ? Math.max(3, k / mxn * 30) : 2; return `<rect x="${m * w + 1}" y="${48 - h}" width="${w - 2}" height="${h}" fill="${calCol(m)}"/><text x="${m * w + w / 2}" y="62" text-anchor="middle">${MON[m]}</text>${k ? `<text x="${m * w + w / 2}" y="${44 - h}" text-anchor="middle">${k}</text>` : ''}`; }).join('') + '</svg>';
+  } else if (v === 'crop') el.innerHTML = '<div class="keys">' + CN.map((n, i) => i === 4 && S.P.crops !== 'high' ? '' : `<span><i style="background:${CROP[i]}"></i>${n}</span>`).join('') + '<span>Run month by month to watch the fields change.</span></div>';
+  else { const m = v === 'lostW' ? T / 3 : v === 'lostP' ? T * .7 : T; el.innerHTML = `<div class="ramp"><span>0</span><i style="background:linear-gradient(90deg,#4a2f46,${VC[v]})"></i><span>${m.toFixed(0)} t/ha${v === 'y' ? '' : ' or more'}</span><span>${{ y: 'Harvested last year', lostP: 'Lost to pests last year', lostW: 'Lost last year because fields ran dry. Percentages: the least water a weir could supply, as a share of demand.' }[v]}</span></div>`; }
+}
+
+// ---------- charts ----------
+const tip = $('tip');
+function showTip(e, t) { tip.textContent = t; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, e.clientX + 14)) + 'px'; tip.style.top = (e.clientY + r.height + 24 > innerHeight ? e.clientY - r.height - 12 : e.clientY + 16) + 'px'; }
+const hideTip = () => tip.style.display = 'none';
+const nice = (n, k = 5) => { const s = [1, 2, 5, 10, 20, 50, 100].find(s => n / s <= k) || 200, o = []; for (let i = s; i <= n; i += s) o.push(i); return o; };
+function frame(svg, yMax, xs, pad = 78) {
+  const W = svg.clientWidth || 340, H = +svg.getAttribute('height'), l = 30, r = pad, t = 10, b = 20;
+  const X = y => l + (y - xs[0]) / Math.max(1e-9, xs[1] - xs[0]) * (W - l - r), Y = v => H - b - v / yMax * (H - t - b);
+  return { W, H, l, r, t, b, X, Y };
+}
+const path = (p) => p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+function spread(L, gap = 15) { L.sort((a, b) => a.y - b.y); for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < gap) L[i].y = L[i - 1].y + gap; return L; }
+function labels(L, x) { return spread(L).map(q => `<rect x="${x + 7}" y="${q.y - 5}" width="9" height="9" rx="2" fill="${q.c}"/><text x="${x + 20}" y="${q.y + 4}">${q.t}</text>`).join(''); }
+function axes(F, yt, last, fmt = v => v) {
+  return yt.map(v => `<path d="M${F.l} ${F.Y(v)}H${F.W - F.r}" stroke="var(--line)"/><text x="${F.l - 6}" y="${F.Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('') + `<path d="M${F.l} ${F.Y(0)}H${F.W - F.r}" stroke="var(--axis)"/>` + [1, ...nice(last, 4).filter(v => v > last * .12 && v < last * .97)].map(y => `<text x="${F.X(y)}" y="${F.H - 5}" text-anchor="middle">${y === 1 ? 'Year 1' : y}</text>`).join('');
+}
+function charts() {
+  const h = Z.hist, last = Math.max(12, h.length), T = top_(), xs = [1, last];
+  { const s = $('c-y'), F = frame(s, T, xs); let o = axes(F, nice(T, 5), last);
+    if (h.length) {
+      const area = (lo, hi, c) => `<path d="${path(h.map(q => [F.X(q.year), F.Y(hi(q))]))}L${h.slice().reverse().map(q => F.X(q.year).toFixed(1) + ' ' + F.Y(lo(q)).toFixed(1)).join('L')}z" fill="${c}" stroke="var(--bg)" stroke-width="1.5"/>`;
+      if (h.length > 1) o += area(() => 0, q => q.yield, 'var(--yield)') + area(q => q.yield, q => q.yield + q.pest, 'var(--pest)') + area(q => q.yield + q.pest, q => q.yield + q.pest + q.water, 'var(--water)');
+      const q = h[h.length - 1]; if (h.length > 1) o += labels([{ y: F.Y(q.yield / 2), c: 'var(--yield)', t: 'Harvest' }, { y: F.Y(q.yield + q.pest / 2), c: 'var(--pest)', t: 'Pests' }, { y: F.Y(q.yield + q.pest + q.water / 2), c: 'var(--water)', t: 'Dry' }], F.X(h.length));
+    }
+    if (prev && prev.top === T && prev.h.length > 1) o += `<path d="${path(prev.h.filter(q => q.year <= last).map(q => [F.X(q.year), F.Y(q.yield)]))}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    for (const m of marks) if (m <= last) o += `<path d="M${F.X(m)} ${F.t - 4}V${F.Y(0)}" stroke="var(--ink)"/><path d="M${F.X(m) - 5} ${F.t - 8}h10l-5 7z" fill="var(--ink)"/>`;
+    if (isPaper()) o += [[1, 4.9], [8, 8.57]].map(([x, y]) => `<circle cx="${F.X(x)}" cy="${F.Y(y)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`).join('');
+    s.innerHTML = o; s._x = F; s._last = last; }
+  { const s = $('c-c'), F = frame(s, 172, xs); s.innerHTML = axes(F, [86, 172], last) + (h.length ? `<path d="${path(h.map(q => [F.X(q.year), F.Y(q.changed)]))}" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${F.X(h.length)}" cy="${F.Y(h[h.length - 1].changed)}" r="4" fill="var(--ink)"/><text x="${F.X(h.length) + 9}" y="${F.Y(h[h.length - 1].changed) + 4}">${h[h.length - 1].changed}</text>` : ''); s._x = F; s._last = last; }
+  { const s = $('c-m'), F = frame(s, 1, xs, 108); let o = axes(F, [.5, 1], last); if (h.length) { for (const [k, c] of [['sync', 'var(--best)'], ['match', 'var(--rand)']]) o += `<path d="${path(h.map(q => [F.X(q.year), F.Y(Math.max(0, q[k]))]))}" fill="none" stroke="${c}" stroke-width="2"/>`; const q = h[h.length - 1]; o += labels([{ y: F.Y(q.sync), c: 'var(--best)', t: 'In step' }, { y: F.Y(Math.max(0, q.match)), c: 'var(--rand)', t: 'Temple match' }], F.X(h.length)); } s.innerHTML = o; s._x = F; s._last = last; }
+  const q = h[h.length - 1]; $('n-y').textContent = q ? q.yield.toFixed(2) : '–'; $('n-p').textContent = q ? q.pest.toFixed(2) : '–'; $('n-w').textContent = q ? q.water.toFixed(2) : '–';
+  $('capy').textContent = [isPaper() ? 'Rings: the paper\'s figures.' : '', prev && prev.top === T && prev.h.length > 1 ? 'Dashed: harvest in your previous run.' : '', marks.length ? 'Pointer: settings changed.' : ''].filter(Boolean).join(' ');
+  { const s = $('ds'), W = s.clientWidth || 300, X = y => 2 + (y - 1) / (last - 1) * (W - 4), Y = v => 42 - v / T * 40; $('dk').innerHTML = `Year ${Z.year}<br><b>${q ? q.yield.toFixed(2) : '–'}</b> t/ha`; s.innerHTML = h.length < 2 ? '' : [['water', 'var(--water)', q => q.yield + q.pest + q.water], ['pest', 'var(--pest)', q => q.yield + q.pest], ['yield', 'var(--yield)', q => q.yield]].map(([, c, f]) => `<path d="${path(h.map(q => [X(q.year), Y(f(q))]))}L${X(h.length)} 42L2 42z" fill="${c}"/>`).join('') + marks.map(m => `<path d="M${X(m)} 0V42" stroke="#fff"/>`).join(''); }
+  $('clock').textContent = S.speed === 'm' && Z.month ? `${MON[Z.month - 1]}, year ${Z.year + 1}` : `Year ${Z.year}`;
+  $('tab').innerHTML = '<thead><tr><th>Year</th><th>Harvest</th><th>Pests</th><th>Dry</th><th>Changed</th><th>In step</th><th>Match</th></tr></thead><tbody>' + h.map(q => `<tr><td>${q.year}</td><td>${q.yield.toFixed(2)}</td><td>${q.pest.toFixed(2)}</td><td>${q.water.toFixed(2)}</td><td>${q.changed}</td><td>${q.sync.toFixed(2)}</td><td>${q.match.toFixed(2)}</td></tr>`).join('') + '</tbody>';
+}
+const isPaper = () => Object.keys(DEFAULTS).every(k => S.P[k] === DEFAULTS[k]) && !marks.length;
+for (const id of ['c-y', 'c-c', 'c-m']) { const s = $(id); s.addEventListener('pointermove', e => { const F = s._x; if (!F || !Z.hist.length) return; const r = s.getBoundingClientRect(), y = Math.round(1 + (e.clientX - r.left - F.l) / (F.W - F.l - F.r) * (s._last - 1)), q = Z.hist[Math.max(1, Math.min(Z.hist.length, y)) - 1]; showTip(e, id === 'c-y' ? `Year ${q.year}\nHarvest ${q.yield.toFixed(2)} t/ha\nPests ${q.pest.toFixed(2)}\nDry fields ${q.water.toFixed(2)}` : id === 'c-c' ? `Year ${q.year}\n${q.changed} changed calendar` : `Year ${q.year}\nIn step ${Math.round(q.sync * 100)}%\nTemple match ${q.match.toFixed(2)}`); }); s.addEventListener('pointerleave', hideTip); }
+let hot_ = null;
+map.addEventListener('pointermove', e => { const c = e.target.closest('circle'); if (hot_ && hot_ !== c) hot_.classList.remove('hot'); hot_ = c; if (!c) return hideTip(); c.classList.add('hot'); const i = +c.dataset.i, L = Z.last, p = live() ? Z : L, pl = PLANS[p.plan[i]], s = p.sd[i]; showTip(e, `Temple group ${N.temple[i]}, ${N.area[i]} ha\nPlants in ${MON[first(0, s)]}` + (L ? `\nLast year: ${L.y[i].toFixed(1)} t/ha\nPests took ${L.lostP[i].toFixed(1)}, dry fields ${L.lostW[i].toFixed(1)}` : '') + `\nJan to Dec: ${MON.map((_, m) => ['–', 'L', 'M', 'F', 'v'][pl[(s + m) % 12]]).join('')}\n(L, M, F: 6, 4, 3-month rice; v: vegetables)`); });
+map.addEventListener('pointerleave', () => { hot_ && hot_.classList.remove('hot'); hideTip(); });
+
+// ---------- running ----------
+function restart(keep = true) { if (keep && Z && Z.hist.length > 1) prev = { h: Z.hist, top: Z.top }; Z = create(N, S.P, S.seed); Z.top = top_(); marks = []; show(); }
+function show() { paintMap(); charts(); }
+function beforeYear() { if (shockAt && Z.month === 0 && Z.year === shockAt) { shockAt = 0; applyShock(); } }
+function applyShock() { Object.assign(S.P, { rain: .8, growth: 2.4, disperse: 1.5 }); marks.push(Z.year + 1); sync(); later(); }
+function tick() {
+  beforeYear();
+  if (S.speed === 'm') { month(N, S.P, Z); if (Z.month === 12) { Z.crop = Z.crop.slice(); endYear(N, S.P, Z); } } else year(N, S.P, Z);
+  show(); if (Z.year >= until) stop();
+}
+function play(n) { until = Z.year + n; if (timer) clearInterval(timer); timer = setInterval(tick, S.speed === 'm' ? 190 : 330); $('play').textContent = $('play2').textContent = 'Pause'; }
+function stop() { clearInterval(timer); timer = 0; $('play').textContent = $('play2').textContent = 'Run'; save(); }
+function runTo(n) { if (still) { while (Z.year < n) { beforeYear(); year(N, S.P, Z); } show(); stop(); } else play(n - Z.year); }
+
+// ---------- controls ----------
+const PCT = new Set(['inertia', 'trial', 'rain', 'base']), fmt = (k, v) => PCT.has(k) ? Math.round(v * 100) + '%' : '×' + (+v).toFixed(k === 'growth' ? 2 : 2);
+const RNG = ['inertia', 'trial', 'growth', 'disperse', 'harm', 'rain', 'base'], SEL = ['crops', 'start', 'copy', 'who'];
+function sync() {
+  RNG.forEach(k => { $(k).value = S.P[k]; $(k).parentNode.querySelector('output').textContent = fmt(k, S.P[k]); }); SEL.forEach(k => $(k).value = S.P[k]); $('reset').checked = S.P.reset;
+  $('hulls').checked = S.hulls; $('speed').value = S.speed; $('sx').value = S.sx; $('sm').value = S.sm;
+  document.querySelectorAll('#exps button').forEach((b, i) => b.setAttribute('aria-pressed', S.exp === i)); document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+  $('note').textContent = S.exp >= 0 ? EXPS[S.exp][3] : 'Your own settings. The run carries on from where it was, so you can see how the system responds.';
+}
+function changed(restartIt) { S.exp = -1; shockAt = 0; sync(); if (restartIt) { restart(); } else { if (Z.year && marks[marks.length - 1] !== Z.year + 1) marks.push(Z.year + 1); } if (still) runTo(Z.year + 10); else play(Math.max(10, timer ? until - Z.year : 0)); later(); save(); }
+function runExp(i) { S.exp = i; stop(); S.P = { ...DEFAULTS, ...EXPS[i][1] }; shockAt = EXPS[i][4] || 0; sync(); restart(); runTo(EXPS[i][2]); later(); save(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+$('exps').innerHTML = EXPS.map(e => `<button>${e[0]}</button>`).join(''); [...$('exps').children].forEach((b, i) => b.onclick = () => runExp(i));
+$('views').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}">${v}</button>`).join('');
+$('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; if (S.view === 'crop' && S.speed === 'y') { S.speed = 'm'; if (timer) play(Math.max(1, until - Z.year)); } sync(); show(); save(); };
+RNG.forEach(k => { $(k).oninput = () => { $(k).parentNode.querySelector('output').textContent = fmt(k, $(k).value); }; $(k).onchange = () => { S.P[k] = +$(k).value; changed(); }; });
+SEL.forEach(k => $(k).onchange = () => { S.P[k] = $(k).value; changed(k === 'crops' || k === 'start'); });
+$('reset').onchange = () => { S.P.reset = $('reset').checked; changed(); };
+$('hulls').onchange = () => { S.hulls = $('hulls').checked; paintMap(); save(); };
+$('speed').onchange = () => { S.speed = $('speed').value; if (S.speed === 'y' && Z.month) { year(N, S.P, Z); } if (timer) play(Math.max(1, until - Z.year)); show(); save(); };
+$('play').onclick = () => timer ? stop() : play(30);
+$('play2').onclick = () => $('play').click();
+$('step').onclick = () => { if (timer) stop(); beforeYear(); year(N, S.P, Z); show(); };
+$('again').onclick = () => { S.seed = Math.random() * 1e9 | 0; if (S.exp >= 0) return runExp(S.exp); stop(); restart(); runTo(12); };
+$('shock').onclick = () => { S.exp = -1; applyShock(); if (still) runTo(Z.year + 10); else play(10); save(); };
+$('dflt').onclick = () => { const c = S.P.crops; S.P = { ...DEFAULTS, crops: c }; changed(); };
+$('csv').onclick = async () => { const k = ['year', 'yield', 'pest', 'water', 'changed', 'sync', 'match'], t = [k.join(','), ...Z.hist.map(q => k.map(c => +q[c].toFixed(4)).join(','))].join('\n'); try { await navigator.clipboard.writeText(t); $('csv').textContent = 'Copied'; } catch (e) { $('csv').textContent = 'Copying is blocked here'; } setTimeout(() => $('csv').textContent = 'Copy as CSV', 1800); };
+
+// ---------- many runs ----------
+const pause = () => new Promise(r => setTimeout(r)), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+const RG = { growth: [1.6, 2.8], disperse: [0, 2], harm: [0, 2], rain: [.1, 1.6], base: [.1, 1.6], inertia: [0, .95], trial: [0, .5] };
+let job = 0, lt = 0, sw = null; const later = () => { clearTimeout(lt); job++; lt = setTimeout(batch, 700); };
+async function batch() {
+  const me = ++job, P0 = { ...S.P }, k = S.sx, [lo, hi] = RG[k], xs = Array.from({ length: 11 }, (_, i) => +(lo + (hi - lo) * i / 10).toFixed(4)), R = { best: [], random: [], none: [] }, yrs = 20, reps = 8;
+  // scale of coordination
+  const G = [['one', 'Whole watershed'], ['dam', 'Each weir'], ['temple', 'Each temple'], ['random', 'Each subak']], B = []; let t = performance.now();
+  for (const [g, name] of G) { const r = []; for (let s = 0; s < 120; s++) { const P = { ...P0, copy: 'none', trial: 0, start: g }, z = create(N, P, (s / 12 | 0) * 7919 + 1); for (let i = 0; i < N.n; i++) { z.sd[i] = (z.sd[i] + s) % 12; z.stage[i] = STAGE[z.plan[i]][z.sd[i]]; } let q; for (let y = 0; y < (P0.reset ? 1 : 5); y++) q = year(N, P, z); r.push(q); if (performance.now() - t > 20) { await pause(); if (me !== job) return; t = performance.now(); } } B.push({ name, y: avg(r.map(q => q.yield)), p: avg(r.map(q => q.pest)), w: avg(r.map(q => q.water)) }); }
+  const bt = Math.max(...B.map(b => b.y)); $('scale').innerHTML = B.map(b => { const T = b.y + b.p + b.w; return `<div class="bar" title="Harvest ${b.y.toFixed(2)}, pests ${b.p.toFixed(2)}, dry fields ${b.w.toFixed(2)} t/ha"><span>${b.name}</span><div>${[['y', 'yield'], ['p', 'pest'], ['w', 'water']].map(([c, v]) => `<i style="width:${b[c] / T * 100}%;background:var(--${v})"></i>`).join('')}</div><b>${b.y.toFixed(1)}</b></div>`; }).join('');
+  const near = B.filter(b => bt - b.y < .02 * bt).map(b => b.name.toLowerCase());
+  $('capb').textContent = `Harvest in t/ha, mean of 120 deals, balanced over start months. ${near.length > 1 ? 'Within 2% of the top: ' + near.join(', ') + '.' : 'Best: ' + near[0] + '.'}`;
+  // sweep
+  const tot = 3 * xs.length * reps; let n = 0;
+  for (const x of xs) for (const c of ['best', 'random', 'none']) { const v = []; for (let s = 0; s < reps; s++) { const P = { ...P0, [k]: x, copy: c }, z = create(N, P, s * 7919 + 1); for (let y = 0; y < yrs; y++) year(N, P, z); v.push(avg(z.hist.slice(-3).map(q => q[S.sm]))); n++; if (performance.now() - t > 20) { $('caps').textContent = `Running ${n} of ${tot}`; await pause(); if (me !== job) return; t = performance.now(); } } R[c].push([avg(v), Math.min(...v), Math.max(...v)]); }
+  sw = { k, m: S.sm, xs, R, cur: P0[k], top: top_() }; $('caps').textContent = `Average of years 18 to 20, ${reps} runs a point; shading spans all ${reps}. Vertical line: your current setting.`; drawSweep();
+}
+function drawSweep() {
+  if (!sw) return; const s = $('c-s'), mxv = Math.max(...Object.values(sw.R).flat().map(v => v[2])), T = sw.m === 'yield' ? Math.min(sw.top, Math.max(1, Math.ceil(mxv * 1.08))) : 1, F = frame(s, T, [sw.xs[0], sw.xs[10]], 14); s._x = F;
+  const yt = T > 1 ? nice(T, 5) : [.25, .5, .75, 1]; let o = yt.map(v => `<path d="M${F.l} ${F.Y(v)}H${F.W - F.r}" stroke="var(--axis)" opacity=".4"/><text x="${F.l - 5}" y="${F.Y(v) + 4}" text-anchor="end">${T > 1 ? v : String(v).replace('0.', '.')}</text>`).join('') + `<path d="M${F.l} ${F.Y(0)}H${F.W - F.r}" stroke="var(--axis)"/>` + sw.xs.filter((_, i) => i % 2 === 0).map(x => `<text x="${F.X(x)}" y="${F.H - 4}" text-anchor="middle">${fmt(sw.k, x).replace('×', '')}</text>`).join('');
+  o += `<path d="M${F.X(sw.cur)} ${F.t}V${F.Y(0)}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
+  for (const [c, col] of [['none', 'var(--soft)'], ['random', 'var(--rand)'], ['best', 'var(--best)']]) { const r = sw.R[c], y = v => F.Y(Math.max(0, v)); o += `<path d="${path(r.map((v, i) => [F.X(sw.xs[i]), y(v[2])]))}L${r.map((v, i) => F.X(sw.xs[i]).toFixed(1) + ' ' + y(v[1]).toFixed(1)).reverse().join('L')}z" fill="${col}" opacity=".18"/><path d="${path(r.map((v, i) => [F.X(sw.xs[i]), y(v[0])]))}" fill="none" stroke="${col}" stroke-width="2.5"${c === 'none' ? ' stroke-dasharray="6 4"' : ''}/>`; }
+  s.innerHTML = o;
+}
+$('c-s').addEventListener('pointermove', e => { if (!sw) return; const F = $('c-s')._x, r = $('c-s').getBoundingClientRect(), i = Math.max(0, Math.min(10, Math.round((e.clientX - r.left - F.l) / (F.W - F.l - F.r) * 10))); showTip(e, `${$('sx').selectedOptions[0].text} ${fmt(sw.k, sw.xs[i])}\nCopy the best ${sw.R.best[i][0].toFixed(2)}\nCopy at random ${sw.R.random[i][0].toFixed(2)}\nCopy nobody ${sw.R.none[i][0].toFixed(2)}`); });
+$('c-s').addEventListener('pointerleave', hideTip);
+$('sx').onchange = () => { S.sx = $('sx').value; later(); save(); }; $('sm').onchange = () => { S.sm = $('sm').value; later(); save(); };
+
+// the dock shows the run while the settings are on screen and the main chart is not
+{ const vis = {}, io = new IntersectionObserver(es => { es.forEach(e => vis[e.target.id] = e.isIntersecting); const on = !!vis.set && !vis['c-y']; if (on !== $('dock').classList.contains('on')) { $('dock').classList.toggle('on', on); if (on && Z) charts(); } }, { threshold: .15 }); io.observe($('set')); io.observe($('c-y')); }
+
+// ---------- start ----------
+function start(d) {
+  let o = d && d.P ? d : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (o && o.P) S = { ...S, ...o, P: { ...DEFAULTS, ...o.P } };
+  if (S.exp >= 0) runExp(S.exp); else { sync(); restart(false); runTo(12); later(); }
+  let w = innerWidth; const ro = new ResizeObserver(() => { if (innerWidth !== w || true) { w = innerWidth; charts(); legend(live() || S.view === 'crop' || !Z.last ? Z : Z.last); drawSweep(); } }); ro.observe($('c-y'));
+}
+const h = window.claude?.hot; h?.snapshot?.(() => S); h?.ready ? h.ready(start) : start(h?.data);
+}
+</script>
+</body>
+</html>

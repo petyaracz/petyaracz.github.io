@@ -4,6 +4,11 @@ title: "Games"
 
 <!-- one card per game; each game lives in its own folder under games/ and is copied to the site untouched -->
 
+<!-- disclaimer box above the cards -->
+::: {.callout-note title="Disclaimer"}
+I vibecode things to get what I read about. None of this comes with any warranty. I mean it.
+:::
+
 ::: {.sw-grid}
 
 ::: {.sw-card}
@@ -12,6 +17,14 @@ title: "Games"
 Ritual, pigs and ecological collapse in a New Guinea valley, after Rappaport (1968). Ruin the ecosystem as fast as you can, or run three published models in the simulator.
 
 [Play](games/kaiko/){.pub} [Source](https://github.com/petyaracz/petyaracz.github.io/tree/master/games/kaiko){.pub}
+:::
+
+::: {.sw-card}
+### Water temple simulator
+
+Rice farming and water temples in Bali, after Lansing and Kremer (1993). Change the ecology and the way farmers learn, and see whether temple-like patches of coordination emerge without a planner.
+
+[Play](games/bali/){.pub} [Source](https://github.com/petyaracz/petyaracz.github.io/tree/master/games/bali){.pub}
 :::
 
 :::
