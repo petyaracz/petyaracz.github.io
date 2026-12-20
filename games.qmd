@@ -27,4 +27,12 @@ Rice farming and water temples in Bali, after Lansing and Kremer (1993). Change 
 [Play](games/bali/){.pub} [Source](https://github.com/petyaracz/petyaracz.github.io/tree/master/games/bali){.pub}
 :::
 
+::: {.sw-card}
+### Almaszedő szimulátor
+
+A short walk in an autumn forest, in Hungarian. A girl picks apples, and each one that falls on her head reminds her of a haiku by Bashō. Five apples and she can go home.
+
+[Play](games/alma/){.pub} [Source](https://github.com/petyaracz/petyaracz.github.io/tree/master/games/alma){.pub}
+:::
+
 :::

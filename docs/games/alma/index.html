@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almaszedő szimulátor</title>
+<meta name="claude:search" content="A small side-scrolling point-and-click browser game in Hungarian. A girl in a yellow coat and purple hat walks through an illustrated autumn forest with ten apple trees; each tree drops one apple on her head and a haiku is typed out letter by letter. Collect five apples to go home to the house at the end of the path, where the poems of the walk are shown together. Opens on a start screen with a single apple. Cosy exploration game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2c2a1c;--paper:#fbfefc;--apple:#d6302c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#4a5230;color:var(--ink);font:17px/1.6 "Courier Prime","Courier New",monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#count{position:fixed;left:16px;top:16px;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;background:var(--paper);border-radius:22px;font-weight:700;font-size:20px;line-height:32px;pointer-events:none}
+#count svg{width:26px;height:26px}
+#count.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.18)}}
+#hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 18px;background:var(--ink);color:#fff;border-radius:22px;pointer-events:none;transition:opacity .5s;width:max-content;max-width:calc(100% - 32px);text-align:center}
+#hint.off{opacity:0}
+#box{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));padding:20px 24px 14px;background:var(--paper);border:2px solid var(--ink);border-radius:6px;box-shadow:0 6px 0 rgba(44,42,28,.45);cursor:pointer}
+#box[hidden]{display:none}
+#box p{margin:0}
+#box p:first-child{margin-bottom:8px}
+.rest{visibility:hidden}
+.caret{display:inline-block;width:0;height:1.05em;vertical-align:-.15em;box-shadow:0 0 0 1px var(--apple)}
+#foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px;font-size:14px}
+#credit{line-height:1.35}
+#next{flex:none;min-height:44px;margin-left:auto;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#next:focus-visible{outline:none;text-decoration-color:var(--apple);text-decoration-thickness:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;padding:clamp(28px,8vh,72px) 20px;background:#6d6a35;color:#fbfefc;text-align:center}
+#start[hidden]{display:none}
+#start h1{margin:0;font-size:clamp(32px,6.5vw,52px);line-height:1.05;font-weight:700}
+#start svg{flex:1 1 0;min-height:0;width:min(78vw,400px)}
+#begin{min-height:56px;padding:0 40px;border:0;border-radius:28px;background:var(--paper);color:var(--ink);font:inherit;font-size:21px;font-weight:700;cursor:pointer}
+#begin:hover{background:#f6e3a1}
+#begin:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+#end{position:fixed;inset:0;overflow:auto;background:var(--paper);display:grid;animation:fade 1.2s}
+#end[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+#end .page{width:min(980px,100%);margin:auto;padding:32px 24px}
+#end p{margin:0}
+#endhead{font-size:21px;font-weight:700;line-height:1.4;margin-bottom:32px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:28px 32px}
+#endfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:32px;font-size:14px;line-height:1.35}
+#again{min-height:44px;margin-left:auto;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+
+#again:focus-visible{outline:3px solid var(--apple);outline-offset:3px}
+@media(max-width:480px){body{font-size:16px}#box{padding:16px 16px 8px}#foot{flex-wrap:wrap;gap:0}#credit{flex-basis:100%}#credit:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#count.pop,#end{animation:none}#hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Egy kislány sárga kabátban egy őszi erdőben, almafák között"></canvas>
+<div id="count"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 8c-3-3-10-2-10 5 0 6 4 11 7 11 2 0 2-1 3-1s1 1 3 1c3 0 7-5 7-11 0-7-7-8-10-5z" fill="#d6302c"/><path d="M13 8c0-3 1-5 3-6" stroke="#5b3a24" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M15 5c2-3 5-3 7-2-1 3-4 4-7 2z" fill="#7d8f35"/></svg><span id="n">0 / 5</span><span class="sr">alma</span></div>
+<div id="hint" class="off"></div>
+
+<div id="box" hidden><div id="typed" aria-hidden="true"></div><div id="full" class="sr" aria-live="polite"></div><div id="foot"><span id="credit"></span><button id="next" type="button">Tovább</button></div></div>
+<main id="end" hidden><div class="page"><div id="endhead"></div><div id="list"></div><div id="endfoot"><span id="endcredit"></span><button id="again" type="button">Új séta</button></div></div></main>
+
+<section id="start">
+<h1>Almaszedő szimulátor</h1>
+<svg viewBox="0 0 320 320" aria-hidden="true">
+<defs><clipPath id="ac"><path id="ap" d="M160 92C128 62 48 70 44 152C40 232 96 292 132 290C146 289 150 282 160 282C170 282 174 289 188 290C224 292 280 232 276 152C272 70 192 62 160 92Z"/></clipPath></defs>
+<ellipse cx="184" cy="290" rx="112" ry="15" fill="#4c4a24"/>
+<g clip-path="url(#ac)"><rect width="320" height="320" fill="#d6302c"/><path d="M214 60C262 130 238 250 150 300H320V40Z" fill="#a81f27"/><path d="M40 230C40 120 80 84 130 70H20V230Z" fill="#e8503f"/><path d="M112 78C136 104 184 104 208 78L160 60Z" fill="#8f1a22"/></g>
+<ellipse cx="92" cy="140" rx="15" ry="27" transform="rotate(18 92 140)" fill="#ffb3a0"/>
+<path d="M160 100C158 72 162 50 178 30" fill="none" stroke="#4d3220" stroke-width="11" stroke-linecap="round"/>
+<path d="M170 62C186 24 226 14 262 28C250 62 212 80 170 62Z" fill="#a9b545"/><path d="M170 62C200 56 230 44 262 28C250 62 212 80 170 62Z" fill="#7f8f34"/>
+</svg>
+<button id="begin" type="button">Kezdés</button>
+</section>
+
+<!-- POEMS: paste the whole text file between these tags (poems separated by an empty line).
+     Or leave this empty and put the file next to this page under the name in POEM_FILE below. -->
+<script type="text/plain" id="poems">
+</script>
+
+<script>
+/* ───────────── CONTENT: edit this part ───────────── */
+
+const POEM_FILE = "baso.txt";
+const AUTHOR = "Macuo Basó";
+const FILE_CREDIT = "Fodor Ákos fordításában. Prózára fordította: Racskó Ferenc. Magyar Elektronikus Könyvtár";   // shown on the closing page under poems from the file
+
+// Used only when no poem file is found: new Hungarian versions of Bashō's autumn haiku, not published translations.
+const PLACEHOLDERS = `
+Csupasz faágon
+varjú gubbaszt egymaga.
+Őszi este lesz.
+
+Ezen az úton
+senki se jár már: ősz van,
+és esteledik.
+
+Mélyül már az ősz.
+A szomszédom most vajon
+mit csinálhat épp?
+
+Telihold. Egész
+éjszaka körbe-körbe
+járom a tavat.
+
+Háborgó tenger.
+Fölötte Szadó felé
+nyúlik a Tejút.
+
+Szólni akarok,
+de hideg lesz a szájam.
+Fúj az őszi szél.
+
+Miért öregszem
+ezen az őszön? Madár
+száll a felhők közt.
+
+Fehérebb ez az
+őszi szél a hegyoldal
+fehér kövénél.
+
+Krizantém nyílik.
+Csöndben ülnek Narában
+a régi buddhák.
+
+Csupa beszéd és
+nevetés. Szétszaladt az
+őszi éjszaka.`;
+
+const TEXT = {
+  intro: ["Elmentem az erdőbe almát szedni. Ha szedtem öt almát, haza is megyek.",
+          "Kattints vagy koppints valahová, és odamegyek. Ha egy almafát választasz, megnézem, ad-e almát."],
+  tooFew: ["Még nem szedtem le az öt almát, nem akarok hazamenni."],      // at the signpost, going right
+  wrongWay: ["Nem balra lakok, hanem jobbra!"],                            // at the left edge
+  enough: "Megvan az öt alma. Irány haza, jobbra →",
+  end: n => `Milyen jót sétáltam! Ez ${article(NUM[n])} ${NUM[n]} vers jutott eszembe:`,
+  go: "Induljunk!", back: "Vissza az erdőbe", more: "Tovább", again: "Új séta",
+};
+const article = a => /^[aáeéiíoóöőuúüű]/i.test(a) ? "az" : "a";
+const intro = a => `Ez az alma ${article(a)} ${a} egy versére emlékeztet.`;
+const NUM = ["nulla", "egy", "két", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz"];
+
+const TREE_COUNT = 10;     // every tree gives exactly one apple
+const NEEDED = 5;          // apples needed to go home
+const SPACING = 450;       // average distance between trees; positions are random around it
+const TYPE_MS = 48;        // per letter; punctuation and line ends pause longer
+const SPEED = 240;         // walking speed, world units per second
+const RISE = 42;           // how far the apple hops up before it falls
+const GRAVITY = 900;
+const OUCH = 1.0, WOW = 1.4, GRAB = .75, LOOK = 1.6;   // seconds
+
+/* ───────────── STATE ───────────── */
+
+const H = 700, DEEP = 1100;                // DEEP: ground is painted below the visible world
+const FIRST = 440;
+const HOUSE = { x: FIRST + TREE_COUNT * SPACING + 700, y: 500, door: -62 };
+const W = HOUSE.x + 330;
+const GATE = FIRST + (TREE_COUNT - 1) * SPACING + 230;   // signpost: she does not pass it without enough apples
+const GROUND = { top: 416, bottom: 655, left: 90, right: W - 50 };
+const APPLES = [[-112,-178],[-64,-238],[-30,-178],[6,-296],[34,-214],[72,-262],[112,-192],[60,-160],[-84,-200]];
+const BLOBS = [[-95,-200,62],[-50,-265,70],[22,-290,72],[86,-245,66],[106,-190,54],[0,-205,80],[-40,-172,54],[50,-170,58]];
+
+const girl = { x: 260, y: 585, dir: 1, phase: 0, moving: false, squash: 0, mood: "", bend: 0, hop: 0, holding: false, alpha: 1 };
+let trees = [], birches = [];
+let count = 0, target = null, goal = null, held = null;
+let act = null;            // null = free to walk; else {step: start|rustle|look|fall|ouch|wow|grab|read|home|end, t, …}
+let apple = null;          // the apple between tree and hand
+let pool = [], found = [], ring = null, flakes = [], camX = 0, camY = 0, time = 0, door = 0, inWindow = 0;
+
+const $ = id => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const between = (a, b) => a + (b - a) * Math.random();
+const depth = y => .75 + .45 * (y - 400) / 270;
+const headY = () => girl.y - 119 * depth(girl.y);
+const pathY = x => 588 + 16 * Math.sin(x / 310) + 9 * Math.sin(x / 130);
+
+function newGame() {
+  trees = Array.from({ length: TREE_COUNT }, (_, i) => ({
+    x: FIRST + i * SPACING + between(-75, 75) * (i ? 1 : .4), y: between(440, 545),
+    s: between(.88, 1.08), flip: Math.random() < .5 ? -1 : 1, tone: Math.floor(Math.random() * 3), picked: -1, shake: 0, poem: null,
+  }));
+  birches = [{ x: 70, y: 470, w: 34 }];
+  for (let i = 0; i < TREE_COUNT; i++) if (Math.random() < .8) {
+    const a = trees[i].x, b = i + 1 < TREE_COUNT ? trees[i + 1].x : a + SPACING, y = between(425, 520);
+    birches.push({ x: (a + b) / 2 + between(-25, 25), y, w: 16 + (y - 425) * .22 });
+  }
+  for (const x of [GATE + 300, GATE + 470]) { const y = between(425, 500); birches.push({ x: x + between(-40, 40), y, w: 16 + (y - 425) * .22 }); }
+  Object.assign(girl, { x: 260, y: 585, dir: 1, holding: false, alpha: 1, mood: "", bend: 0 });
+  count = 0; door = inWindow = 0; found = []; target = goal = held = act = apple = null; flakes = []; hud(); hint("");
+  deal(); $("end").hidden = true; camX = lookAt();
+}
+function beginWalk() { newGame(); $("start").hidden = true; openBox(TEXT.intro, "", TEXT.go, () => {}); }
+$("begin").addEventListener("click", beginWalk);
+
+/* ───────────── POEMS ───────────── */
+
+// Poems are separated by empty lines; one line of text is one line of the poem
+function parse(text, credit) {
+  const seen = new Set();
+  return text.replace(/\r/g, "").split(/\n\s*\n/).map(p => p.split("\n").map(l => l.trim()).filter(Boolean))
+    .filter(l => l.length && !seen.has(l.join("\n")) && seen.add(l.join("\n"))).map(lines => ({ author: AUTHOR, credit, lines }));
+}
+// Give every tree its own poem for this session, never the same one twice
+function deal() {
+  const used = new Set(found.map(p => p.lines.join("\n"))), rest = pool.filter(p => !used.has(p.lines.join("\n")));
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  trees.filter(t => t.picked < 0).forEach((t, i) => { t.poem = rest[i % rest.length]; });
+}
+function usePoems(text) {
+  const list = /^\s*</.test(text) ? [] : parse(text, FILE_CREDIT);
+  if (list.length < TREE_COUNT) return 0;
+  pool = list; deal();
+  return list.length;
+}
+async function findPoems() {
+  if (usePoems($("poems").textContent)) return;
+  try { const res = await fetch(POEM_FILE); if (res.ok && usePoems(await res.text())) return; } catch {}
+  try { usePoems(localStorage.getItem("poems") || ""); } catch {}
+}
+// A poem file can also be dropped onto the page; the browser then remembers it
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  const raw = await f.arrayBuffer(); let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(raw); } catch { text = new TextDecoder("windows-1250").decode(raw); }
+  const n = usePoems(text);
+  if (n) try { localStorage.setItem("poems", text); } catch {}
+  hint(n ? `${n} vers betöltve.` : `Legalább ${TREE_COUNT} vers kell, üres sorral elválasztva.`, 5000);
+});
+
+function hud() { $("n").textContent = count < NEEDED ? `${count} / ${NEEDED}` : count; }
+let hintTimer;
+function hint(text, ms) {
+  clearTimeout(hintTimer); if (text) $("hint").textContent = text;
+  $("hint").classList.toggle("off", !text);
+  if (ms) hintTimer = setTimeout(() => hint(""), ms);
+}
+
+/* ───────────── INPUT: click, or hold to keep walking ───────────── */
+
+const view = { k: 1, w: 0, h: 0, top: 0 };
+// Without enough apples the camera stops short of the house, however wide the window is
+const lookAt = () => clamp(girl.x + view.w * .12, view.w / 2, (count < NEEDED ? HOUSE.x - 210 : W) - view.w / 2);
+const toWorld = e => [e.clientX / view.k + camX - view.w / 2, e.clientY / view.k + view.top + camY];
+const treeAt = (x, y) => [...trees].sort((a, b) => b.y - a.y).find(t => {
+  const dx = (x - t.x) / t.s * t.flip, dy = (y - t.y) / t.s;
+  return BLOBS.some(([a, b, r]) => Math.hypot(dx - a, dy - b) < r) || (Math.abs(dx) < 26 && dy < 10 && dy > -200);
+});
+const houseAt = (x, y) => Math.abs(x - HOUSE.x) < 165 && y < HOUSE.y + 6 && y > HOUSE.y - 320;
+
+cv.addEventListener("pointerdown", e => {
+  if (act) { if (act.step === "read") advance(); return; }
+  const [x, y] = toWorld(e), tree = treeAt(x, y);
+  goal = held = null;
+  if (tree) {
+    const side = girl.x < tree.x ? -1 : 1;
+    goal = { tree }; target = { x: tree.x + side * 92 * tree.s, y: tree.y + 16 }; hint("");
+  } else if (houseAt(x, y)) {
+    hint("");
+    if (count < NEEDED) target = { x: GATE, y: girl.y, edge: "right" };
+    else { goal = { house: true }; target = { x: HOUSE.x + HOUSE.door, y: HOUSE.y + 14 }; }
+  } else {
+    held = { clientX: e.clientX, clientY: e.clientY }; walkTo(held); ring = { ...target, t: 0 };
+  }
+});
+function walkTo(e) {
+  const [x, y] = toWorld(e);
+  const right = count < NEEDED ? GATE : GROUND.right;
+  target = { x: clamp(x, GROUND.left, right), y: clamp(y, GROUND.top, GROUND.bottom), edge: x < GROUND.left ? "left" : x > right && count < NEEDED ? "right" : "" };
+}
+cv.addEventListener("pointermove", e => {
+  if (held) held = { clientX: e.clientX, clientY: e.clientY };
+  const p = toWorld(e); cv.style.cursor = act || treeAt(...p) || houseAt(...p) ? "pointer" : "default";
+});
+for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, () => { held = null; });
+cv.addEventListener("mousedown", e => e.preventDefault());   // keeps focus on the button, so Enter still works
+$("box").addEventListener("click", () => advance());
+
+/* ───────────── THE LOOP: walk → rustle → fall → ouch → wow → grab → read ───────────── */
+
+const applePos = (t, i) => [t.x + APPLES[i][0] * t.s * t.flip, t.y + APPLES[i][1] * t.s];
+function rustle(tree) {
+  girl.dir = tree.x > girl.x ? 1 : -1;
+  act = { step: "rustle", t: 0, tree };
+  for (let i = 0; i < 12; i++) flakes.push({ x: tree.x + between(-130, 130), y: tree.y - between(130, 300), v: between(50, 95), p: i, floor: tree.y + between(-8, 40) });
+}
+
+// Ballistic arc: up by `rise`, then down to (x1,y1)
+function arc(x0, y0, x1, y1, rise) {
+  const top = Math.min(y0, y1) - rise;
+  const up = Math.sqrt(2 * (y0 - top) / GRAVITY), down = Math.sqrt(2 * (y1 - top) / GRAVITY);
+  return { x0, y0, x1, v: GRAVITY * up, T: up + down, t: 0, spin: 0, x: x0, y: y0 };
+}
+function fly(a, dt) {
+  a.t = Math.min(a.t + dt, a.T);
+  a.x = a.x0 + (a.x1 - a.x0) * a.t / a.T;
+  a.y = a.y0 - a.v * a.t + GRAVITY * a.t * a.t / 2;
+  a.spin += dt * 5 * Math.sign(a.x1 - a.x0);
+  return a.t >= a.T;
+}
+
+function loop(dt) {
+  act.t += dt;
+  const k = depth(girl.y), { tree } = act;
+  if (act.step === "rustle") {
+    tree.shake = 1;
+    if (act.t < .55) return;
+    if (tree.picked >= 0) { girl.mood = "look"; act.step = "look"; act.t = 0; return; }     // no apple left: only leaves fall, and she looks up
+    // choose an apple some way to the side of her, so that the arc is visible
+    const off = i => Math.abs(Math.abs(applePos(tree, i)[0] - girl.x) - 62);
+    tree.picked = APPLES.map((_, i) => i).sort((a, b) => off(a) - off(b))[0];
+    apple = arc(...applePos(tree, tree.picked), girl.x, headY() - 9, RISE); act.step = "fall";
+  } else if (act.step === "look") {
+    if (act.t > LOOK) { girl.mood = ""; act = null; }
+  } else if (act.step === "fall") {
+    if (!fly(apple, dt)) return;
+    girl.squash = 1; girl.mood = "ouch"; act.step = "ouch"; act.t = 0; act.bounces = 1;
+    apple = arc(apple.x, apple.y, girl.x + girl.dir * 30 * k, girl.y - 7 * k, 20);
+  } else if (act.step === "ouch") {
+    if (!apple.still && fly(apple, dt)) {
+      if (act.bounces-- > 0) { const s = apple.spin; apple = arc(apple.x, apple.y, apple.x + girl.dir * 9 * k, apple.y, 10); apple.spin = s; }
+      else { apple.still = true; apple.spin = .25 * girl.dir; }
+    }
+    if (act.t > OUCH && apple.still) { girl.mood = "wow"; act.step = "wow"; act.t = 0; }
+  } else if (act.step === "wow") {
+    girl.hop = calm || act.t > .4 ? 0 : Math.sin(act.t / .4 * Math.PI) * 13;
+    if (act.t > WOW) { act.step = "grab"; act.t = 0; act.from = [apple.x, apple.y]; }
+  } else if (act.step === "grab") {
+    const u = act.t / GRAB;
+    girl.bend = u < .45 ? u / .45 : Math.max(0, 1 - (u - .45) / .55);
+    if (u > .45) {
+      const p = Math.min(1, (u - .45) / .55), to = [girl.x + girl.dir * 19 * k, girl.y - 62 * k];
+      apple.x = act.from[0] + (to[0] - act.from[0]) * p; apple.y = act.from[1] + (to[1] - act.from[1]) * p; apple.spin *= .9;
+    }
+    if (u < 1) return;
+    apple = null; girl.holding = true; girl.mood = ""; girl.bend = 0; count++; hud();
+    const c = $("count"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+    const p = tree.poem; found.push(p);
+    openBox([intro(p.author), ...p.lines], "", TEXT.back, () => {   // no credit here; it is printed on the closing page
+      girl.holding = false;
+      if (count === NEEDED) hint(TEXT.enough, 7000);
+    });
+  } else if (act.step === "home") {
+    door = Math.min(1, act.t / .45);
+    girl.alpha = clamp(1.5 - act.t, 0, 1); girl.moving = act.t > .5 && act.t < 1.5; girl.phase += dt * 10;
+    if (act.t > 1.5) door = Math.max(0, 1 - (act.t - 1.5) / .4);
+    inWindow = clamp((act.t - 2.5) / .6, 0, 1);                // …and she turns up in the window
+    if (act.t > 6) showEnd();
+  }
+}
+function arrive() {
+  const { tree, house } = goal; goal = null;
+  if (tree) return rustle(tree);
+  if (house) act = { step: "home", t: 0 };
+}
+
+function update(dt) {
+  time += dt;
+  for (const t of trees) t.shake = Math.max(0, t.shake - dt * 1.6);
+  for (const f of flakes) if (f.y < f.floor) f.y += f.v * dt; else f.rest = (f.rest || 0) + dt;
+  flakes = flakes.filter(f => !(f.rest > 4));
+  girl.squash = Math.max(0, girl.squash - dt * 4);
+  if (ring && (ring.t += dt * 2) > 1) ring = null;
+
+  girl.moving = false;
+  if (act) loop(dt);
+  else {
+    if (held) walkTo(held);
+    if (target) {
+      const dx = target.x - girl.x, dy = target.y - girl.y, d = Math.hypot(dx, dy), step = SPEED * dt;
+      if (d <= step) {
+        const { edge } = target;
+        girl.x = target.x; girl.y = target.y; target = null;
+        if (goal) arrive();
+        else if (edge) { held = null; openBox(edge === "left" ? TEXT.wrongWay : TEXT.tooFew, "", TEXT.back, () => {}); }
+      } else {
+        girl.x += dx / d * step; girl.y += dy / d * step;
+        if (Math.abs(dx) > 2) girl.dir = Math.sign(dx);
+        girl.moving = true; girl.phase += dt * 11;
+      }
+    }
+  }
+
+  // camera follows her; while the box is open it also lifts the scene so that the box does not cover her
+  const ease = calm ? 1 : 1 - Math.exp(-dt * 4);
+  camX += (lookAt() - camX) * ease;
+  let cy = 0;
+  if (!$("box").hidden) cy = Math.max(0, girl.y + 18 - view.top - $("box").getBoundingClientRect().top / view.k);
+  camY += (cy - camY) * ease;
+}
+
+/* ───────────── TEXT BOX ───────────── */
+
+let type = null;           // {rows:[{done,rest,text}], r, i, timer, after}
+function typeInto(parent, lines, after) {
+  const rows = lines.map(text => {
+    const el = document.createElement("p"), done = document.createElement("span"), rest = document.createElement("span");
+    rest.className = "rest"; rest.textContent = text;     // untyped text already holds its place, so nothing reflows
+    el.append(done, rest); parent.append(el);
+    return { done, rest, text };
+  });
+  const caret = document.createElement("span"); caret.className = "caret";
+  type = { rows, r: 0, i: 0, caret, after, timer: setTimeout(tick, 350) };
+}
+function openBox(lines, credit, label, onClose) {
+  if (type) { clearTimeout(type.timer); type = null; }
+  $("typed").replaceChildren();
+  $("full").textContent = lines.join("\n");
+  $("credit").textContent = credit || "";
+  $("next").textContent = TEXT.more;
+  $("box").hidden = false;
+  act = { step: "read", t: 0, onClose };
+  typeInto($("typed"), lines, () => { $("next").textContent = label; });
+  $("next").focus({ preventScroll: true });
+}
+// The closing page: text only
+function showEnd() {
+  act = { step: "end", t: 0 };
+  const p = text => Object.assign(document.createElement("p"), { textContent: text });
+  $("endhead").replaceChildren(p(TEXT.end(found.length)));
+  $("list").replaceChildren(...found.map(f => { const d = document.createElement("div"); d.append(...f.lines.map(p)); return d; }));
+  $("endcredit").textContent = [...new Set(found.map(f => f.credit))].filter(Boolean).join(" ");
+  $("end").hidden = false; $("end").scrollTop = 0; $("again").focus({ preventScroll: true });
+}
+$("again").addEventListener("click", beginWalk);
+function tick() {
+  const row = type.rows[type.r];
+  type.i++;
+  row.done.textContent = row.text.slice(0, type.i);
+  row.rest.textContent = row.text.slice(type.i);
+  row.done.after(type.caret);
+  const ch = row.text[type.i - 1];
+  let wait = TYPE_MS * (.6 + Math.random() * .8);
+  if (/[.!?…]/.test(ch)) wait += 260; else if (/[,;:–]/.test(ch)) wait += 140;
+  if (type.i >= row.text.length) { type.r++; type.i = 0; wait += 320; }
+  if (type.r >= type.rows.length) return finishTyping();
+  type.timer = setTimeout(tick, wait);
+}
+function finishTyping() {
+  clearTimeout(type.timer);
+  for (const r of type.rows) { r.done.textContent = r.text; r.rest.textContent = ""; }
+  const { after } = type;
+  type.caret.remove(); type = null; after();
+}
+// first click completes the text, second one closes the box
+function advance() {
+  if (type) return finishTyping();
+  if (act?.step !== "read") return;
+  const { onClose } = act;
+  $("box").hidden = true; act = null; onClose();
+}
+
+/* ───────────── DRAWING: scenery ───────────── */
+
+let seed = 7;
+const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
+const any = list => list[Math.floor(rnd() * list.length)];
+const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+const oval = (c, x, y, a, b, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
+const LEAF = ["#e9a63a", "#d9772e", "#f1c653", "#b9502c", "#c98d34"];
+
+function pine(c, x, y, h, f) {
+  c.fillStyle = f; c.fillRect(x - h * .02, y - h * .2, h * .04, h * .22);
+  for (let i = 0; i < 4; i++) {
+    const w = h * (.24 - i * .045), b = y - h * (.1 + i * .2), t = b - h * .34;
+    c.beginPath(); c.moveTo(x, t); c.quadraticCurveTo(x + w * .35, b - h * .08, x + w, b);
+    c.quadraticCurveTo(x, b + h * .04, x - w, b); c.quadraticCurveTo(x - w * .35, b - h * .08, x, t); c.fill();
+  }
+}
+function leafy(c, x, y, h, f, trunk) {
+  c.fillStyle = trunk; c.fillRect(x - h * .022, y - h * .5, h * .044, h * .52);
+  for (const [a, b, r] of [[-.16,.5,.15],[.15,.52,.16],[-.07,.7,.17],[.09,.74,.15],[0,.56,.19]]) disc(c, x + a * h, y - b * h, r * h, f);
+}
+function row(c, width, y, gap, lo, hi, leaves, needles, trunk) {
+  for (let x = 0; x < width; x += gap) {
+    const p = rnd() < .28, at = x + rnd(.1, .9) * gap, b = y + rnd(-4, 8), h = rnd(lo, hi), f = any(leaves);
+    p ? pine(c, at, b, h, needles) : leafy(c, at, b, h, f, trunk);
+  }
+}
+const FARW = W * .5 + 1800;
+function paintFar(c) {
+  c.fillStyle = "#e6cf9c"; c.beginPath(); c.moveTo(0, 520);
+  for (let x = 0; x <= FARW; x += 40) c.lineTo(x, 296 + 26 * Math.sin(x / 260) + 14 * Math.sin(x / 97));
+  c.lineTo(FARW, 520); c.fill();
+  row(c, FARW, 385, 62, 130, 220, ["#e7bf7c", "#dfae6b", "#d7bf80", "#e8cb8b"], "#bcbd86", "#cfae78");
+  row(c, FARW, 397, 82, 170, 290, ["#dd9a4c", "#cf8243", "#d9ac50", "#b9a558"], "#94a06a", "#a9794a");
+}
+function paintNear(c) {
+  row(c, W, 402, 128, 220, 380, ["#c0692f", "#cf8a33", "#a9532e", "#9a8e3d"], "#5f7546", "#70472f");
+  for (let x = -20; x < W + 40; x += 46) { c.fillStyle = any(["#86702f", "#7a7a38", "#965a2c"]); c.beginPath(); c.ellipse(x, 406, rnd(34, 56), rnd(16, 34), 0, 0, 7); c.fill(); }
+  const s = c.createLinearGradient(0, 396, 0, 780);
+  s.addColorStop(0, "#b9b15a"); s.addColorStop(.45, "#8b9446"); s.addColorStop(1, "#4a5230");
+  c.fillStyle = s; c.beginPath(); c.moveTo(0, DEEP);
+  for (let x = 0; x <= W + 50; x += 50) c.lineTo(x, 402 + 6 * Math.sin(x / 240));
+  c.lineTo(W + 50, DEEP); c.fill();
+  // path, widening into a yard in front of the door
+  const end = HOUSE.x + HOUSE.door;
+  c.fillStyle = "#cdb777"; c.beginPath(); c.moveTo(0, pathY(0) - 20);
+  for (let x = 0; x < end - 70; x += 30) c.lineTo(x, pathY(x) - 20 - 4 * Math.sin(x / 47));
+  c.quadraticCurveTo(end - 30, 560, end - 30, HOUSE.y - 4); c.lineTo(end + 32, HOUSE.y - 4); c.quadraticCurveTo(end + 50, 600, end + 20, 618);
+  for (let x = end - 30; x > -30; x -= 30) c.lineTo(x, pathY(x) + 23 + 4 * Math.sin(x / 61));
+  c.fill();
+  c.fillStyle = "rgba(255,236,170,.11)";                                                    // light through the trees
+  for (let a = 180; a < W; a += rnd(380, 700)) { const w = rnd(60, 110), d = rnd(-60, 260); c.beginPath(); c.moveTo(a, 180); c.lineTo(a + 26, 180); c.lineTo(a + d + w * 1.8, 1116); c.lineTo(a + d - w * 1.8, 1116); c.fill(); }
+  c.lineCap = "round";
+  for (let i = 0; i < W / 6; i++) {                                                         // grass
+    const x = rnd(0, W), y = rnd(420, 800), k = depth(y), col = rnd() < .5 ? "rgba(72,78,36,.55)" : "rgba(214,200,108,.55)", l = rnd(9, 15);
+    if (Math.abs(y - 4 - pathY(x)) < 26 && x < end) continue;
+    c.strokeStyle = col; c.lineWidth = 2 * k;
+    for (const d of [-5, 0, 5]) { c.beginPath(); c.moveTo(x + d * .5, y); c.quadraticCurveTo(x + d * .6, y - 7 * k, x + d * 1.5, y - l * k); c.stroke(); }
+  }
+  for (let i = 0; i < W / 3.2; i++) { c.save(); c.translate(rnd(0, W), rnd(422, 800)); c.rotate(rnd(0, 6)); const q = rnd(.8, 1.4); oval(c, 0, 0, 5 * q, 2.7 * q, any(LEAF)); c.restore(); }
+  for (let x = 160; x < HOUSE.x - 260; x += rnd(260, 620)) {                                // mushrooms
+    const y = rnd(500, 650), n = rnd() < .5 ? 2 : 1;
+    if (Math.abs(y - pathY(x)) < 34) continue;
+    for (let i = 0; i < n; i++) {
+      const k = depth(y) * (1 - i * .25), X = x + i * 18, Y = y + i * 5;
+      c.fillStyle = "#f6efdf"; c.fillRect(X - 3 * k, Y - 12 * k, 6 * k, 13 * k);
+      c.fillStyle = "#8d4f2d"; c.beginPath(); c.ellipse(X, Y - 11 * k, 11 * k, 9 * k, 0, Math.PI, 0); c.fill();
+    }
+  }
+}
+
+// Scenery is painted once, in tiles, because the whole forest would be too wide for one canvas
+const TILE = 800; let tiles = new Map(), dpr = 1;
+function tile(name, paint, i, h) {
+  const id = name + i; let c = tiles.get(id);
+  if (!c) {
+    const q = view.k * Math.min(dpr, 1.5);
+    c = document.createElement("canvas"); c.width = Math.ceil(TILE * q) + 1; c.height = Math.ceil(h * q); c.q = q;
+    const x = c.getContext("2d"); x.scale(q, q); x.translate(-i * TILE, 0); seed = 7; paint(x); tiles.set(id, c);
+  }
+  return c;
+}
+function drawTiles(name, paint, left, width, h) {
+  const a = Math.max(0, Math.floor(left / TILE)), b = Math.min(Math.floor((width - 1) / TILE), Math.floor((left + view.w) / TILE));
+  for (const id of tiles.keys()) if (id.startsWith(name)) { const n = +id.slice(name.length); if (n < a - 1 || n > b + 1) tiles.delete(id); }
+  for (let i = a; i <= b; i++) { const c = tile(name, paint, i, h); g.drawImage(c, i * TILE, 0, c.width / c.q, c.height / c.q); }
+}
+function drawSky() {
+  const s = g.createLinearGradient(0, 0, 0, 400);
+  s.addColorStop(0, "#8fbcc0"); s.addColorStop(.55, "#e9dcae"); s.addColorStop(1, "#fbd99a");
+  g.fillStyle = s; g.fillRect(0, 0, view.w, DEEP);
+  const x = view.w * .4 - camX * .02;
+  disc(g, x, 170, 118, "rgba(255,240,196,.35)"); disc(g, x, 170, 82, "rgba(255,240,196,.5)"); disc(g, x, 170, 50, "#fff6d8");
+}
+
+function drawBirch(b) {
+  const w = b.w;
+  g.save(); g.translate(b.x, b.y);
+  oval(g, w * .9, 0, w * 1.7, w * .3, "rgba(58,48,20,.3)");
+  g.beginPath(); g.moveTo(-w * .75, 4); g.quadraticCurveTo(-w * .5, -20, -w * .46, -90); g.lineTo(-w * .4, -900); g.lineTo(w * .4, -900);
+  g.lineTo(w * .46, -90); g.quadraticCurveTo(w * .5, -20, w * .75, 4); g.closePath();
+  g.fillStyle = "#f7f1e0"; g.fill(); g.save(); g.clip();
+  g.fillStyle = "#cdc3ab"; g.fillRect(w * .08, -900, w, 920);
+  g.fillStyle = "#453c33";
+  for (let i = 0; i < 16; i++) { const l = i % 2 ? -1 : 1, y = -26 - i * 41 - (i * 37 % 19); g.beginPath(); g.ellipse(l * w * .42, y, w * (.22 + (i * 7 % 5) * .07), 3.2, 0, 0, 7); g.fill(); }
+  g.restore(); g.translate(0, -b.y);                                                        // golden crown at the top edge
+  const sw = calm ? 0 : Math.sin(time * .7 + b.x) * 3;
+  for (const [x, y, r, f] of [[-60, 20, 44, "#cf9530"], [52, 8, 50, "#cf9530"], [0, 34, 46, "#cf9530"], [-34, 2, 48, "#e8b440"], [38, -8, 46, "#e8b440"], [-70, -6, 26, "#f3cd62"], [10, 4, 26, "#f3cd62"]]) disc(g, x + sw, y, r, f);
+  for (let i = 0; i < 9; i++) oval(g, -72 + i * 18 + sw, 62 + (i * 29 % 23) - Math.abs(i - 4) * 6, 4, 6.5, i % 2 ? "#e8b440" : "#cf9530");
+  g.restore();
+}
+
+function drawAppleShape(c, x, y, k, spin = 0) {
+  c.save(); c.translate(x, y); c.rotate(spin); c.scale(k, k);
+  c.strokeStyle = "#4d3220"; c.lineWidth = 2; c.lineCap = "round"; c.beginPath(); c.moveTo(0, -6); c.quadraticCurveTo(0, -12, 3, -14); c.stroke();
+  c.fillStyle = "#d6302c"; c.beginPath(); c.moveTo(0, -7); c.bezierCurveTo(6, -12, 12, -7, 11, 1); c.bezierCurveTo(10, 9, 5, 12, 0, 10); c.bezierCurveTo(-5, 12, -10, 9, -11, 1); c.bezierCurveTo(-12, -7, -6, -12, 0, -7); c.fill();
+  c.fillStyle = "#a81f27"; c.beginPath(); c.moveTo(9, -6); c.bezierCurveTo(13, 2, 8, 12, 0, 10); c.bezierCurveTo(7, 8, 9, 2, 9, -6); c.fill();
+  oval(c, -5, -3, 2.4, 3.6, "#ffb3a0"); c.restore();
+}
+
+const TONES = [["#55652c", "#7f9138", "#adb04a"], ["#6a6b2a", "#9a9a39", "#ccb94d"], ["#7c6426", "#b48f35", "#dfb750"]];
+function drawTree(t) {
+  const sw = calm ? 0 : Math.sin(time * .9 + t.x) * 1.5 + Math.sin(time * 34) * 4 * t.shake, [dark, mid, light] = TONES[t.tone], f = t.flip;
+  g.save(); g.translate(t.x, t.y); g.scale(t.s, t.s);
+  oval(g, 34, 2, 128, 20, "rgba(58,48,20,.34)");
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, d = .3 + (i * 37 % 70) / 100; oval(g, 10 + Math.cos(a) * 120 * d, 10 + Math.sin(a) * 18 * d, 6, 3, LEAF[i % 5]); }
+  g.fillStyle = "#6f4a33"; g.beginPath(); g.moveTo(-40, 6); g.quadraticCurveTo(-18, -10, -17, -70); g.quadraticCurveTo(-18, -130, -62, -190); g.lineTo(-40, -196);
+  g.quadraticCurveTo(-8, -160, 0, -130); g.quadraticCurveTo(14, -170, 52, -200); g.lineTo(66, -186); g.quadraticCurveTo(20, -130, 17, -70); g.quadraticCurveTo(20, -10, 42, 6); g.quadraticCurveTo(0, -4, -40, 6); g.fill();
+  g.fillStyle = "#4a3026"; g.beginPath(); g.moveTo(42, 6); g.quadraticCurveTo(20, -10, 17, -70); g.lineTo(18, -120); g.lineTo(4, -110); g.quadraticCurveTo(6, -30, 12, 0); g.fill();
+  for (const [x, y, r] of BLOBS) disc(g, x * f + sw * .6, y, r, dark);
+  for (const [x, y, r] of BLOBS) disc(g, x * f - 7 + sw, y - 9, r * .84, mid);
+  for (const [x, y, r] of BLOBS) disc(g, x * f - 18 + sw * 1.2, y - 20, r * .5, light);
+  for (const [x, y, r] of BLOBS) for (let i = 0; i < 6; i++) {
+    const a = i * 1.9 + x, d = r * .64; oval(g, x * f + Math.cos(a) * d + sw, y + Math.sin(a) * d * .8 - 8, 7, 3.6, [dark, "#e3a93c", light, "#d07f33", dark, "#efcf63"][i]);
+  }
+  APPLES.forEach(([x, y], i) => { if (i !== t.picked) drawAppleShape(g, x * f + sw * 1.2, y, .95, sw * .04); });
+  g.restore();
+}
+
+function drawHouse() {
+  const ready = count >= NEEDED, glow = ready ? "#ffd866" : "#b9cfc8";
+  g.save(); g.translate(HOUSE.x, HOUSE.y);
+  oval(g, 40, 2, 200, 18, "rgba(58,48,20,.34)");
+  for (let i = 0; i < 4; i++) {                                                             // smoke
+    const u = calm ? i / 4 : (time * .16 + i / 4) % 1; disc(g, 84 + Math.sin(u * 5) * 12 + u * 26, -318 - u * 110, 8 + u * 20, `rgba(255,250,236,${.55 * (1 - u)})`);
+  }
+  g.fillStyle = "#a3563a"; g.fillRect(68, -312, 32, 90); g.fillStyle = "#7d3d2b"; g.fillRect(86, -312, 14, 90); g.fillStyle = "#6a3326"; g.fillRect(63, -318, 42, 10);
+  g.fillStyle = "#f6ecd2"; g.fillRect(-140, -165, 280, 168); g.fillStyle = "#dccba3"; g.fillRect(112, -165, 28, 168); g.fillRect(-140, -165, 280, 20);
+  g.fillStyle = "#8a7357"; g.fillRect(-146, -12, 292, 15);
+  g.fillStyle = "#8f4428"; g.beginPath(); g.moveTo(-176, -148); g.quadraticCurveTo(-120, -196, -98, -300); g.lineTo(98, -300); g.quadraticCurveTo(120, -196, 176, -148); g.closePath(); g.fill();
+  g.save(); g.clip(); g.fillStyle = "#a9552f";
+  for (let r = 0; r < 8; r++) for (let x = -190 + (r % 2) * 13; x < 190; x += 26) { g.beginPath(); g.arc(x, -292 + r * 20, 12, 0, Math.PI); g.fill(); }
+  g.fillStyle = "rgba(80,30,16,.28)"; g.beginPath(); g.moveTo(98, -300); g.lineTo(180, -300); g.lineTo(180, -140); g.lineTo(96, -140); g.quadraticCurveTo(84, -220, 70, -300); g.fill(); g.restore();
+  // door: opens on a warm room
+  const d = HOUSE.door;
+  g.fillStyle = "#8a7357"; g.beginPath(); g.roundRect(d - 38, -134, 76, 137, [38, 38, 0, 0]); g.fill();
+  g.save(); g.beginPath(); g.roundRect(d - 31, -127, 62, 130, [31, 31, 0, 0]); g.clip();
+  g.fillStyle = "#ffdf8a"; g.fillRect(d - 31, -127, 62, 130); g.fillStyle = "#f2b955"; g.fillRect(d - 31, -16, 62, 20);
+  const open = 62 * (1 - door * .82);
+  g.fillStyle = "#1f7a7a"; g.fillRect(d - 31, -127, open, 130); g.fillStyle = "#176060";
+  for (const p of [.33, .66]) g.fillRect(d - 31 + open * p, -127, 2, 130);
+  disc(g, d - 31 + open * .85, -56, 3.5, "#f3cd62"); g.restore();
+  // window; it opens when she appears
+  g.fillStyle = "#8a7357"; g.fillRect(16, -134, 88, 80); g.fillStyle = glow; g.fillRect(22, -128, 76, 68);
+  if (inWindow) {
+    g.save(); g.beginPath(); g.rect(22, -128, 76, 68); g.clip();
+    g.fillStyle = "#f2b955"; g.fillRect(22, -128, 76, 10);
+    g.translate(55, -15 + (1 - inWindow) * (1 - inWindow) * 80); drawGirl({ k: .88 }); g.restore();
+  } else { g.fillStyle = "#f6ecd2"; g.fillRect(58, -128, 4, 68); g.fillRect(22, -97, 76, 4); }
+  g.fillStyle = "#1f7a7a"; g.fillRect(0, -134, 14, 80); g.fillRect(106, -134, 14, 80);
+  g.fillStyle = "#8a7357"; g.fillRect(12, -54, 96, 7);
+  for (let i = 0; i < 7; i++) disc(g, 24 + i * 12, -58, 5.5, ["#c9402f", "#e9a63a"][i % 2]);
+  for (const [x, r] of [[118, 19], [150, 14]]) {                                            // pumpkins
+    oval(g, x, 4 - r * .7, r * 1.15, r * .85, "#d9772e"); oval(g, x, 4 - r * .7, r * .6, r * .85, "#ec9540"); g.fillStyle = "#6b7a35"; g.fillRect(x - 2, 4 - r * 1.9, 5, 9);
+  }
+  g.restore();
+}
+
+function drawSign() {
+  g.save(); g.translate(GATE + 66, 548);
+  oval(g, 10, 1, 26, 5, "rgba(58,48,20,.34)");
+  g.fillStyle = "#7a5638"; g.fillRect(-5, -104, 10, 107); g.fillStyle = "#5d3f29"; g.fillRect(1, -104, 4, 107);
+  g.fillStyle = "#5d3f29"; g.beginPath(); g.moveTo(-40, -94); g.lineTo(38, -94); g.lineTo(58, -75); g.lineTo(38, -56); g.lineTo(-40, -56); g.fill();
+  g.fillStyle = "#b98a55"; g.beginPath(); g.moveTo(-40, -97); g.lineTo(38, -97); g.lineTo(57, -78); g.lineTo(38, -59); g.lineTo(-40, -59); g.fill();
+  g.fillStyle = "#3b2a1a"; g.font = '700 22px "Courier Prime","Courier New",monospace'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("haza", 3, -77);
+  g.restore();
+}
+
+/* ───────────── DRAWING: the girl ───────────── */
+
+const HAIR = { back: "#8a5836", front: "#a26c43", shine: "#cf9c68" };
+function star(x, y, r, f, a = 0) {
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = f; g.beginPath(); g.moveTo(0, -r);
+  for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.quadraticCurveTo(-r * .16, -r * .16, 0, -r); } g.fill(); g.restore();
+}
+function drawGirl(win) {                                      // win: her half-length figure in the window
+  const k = win ? win.k : depth(girl.y), dir = win ? 1 : girl.dir, m = girl.moving, sw = m ? Math.sin(girl.phase) : 0, bob = m ? -Math.abs(Math.cos(girl.phase)) * 3 : (calm ? 0 : Math.sin(time * 2) * .7);
+  const ouch = girl.mood === "ouch", wow = girl.mood === "wow", look = girl.mood === "look", grab = act?.step === "grab", hold = girl.holding, bend = girl.bend;
+  g.save(); if (!win) { g.globalAlpha = girl.alpha; g.translate(girl.x, girl.y); } g.scale(k, k);
+  if (!win) oval(g, 9, 1, 30 - girl.hop * .6, 7, "rgba(58,48,20,.36)");
+  g.scale(dir, 1); g.translate(0, -girl.hop);
+  g.lineCap = g.lineJoin = "round";
+  const hip = -34 + bend * 20;
+  for (const s of [-1, 1]) {                                   // legs, boots
+    const f = s * sw * 12, up = m ? Math.max(0, Math.cos(girl.phase) * s) * 5 : 0;
+    g.strokeStyle = s < 0 ? "#3a3f4a" : "#4d5562"; g.lineWidth = 9; g.beginPath(); g.moveTo(s * 7, hip); g.lineTo(s * 7 + f, -11 - up); g.stroke();
+    g.fillStyle = s < 0 ? "#17161b" : "#2b2932"; g.beginPath(); g.roundRect(s * 7 + f - 6, -14 - up, 17, 14, [4, 8, 3, 3]); g.fill();
+  }
+  const bx = bend * 8, by = bob + bend * 22;
+  g.translate(bx, by); g.scale(1 + girl.squash * .07, 1 - girl.squash * .12);
+  const arm = (x, hx, hy, col) => { g.strokeStyle = col; g.lineWidth = 11; g.beginPath(); g.moveTo(x, -70); g.quadraticCurveTo((x + hx) / 2 + (ouch ? Math.sign(x) * 18 : -2), (hy - 70) / 2 + 4, hx, hy); g.stroke(); disc(g, hx, hy + (hy < -72 ? -3 : 3), 5, "#f4c9a4"); };
+  // where each hand goes, by pose
+  const sip = win && !calm ? Math.sin(Math.PI * clamp((act.t - 3.9) / 1.5, 0, 1)) : 0, mug = [18 - sip * 5, -68 - sip * 11];
+  let far = [17 - sw * 11, -44], near = [-15 + sw * 11, -44];
+  if (hold) { far = [20, -55]; near = [13, -53]; }
+  if (ouch) { const j = calm ? 0 : Math.sin(time * 26) * 1.2; far = [19 + j, -107]; near = [-13 + j, -108]; }
+  if (wow) { const j = calm ? 0 : Math.sin(time * 9) * 2; far = [33, -80 + j]; near = [-31, -78 - j]; }
+  if (look) near = [-15 + (calm ? 0 : Math.sin(time * 13) * 1.5), -108];                  // scratches her head
+  if (win) { far = [mug[0] + 8, mug[1] + 1]; near = [mug[0] - 8, mug[1] + 1]; }            // a mug of tea in both hands
+  if (grab && apple) {
+    const ax = (apple.x - girl.x) * girl.dir / k - bx - 4, ay = (apple.y - girl.y) / k - by + 3, r = act.t / GRAB < .45 ? bend : 1;
+    far = [20 + (ax - 20) * r, -60 + (ay + 60) * r]; near = [-12 + (ax - 4 + 12) * r, -50 + (ay + 50) * r];
+  }
+  if (!ouch) arm(10, ...far, "#c98a1c");
+  g.beginPath(); g.moveTo(-12, -80); g.quadraticCurveTo(-19, -52, -25, -27); g.quadraticCurveTo(0, -20, 25, -27); g.quadraticCurveTo(19, -52, 12, -80); g.closePath();
+  g.fillStyle = "#f4b92f"; g.fill(); g.save(); g.clip();       // coat; shadow falls on the side away from the sun
+  g.fillStyle = "#d4961f"; dir > 0 ? g.fillRect(8, -90, 30, 80) : g.fillRect(-38, -90, 30, 80); g.restore();
+  g.strokeStyle = "#d4961f"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(4, -76); g.quadraticCurveTo(6, -50, 6, -25); g.stroke();
+  for (const y of [-64, -51, -38]) disc(g, 10, y, 2.2, "#7c4b16");
+
+  g.save(); g.translate(0, -82); g.rotate(ouch && !calm ? Math.sin(time * 22) * .05 : wow ? .1 : look ? -.3 * Math.min(1, act.t * 5) : 0); g.translate(0, 82);
+  g.fillStyle = HAIR.back; g.beginPath(); g.moveTo(-20, -78); g.bezierCurveTo(-30, -124, 26, -126, 22, -84); g.quadraticCurveTo(0, -72, -20, -78); g.fill();
+  g.fillStyle = "#f8d5b4"; g.beginPath(); g.ellipse(5, -94, 15.5, 15, 0, 0, 7); g.fill();
+  g.fillStyle = HAIR.front; g.beginPath(); g.moveTo(-15, -86); g.bezierCurveTo(-24, -120, 20, -124, 22, -96); g.quadraticCurveTo(14, -100, 10, -104); g.quadraticCurveTo(4, -98, -5, -100); g.quadraticCurveTo(-7, -90, -8, -79); g.closePath(); g.fill();
+  g.strokeStyle = HAIR.shine; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-13, -104); g.quadraticCurveTo(-5, -113, 6, -113); g.stroke();
+  if (!win) {                                                // hat with earmuffs; she takes it off indoors
+    g.fillStyle = "#7a479c"; g.beginPath(); g.moveTo(-22, -102); g.bezierCurveTo(-24, -128, 25, -130, 24, -102); g.closePath(); g.fill();
+    g.strokeStyle = "#683a88"; g.lineWidth = 1.6; for (const x of [-11, 1, 13]) { g.beginPath(); g.moveTo(x, -105); g.quadraticCurveTo(x * .9, -115, x * .5 + 1, -121); g.stroke(); }
+    g.fillStyle = "#9461b5"; g.beginPath(); g.roundRect(-24, -109, 49.5, 8, 4); g.fill();
+    oval(g, 22.5, -94, 4, 7, "#b48bd0");
+    disc(g, -13, -93, 8, "#b48bd0"); disc(g, -14.5, -94.5, 5, "#d3b5e6");
+  }
+  const ink = "#2a1a17", blush = wow ? "#ee8f7c" : "#f0a58f";
+  oval(g, 0, -86, 3.4, 2.2, blush); oval(g, 17.5, -86, 2.4, 2.2, blush);
+  g.strokeStyle = ink; g.lineWidth = 2;
+  if (ouch) {
+    for (const [x, d] of [[3, 1], [15, -1]]) { g.beginPath(); g.moveTo(x - 2.5 * d, -96); g.lineTo(x + 2 * d, -93); g.lineTo(x - 2.5 * d, -90); g.stroke(); }
+    g.lineWidth = 1.8; g.beginPath(); g.moveTo(6, -83); g.quadraticCurveTo(8, -86, 10, -83.5); g.quadraticCurveTo(12, -81, 14, -84); g.stroke();
+    oval(g, 18.5, -88, 1.7, 2.6, "#8fd0e6");
+  } else if (wow) {
+    for (const x of [3.5, 15]) { oval(g, x, -93, 3.3, 4.4, ink); disc(g, x + 1, -95, 1.4, "#fff"); disc(g, x - 1.1, -91.2, .8, "#fff"); }
+    g.lineWidth = 1.5; g.strokeStyle = HAIR.back; for (const x of [3.5, 15]) { g.beginPath(); g.arc(x, -97, 4, 3.8, 5.6); g.stroke(); }
+    oval(g, 10, -85, 2.5, 3, "#8a2f2c");
+  } else if (look) {
+    for (const x of [4, 15.5]) { oval(g, x, -95, 3, 3.8, "#fff"); oval(g, x + .8, -97, 1.9, 2.1, ink); }
+    g.lineWidth = 1.5; g.strokeStyle = HAIR.back; for (const x of [4, 15.5]) { g.beginPath(); g.arc(x, -99, 4, 3.9, 5.5); g.stroke(); }
+    g.lineWidth = 1.7; g.strokeStyle = ink; g.beginPath(); g.moveTo(8, -85); g.lineTo(12.5, -85.6); g.stroke();
+  } else {
+    if (time % 3.7 < .13 || sip > .5) for (const x of [3, 15]) { g.beginPath(); g.moveTo(x - 2.5, -93); g.lineTo(x + 2.5, -93); g.stroke(); }
+    else { oval(g, 4, -93, 2, 2.8, ink); oval(g, 15, -93, 2, 2.8, ink); }
+    g.lineWidth = 1.6; g.beginPath(); g.arc(10, -87, 3, .3, 2.8); g.stroke();
+  }
+  g.restore();
+  g.fillStyle = "#1f7a7a"; g.beginPath(); g.roundRect(-14, -80, 29, 9, 5); g.fill(); g.beginPath(); g.roundRect(-13, -78, 9, 24, 3); g.fill();      // scarf
+  if (hold) drawAppleShape(g, 19, -62, 1, 0);
+  if (ouch) { arm(12, ...far, "#d4961f"); }
+  if (win) {
+    const [x, y] = mug;
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2;
+    for (const d of [-3.5, 3.5]) { const w = calm ? 0 : Math.sin(time * 2.4 + d) * 2.5; g.beginPath(); g.moveTo(x + d, y - 11); g.bezierCurveTo(x + d + 4 + w, y - 16, x + d - 4 + w, y - 21, x + d + w, y - 27); g.stroke(); }
+    g.fillStyle = "#fbfefc"; g.beginPath(); g.roundRect(x - 8, y - 8, 16, 17, [2, 2, 5, 5]); g.fill();
+    g.fillStyle = "#1f7a7a"; g.fillRect(x - 8, y - 1, 16, 3.5); oval(g, x, y - 8, 8, 2.4, "#e2ddcb"); oval(g, x, y - 7.8, 6.4, 1.6, "#a4582a");
+    disc(g, x + 9, y + 2, 4.5, "#f4c9a4");
+  }
+  arm(-10, ...near, "#e5a827");
+  if (ouch) for (let i = 0; i < 4; i++) { const a = (calm ? 0 : time * 4) + i * Math.PI / 2; star(2 + Math.cos(a) * 32, -126 + Math.sin(a) * 8, 7, i % 2 ? "#fff3c4" : "#ffd23f", a); }
+  g.restore();
+}
+function drawWonder() {                                       // sparkles round the apple on the ground and over her head
+  const u = act.t, grow = Math.min(1, u * 4);
+  for (let i = 0; i < 6; i++) { const a = -Math.PI * (i + .5) / 6, r = (24 + 5 * Math.sin(u * 7 + i)) * grow; star(apple.x + Math.cos(a) * r, apple.y + Math.sin(a) * r, (4 + 3 * Math.abs(Math.sin(u * 5 + i))) * grow, i % 2 ? "#ffd23f" : "#fffbe6"); }
+  const k = depth(girl.y);
+  for (const [x, y, r] of [[-30, -122, 8], [-14, -138, 6], [36, -124, 7]]) star(girl.x + x * k * girl.dir, girl.y + (y - girl.hop) * k, r * grow * (.7 + .3 * Math.sin(u * 8 + x)), "#fffbe6");
+}
+
+function drawFerns(left) {
+  g.strokeStyle = g.fillStyle = "#3b2f1c"; g.lineCap = "round";
+  for (let n = Math.max(0, Math.floor((left - 150) / 290)); n * 290 < left + view.w + 150; n++) {
+    const x = n * 290 + (n * 97 % 140), k = .65 + (n * 53 % 60) / 100;
+    for (let i = -3; i <= 3; i++) {
+      const a = i * .33 + (calm ? 0 : Math.sin(time * .8 + x) * .02), L = (100 - Math.abs(i) * 11) * k;
+      g.save(); g.translate(x, 735); g.rotate(a); g.lineWidth = 3 * k; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke();
+      for (let j = 2; j < 9; j++) for (const s of [-1, 1]) { g.save(); g.translate(0, -L * j / 9); g.rotate(s * 1.05); g.beginPath(); g.ellipse(0, -(10 - j) * 1.6 * k, 2.6 * k, (10 - j) * 1.9 * k, 0, 0, 7); g.fill(); g.restore(); }
+      g.restore();
+    }
+  }
+}
+const LEAVES = Array.from({ length: 30 }, (_, i) => ({ x: i * 137, y: i * 173 % H, v: 20 + i * 7 % 22, p: i }));
+function leaf(x, y, p) { g.save(); g.translate(x, y); g.rotate(Math.sin(time * 1.3 + p) * 1.4); oval(g, 0, 0, 6.5, 3.4, LEAF[p % 5]); g.restore(); }
+
+function resize() {
+  const w = innerWidth, h = innerHeight; if (!w || !h) return;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  view.k = h / H; view.w = w / view.k; view.h = H; tiles.clear();
+  camX = lookAt();
+}
+
+function draw() {
+  const q = view.k * dpr, left = camX - view.w / 2, top = view.top + camY;
+  const at = f => g.setTransform(q, 0, 0, q, -left * f * q, -top * q);
+  at(0); drawSky();
+  at(.5); drawTiles("far", paintFar, left * .5, FARW, 520);
+  at(1); drawTiles("near", paintNear, left, W, DEEP);
+  if (ring) { g.strokeStyle = `rgba(255,255,255,${.8 * (1 - ring.t)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(ring.x, ring.y, 8 + ring.t * 20, 3 + ring.t * 8, 0, 0, 7); g.stroke(); }
+  const seen = (x, r) => x > left - r && x < left + view.w + r;
+  const things = [[girl.y, () => drawGirl()]];
+  for (const b of birches) if (seen(b.x, 140)) things.push([b.y, () => drawBirch(b)]);
+  for (const t of trees) if (seen(t.x, 220)) things.push([t.y, () => drawTree(t)]);
+  if (seen(GATE + 66, 80)) things.push([548, drawSign]);
+  if (seen(HOUSE.x, 260)) things.push([HOUSE.y, drawHouse]);
+  things.sort((a, b) => a[0] - b[0]).forEach(t => t[1]());     // painter's order: nearer things on top
+  for (const f of flakes) leaf(f.x + (f.rest ? 0 : Math.sin(time * 3 + f.p) * 8), f.y, f.p);
+  if (apple) { if (apple.still) oval(g, apple.x + 3, girl.y + 1, 11, 3, "rgba(58,48,20,.35)"); drawAppleShape(g, apple.x, apple.y, .95, apple.spin); }
+  if (act?.step === "wow") drawWonder();
+  if (!calm) for (const l of LEAVES) {
+    const span = view.w + 60, x = l.x + Math.sin(time * .8 + l.p) * 30 - time * 9 - left;
+    if (l.x % span === l.x || view.w > 900) leaf(left - 30 + ((x % span) + span) % span, top - 20 + (l.y + time * l.v) % (H + 40), l.p);
+  }
+  at(1.15); drawFerns(left * 1.15);
+}
+
+let last = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  update(dt); draw(); requestAnimationFrame(frame);
+}
+function start(saved) {
+  pool = parse(PLACEHOLDERS, "");
+  newGame(); $("start").hidden = true;
+  if (saved?.count && saved.found && saved.trees?.length === TREE_COUNT) {
+    ({ trees, birches, count, found } = saved); girl.x = saved.x; girl.y = saved.y; hud();
+  } else { $("start").hidden = false; act = { step: "start", t: 0 }; }
+  findPoems();
+  addEventListener("resize", resize); resize();
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ count, trees, birches, found, x: girl.x, y: girl.y }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+</script>
+</body>
+</html>

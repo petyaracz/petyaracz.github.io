@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use or build on this game, please cite it as below."
+type: software
+title: "Almaszedő szimulátor"
+abstract: >-
+  A small browser game in Hungarian. A girl walks through an autumn forest,
+  picks apples, and is reminded of a haiku by Bashō each time one falls on
+  her head. With five apples she can go home.
+authors:
+  - family-names: "Rácz"
+    given-names: "Péter"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+version: "1.0.0"
+date-released: "2026-12-20"
+license: MIT
+# repository-code: "https://github.com/..."
+# url: "https://..."
+keywords:
+  - browser game
+  - haiku
+  - Bashō
+  - Hungarian
